@@ -1,0 +1,35 @@
+:root {
+  --blue: #1b3a5c;
+  --text: #14171a;
+  --line: #c6ced6;
+  --red: #a8232f; /* structure only: numbers and thin bars, never text or areas */
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.75rem;
+  color: var(--blue);
+  border-bottom: 3px solid var(--red);
+}
+
+.club {
+  margin: 0;
+}
