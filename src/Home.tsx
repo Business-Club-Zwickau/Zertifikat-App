@@ -1,3 +1,4 @@
+import { AdminArea } from './admin/AdminArea'
 import { MemberView } from './MemberView'
 import { Pending } from './Pending'
 import { supabase } from './supabase'
@@ -15,19 +16,23 @@ async function loadMember(userId: string) {
   return data
 }
 
-export function Home({ userId }: { userId: string }) {
-  const { state, retry } = useLoad(loadMember, userId)
+export function Home({ userId, hash }: { userId: string; hash: string }) {
+  const { state, reload } = useLoad(loadMember, userId)
 
   return (
     <>
       {state.status !== 'ready' ? (
-        <Pending failed={state.status === 'failed'} retry={retry} />
+        <Pending failed={state.status === 'failed'} retry={reload} />
       ) : state.data === null ? (
         <p role="alert">Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</p>
       ) : (
         <>
           <p>Hallo {state.data.name}!</p>
-          <MemberView memberId={state.data.id} />
+          {state.data.role === 'admin' ? (
+            <AdminArea ownId={state.data.id} hash={hash} />
+          ) : (
+            <MemberView memberId={state.data.id} own />
+          )}
         </>
       )}
       <button className="secondary" onClick={() => supabase.auth.signOut({ scope: 'local' })}>

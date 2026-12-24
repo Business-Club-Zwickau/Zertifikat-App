@@ -1,24 +1,8 @@
-import type { AuthError } from '@supabase/supabase-js'
 import { useState, type FormEvent } from 'react'
+import { describeError } from './errors'
 import { linkFailed, supabase } from './supabase'
 
 const LINK_FAILED = 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere einfach einen neuen an.'
-
-function describe(error: AuthError): string {
-  switch (error.code) {
-    case 'over_email_send_rate_limit':
-    case 'over_request_rate_limit':
-      return 'Es wurden gerade zu viele Mails angefordert. Versuch es später noch einmal.'
-    case 'email_address_not_authorized':
-      return 'An diese Adresse können noch keine Mails verschickt werden, weil der Mailversand des Vereins noch nicht eingerichtet ist.'
-    case 'email_address_invalid':
-      return 'Diese E-Mail-Adresse ist ungültig. Prüfe die Schreibweise.'
-    case 'otp_expired':
-      return 'Der Code ist falsch oder abgelaufen.'
-    default:
-      return 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'
-  }
-}
 
 export function SignIn() {
   const [email, setEmail] = useState('')
@@ -41,7 +25,7 @@ export function SignIn() {
     // (there is no error code for it). Say the same as for members, so that
     // nobody can look up who is in the club.
     const unknownAddress = error?.message.startsWith('Database error')
-    if (error && !unknownAddress) setMessage(describe(error))
+    if (error && !unknownAddress) setMessage(describeError(error))
     else setSent(true)
   }
 
@@ -55,7 +39,7 @@ export function SignIn() {
       type: 'email',
     })
     setBusy(false)
-    if (error) setMessage(describe(error))
+    if (error) setMessage(describeError(error))
   }
 
   if (!sent) {

@@ -1,3 +1,4 @@
+import { formatDate, formatPoints } from './format'
 import { buildHistory, type Attendance, type Contribution } from './history'
 import { Pending } from './Pending'
 import { supabase } from './supabase'
@@ -50,14 +51,10 @@ async function loadMemberData(memberId: string) {
   }
 }
 
-const formatDate = (isoDate: string) =>
-  new Date(`${isoDate}T00:00`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
-
-const points = (count: number) => `${count} ${count === 1 ? 'Punkt' : 'Punkte'}`
-
-export function MemberView({ memberId }: { memberId: string }) {
-  const { state, retry } = useLoad(loadMemberData, memberId)
-  if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={retry} />
+/** "own": the member looks at their own points, otherwise an admin does. */
+export function MemberView({ memberId, own }: { memberId: string; own: boolean }) {
+  const { state, reload } = useLoad(loadMemberData, memberId)
+  if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
   const { balance, history, certificates } = state.data
   // At most 50 points come from attendance, so at least 50 must be contribution.
@@ -66,13 +63,17 @@ export function MemberView({ memberId }: { memberId: string }) {
   return (
     <>
       <section>
-        <h2>Dein Punktestand</h2>
+        <h2>{own ? 'Dein Punktestand' : 'Punktestand'}</h2>
         {balance.certificate_possible ? (
-          <p className="headline">Du hast genug Punkte für ein Zertifikat. Der Vorstand stellt es dir aus.</p>
+          <p className="headline">
+            {own
+              ? 'Du hast genug Punkte für ein Zertifikat. Der Vorstand stellt es dir aus.'
+              : 'Die Punkte reichen für ein Zertifikat.'}
+          </p>
         ) : (
           <p className="headline">
-            {balance.points_missing === 1 ? 'Dir fehlt' : 'Dir fehlen'} noch{' '}
-            <strong>{points(balance.points_missing)}</strong> bis zum Zertifikat
+            {own ? 'Dir' : 'Es'} {balance.points_missing === 1 ? 'fehlt' : 'fehlen'} noch{' '}
+            <strong>{formatPoints(balance.points_missing)}</strong> bis zum Zertifikat
             {contributionNeeded > 0 && `, davon mindestens ${contributionNeeded} aus Mitarbeit`}.
           </p>
         )}
@@ -91,8 +92,8 @@ export function MemberView({ memberId }: { memberId: string }) {
       </section>
 
       <section>
-        <h2>Deine Zertifikate</h2>
-        {certificates.length === 0 && <p>Du hast noch kein Zertifikat.</p>}
+        <h2>{own ? 'Deine Zertifikate' : 'Zertifikate'}</h2>
+        {certificates.length === 0 && <p>{own ? 'Du hast noch kein Zertifikat.' : 'Noch kein Zertifikat.'}</p>}
         <ul className="entries">
           {certificates.map((certificate) => (
             <li key={certificate.id}>
@@ -110,7 +111,7 @@ export function MemberView({ memberId }: { memberId: string }) {
 
       <section>
         <h2>Verlauf</h2>
-        {history.length === 0 && <p>Hier erscheinen deine Punkte, sobald du welche gesammelt hast.</p>}
+        {history.length === 0 && <p>{own ? 'Hier erscheinen deine Punkte, sobald du welche gesammelt hast.' : 'Noch keine Buchungen.'}</p>}
         <ul className="entries">
           {history.map((entry) => (
             <li key={entry.id}>
@@ -120,7 +121,7 @@ export function MemberView({ memberId }: { memberId: string }) {
                   {formatDate(entry.date)} · {entry.detail}
                 </span>
                 {!entry.counts && (
-                  <span className="hint">Zählt nicht mit: Je Semester gilt nur deine Rolle mit den meisten Punkten.</span>
+                  <span className="hint">Zählt nicht mit: Je Semester gilt nur die Rolle mit den meisten Punkten.</span>
                 )}
               </div>
               <span className="points">{entry.counts ? `+${entry.points}` : '0'}</span>

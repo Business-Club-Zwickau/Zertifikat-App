@@ -46,6 +46,7 @@ label {
 }
 
 input,
+select,
 button {
   width: 100%;
   min-height: 3rem;
@@ -54,6 +55,12 @@ button {
   font: inherit; /* at least 16px, otherwise iPhones zoom into the field */
   border: 1px solid var(--blue);
   border-radius: 4px;
+}
+
+input,
+select {
+  color: var(--text);
+  background: #fff;
 }
 
 button {
@@ -162,4 +169,71 @@ footer {
 .points {
   color: var(--blue);
   font-weight: bold;
+}
+
+button.small {
+  width: auto;
+  min-height: 2.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+[role='status'] {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+nav a {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+nav a[aria-current] {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+details {
+  margin: 0.75rem 0;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+details[open] {
+  padding-bottom: 0.75rem;
+}
+
+summary {
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  color: var(--blue);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  font-weight: normal;
+}
+
+.check input {
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
 }
