@@ -1,49 +1,33 @@
-import { useEffect, useState } from 'react'
+import { MemberView } from './MemberView'
+import { Pending } from './Pending'
 import { supabase } from './supabase'
+import { useLoad } from './useLoad'
 
-type Member = { name: string; role: 'member' | 'admin' }
+type Member = { id: string; name: string; role: 'member' | 'admin' }
+
+async function loadMember(userId: string) {
+  const { data } = await supabase
+    .from('members')
+    .select('id, name, role')
+    .eq('auth_user_id', userId)
+    .maybeSingle<Member>()
+    .throwOnError()
+  return data
+}
 
 export function Home({ userId }: { userId: string }) {
-  // undefined: loading, null: no active member
-  const [member, setMember] = useState<Member | null>()
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    supabase
-      .from('members')
-      .select('name, role')
-      .eq('auth_user_id', userId)
-      .maybeSingle<Member>()
-      .then(({ data, error }) => {
-        if (!current) return
-        setFailed(error !== null)
-        if (!error) setMember(data)
-      })
-    return () => {
-      current = false
-    }
-  }, [userId, attempt])
+  const { state, retry } = useLoad(loadMember, userId)
 
   return (
     <>
-      {failed ? (
-        <>
-          <p role="alert">Deine Daten konnten nicht geladen werden. Prüfe deine Internetverbindung.</p>
-          <button onClick={() => setAttempt(attempt + 1)}>Noch einmal versuchen</button>
-        </>
-      ) : member === undefined ? (
-        <p>Einen Moment …</p>
-      ) : member === null ? (
+      {state.status !== 'ready' ? (
+        <Pending failed={state.status === 'failed'} retry={retry} />
+      ) : state.data === null ? (
         <p role="alert">Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</p>
       ) : (
         <>
-          <h2>Hallo {member.name}</h2>
-          <p>
-            Du bist als {member.role === 'admin' ? 'Vorstand (Admin)' : 'Mitglied'} angemeldet. Dein Punktestand
-            folgt im nächsten Schritt.
-          </p>
+          <p>Hallo {state.data.name}!</p>
+          <MemberView memberId={state.data.id} />
         </>
       )}
       <button className="secondary" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
