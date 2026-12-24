@@ -6,7 +6,9 @@ const SHARED = ['point_values', 'semesters', 'teams', 'events']
 
 let t: TestDb
 type Person = { id: string; auth: string }
-let admin: Person, anna: Person, ben: Person, inactive: Person, stranger: string
+let admin: Person, anna: Person, ben: Person, inactive: Person
+// Signed in, but without a member entry.
+const stranger = crypto.randomUUID()
 let semester: string, event: string
 
 beforeAll(async () => {
@@ -16,7 +18,6 @@ beforeAll(async () => {
   ben = await t.addMember()
   inactive = await t.addMember('admin')
   await t.run('update members set active = false where id = $1', [inactive.id])
-  stranger = (await t.run(`insert into auth.users (email) values ('fremd@example.org') returning id`))[0].id
 
   semester = await t.addSemester()
   const second = await t.addSemester()

@@ -33,3 +33,53 @@ h1 {
 .club {
   margin: 0;
 }
+
+h2 {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--blue);
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+input,
+button {
+  width: 100%;
+  min-height: 3rem;
+  margin: 0.5rem 0;
+  padding: 0.5rem 1rem;
+  font: inherit; /* at least 16px, otherwise iPhones zoom into the field */
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+}
+
+button {
+  color: #fff;
+  background: var(--blue);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  color: var(--blue);
+  background: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--line);
+  outline-offset: 2px;
+}
+
+[role='alert'] {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--red);
+}

@@ -28,11 +28,12 @@ export async function createTestDb() {
   async function addMember(role: 'member' | 'admin' = 'member') {
     counter += 1
     const email = `person${counter}@example.org`
-    const [user] = await run('insert into auth.users (email) values ($1) returning id', [email])
     const [member] = await run(
-      'insert into members (auth_user_id, name, email, role) values ($1, $2, $3, $4) returning id',
-      [user.id, `Person ${counter}`, email, role],
+      'insert into members (name, email, role) values ($1, $2, $3) returning id',
+      [`Person ${counter}`, email, role],
     )
+    // Like the first sign-in; a trigger connects both rows.
+    const [user] = await run('insert into auth.users (email) values ($1) returning id', [email])
     return { id: member.id as string, auth: user.id as string }
   }
 

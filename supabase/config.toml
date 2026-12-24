@@ -1,0 +1,17 @@
+# Einstellungen des Supabase-Projekts. Vorschau: npx supabase config diff
+# Einspielen: npx supabase config push. Nicht genannte Einstellungen bleiben unverändert.
+project_id = "zertifikat-app"
+
+[auth]
+# Adresse der App. Vor der Veröffentlichung durch die echte Adresse ersetzen.
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+
+# Erst einschalten, wenn der eigene Mailserver (SMTP) eingerichtet ist:
+# Ohne ihn lässt Supabase keine eigenen Mail-Texte zu.
+# [auth.email.template.confirmation]
+# subject = "Deine Anmeldung bei der Punkte-App"
+# content_path = "./supabase/templates/sign_in.html"
+# [auth.email.template.magic_link]
+# subject = "Deine Anmeldung bei der Punkte-App"
+# content_path = "./supabase/templates/sign_in.html"
