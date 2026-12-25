@@ -10,11 +10,13 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 4, Verein:** Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente, vom Vorstand in der App gepflegt, Dokumente durch neue Fassung ersetzbar.
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
 - **Überarbeitung von Aufbau und Layout:** alle Seiten einheitlich aufgebaut, Leiste am PC oben, Übersicht unter „Verwalten“, Punktestand auch auf „Meine Punkte“, Porträtbilder für Ansprechpartner.
+- **Logo:** in der Kopfzeile und als App-Symbol.
 
 ## Offen
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
-- Datenschutztext: Entwurf steht in der App, Angaben in eckigen Klammern und Prüfung durch den Vorstand fehlen
-- Logo als SVG, endgültiger Zertifikatstext, zweiter Admin
+- Datenschutztext: vollständig, die Prüfung durch den Vorstand fehlt
+- Impressum: Seite und Link stehen, der Inhalt fehlt
+- Zertifikat: endgültiger Text und Logo, zweiter Admin
 
 ## Später
 - Fortschrittsbalken, Rangliste (nur mit Einwilligung), Abgleich mit VereinOnline

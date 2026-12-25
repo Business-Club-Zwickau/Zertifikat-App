@@ -71,7 +71,9 @@ Mit einem erfundenen Mitglied und einer eigenen zweiten Adresse:
 Das nächste Zertifikat bekommt danach die Nummer 1.
 
 ## 8. Vor dem Start
-- [ ] Datenschutztext in `src/Privacy.tsx` ist geprüft: keine eckigen Klammern mehr, Brevo ergänzt, Hinweis „Entwurf“ entfernt
+- [ ] Datenschutztext in `src/Privacy.tsx` ist geprüft: Brevo statt Supabase für den Mailversand eingetragen, Hinweis „Entwurf“ entfernt, Stand angepasst
+- [ ] Impressum steht in `src/Imprint.tsx`
+- [ ] E-Mail-Adresse des Vereins in `supabase/functions/_shared/club.ts` stimmt noch
 - [ ] Verträge zur Auftragsverarbeitung mit Supabase und Brevo liegen vor
 - [ ] Zertifikatstext in `src/certificateTemplate.ts` ist freigegeben
 - [ ] Mindestens zwei Admins können sich anmelden

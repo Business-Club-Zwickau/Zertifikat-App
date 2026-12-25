@@ -2,7 +2,7 @@
 
 Für die Person, die sich um die Technik kümmert. Die Bedienung steht in [BETRIEB.md](BETRIEB.md), der Wechsel auf die Vereinsdomain in [UMZUG_DOMAIN.md](UMZUG_DOMAIN.md), die Regeln in [CLAUDE.md](CLAUDE.md), der Stand in [STAND.md](STAND.md).
 
-**Dieses Repository ist öffentlich.** Namen, Adressen, WhatsApp-Link, Bilder, Dokumente und Passwörter gehören nie hierher.
+**Dieses Repository ist öffentlich.** Namen, Adressen, WhatsApp-Link, Bilder, Dokumente und Passwörter gehören nie hierher. Ausnahme: Anschrift und E-Mail des Vereins, sie sind Pflicht im Datenschutztext.
 
 ## Wie es zusammenhängt
 - **App:** React und TypeScript in `src/`, gebaut mit Vite, ausgeliefert von GitHub Pages.
@@ -15,9 +15,12 @@ Oft gesucht:
 | Name von Verein und App | `supabase/functions/_shared/club.ts` (auch in `supabase/templates`, ein Test meldet Abweichungen) |
 | Text und Layout des Zertifikats | `src/certificateTemplate.ts` |
 | Datenschutztext | `src/Privacy.tsx` |
+| Impressum (noch leer) | `src/Imprint.tsx` |
+| Anschrift und E-Mail des Vereins im Datenschutztext | `supabase/functions/_shared/club.ts` |
 | Texte der Benachrichtigungen | `supabase/functions/_shared/notifications.ts` |
 | Punktwerte | Tabelle `point_values` in der Datenbank, nur mit neuer Migration ändern |
-| App-Symbol | `public/` |
+| Logo in der Kopfzeile | `src/logo.svg` (Fassung „Logo WR“, ohne leeren Rand) |
+| App-Symbol | `public/` (`icon-maskable-512.png` hat mehr Rand, weil Android es rund zuschneidet) |
 
 ## Einrichten
 Nötig sind [Node.js](https://nodejs.org) (Version 24) und Git.

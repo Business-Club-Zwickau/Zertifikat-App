@@ -1,18 +1,18 @@
-import { CLUB_NAME } from '../supabase/functions/_shared/club'
+import { CLUB_ADDRESS, CLUB_EMAIL, CLUB_LEGAL_NAME } from '../supabase/functions/_shared/club'
 import { Page, Panel } from './ui'
 
-/* Eckige Klammern: Hier fehlt noch eine Angabe oder Entscheidung des Vorstands. */
 export function Privacy() {
   return (
     <Page title="Datenschutz" back={{ href: '#', label: 'Zurück zur App' }}>
       <p role="note">
-        <strong>Entwurf:</strong> Der Vorstand ergänzt und prüft diesen Text vor dem Start.
+        <strong>Entwurf:</strong> Der Vorstand prüft diesen Text vor dem Start.
       </p>
       <Panel>
         <h3>Wer verantwortlich ist</h3>
         <p>
-          {CLUB_NAME}, vertreten durch den Vorstand, [Anschrift], [E-Mail-Adresse]. An diese Adresse kannst du dich mit
-          allen Fragen zum Datenschutz wenden.
+          {CLUB_LEGAL_NAME}, vertreten durch den Vorstand, {CLUB_ADDRESS},{' '}
+          <a href={`mailto:${CLUB_EMAIL}`}>{CLUB_EMAIL}</a>. An diese Adresse kannst du dich mit allen Fragen zum
+          Datenschutz wenden.
         </p>
 
         <h3>Dein Konto und deine Punkte</h3>
@@ -60,15 +60,14 @@ export function Privacy() {
         <h3>Wer die Daten für uns verarbeitet</h3>
         <ul className="bullets">
           <li>
-            <strong>Supabase</strong> (Supabase Pte. Ltd., Singapur) betreibt Datenbank, Anmeldung und Dateispeicher.
-            Die Daten liegen in Irland. Soweit Supabase von außerhalb der EU darauf zugreift, gelten die
-            Standardvertragsklauseln der EU.
+            <strong>Supabase</strong> (Supabase Pte. Ltd., Singapur) betreibt Datenbank, Anmeldung und Dateispeicher und
+            verschickt die Mails zu Einladung und Passwort. Die Daten liegen in Irland. Soweit Supabase von außerhalb
+            der EU darauf zugreift, gelten die Standardvertragsklauseln der EU.
           </li>
           <li>
             <strong>GitHub</strong> (GitHub, Inc., USA) liefert die App aus und speichert dabei zur Sicherheit deine
             IP-Adresse. GitHub nimmt am EU-US Data Privacy Framework teil. Punkte und andere Inhalte liegen dort nicht.
           </li>
-          <li>[Mailversand: Brevo ergänzen, sobald er eingerichtet ist]</li>
         </ul>
         <p>
           Öffnest du die WhatsApp-Gruppe, gelten dort die Regeln von WhatsApp. Ob du beitrittst, entscheidest du selbst.
@@ -76,8 +75,9 @@ export function Privacy() {
 
         <h3>Wie lange wir speichern</h3>
         <p>
-          Deine Daten bleiben gespeichert, solange du Mitglied bist. Nach deinem Austritt löschen wir dein Konto mit
-          allen Punkten, Zusagen und Scans [spätestens nach 6 Monaten]. Bilder von Events löschen wir [nach 3 Jahren].
+          Deine Daten bleiben gespeichert, solange du Mitglied bist. Spätestens zwei Semester nach deinem Austritt
+          löschen wir dein Konto mit allen Punkten, Zusagen und Scans. Bilder von Events bleiben in der App, solange wir
+          sie brauchen, um über das Vereinsleben zu berichten.
         </p>
 
         <h3>Deine Rechte</h3>
@@ -95,7 +95,7 @@ export function Privacy() {
           </a>
           .
         </p>
-        <p className="hint">Stand: [Datum]</p>
+        <p className="hint">Stand: Dezember 2026</p>
       </Panel>
     </Page>
   )

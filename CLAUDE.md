@@ -19,7 +19,7 @@ Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung:
 - Datenbankschema ausschließlich als Migrationen im Ordner `supabase/migrations`, damit es sich später in ein neues Projekt einspielen lässt.
 - Kein Docker. Entwickelt wird direkt gegen das Supabase-Projekt in der Cloud (Free-Tarif, vor dem Start nur Testdaten). Migrationen spielst du mit der Supabase CLI über `npx` ein; falls das nicht geht, gib mir das SQL zum Einfügen im Supabase-SQL-Editor.
 - Webadresse, Supabase-URL und öffentlicher Schlüssel nur als Umgebungsvariablen (`.env`, Vorlage `.env.example`). Keine Geheimnisse im Repository. Die Domain kommt später (`UMZUG_DOMAIN.md`). Name von Verein und App stehen nur in `supabase/functions/_shared/club.ts`.
-- Das Repository ist öffentlich: WhatsApp-Link, Namen, Adressen, Bilder und Dokumente stehen nur in der Datenbank bzw. im Speicher, nie im Code, in Testdaten oder in Commits.
+- Das Repository ist öffentlich: WhatsApp-Link, Namen, Adressen, Bilder und Dokumente stehen nur in der Datenbank bzw. im Speicher, nie im Code, in Testdaten oder in Commits. Ausnahme: Anschrift und E-Mail des Vereins, sie sind Pflicht im Datenschutztext.
 - Kein Tracking, keine Analyse-Dienste, keine extern geladenen Schriften.
 
 ## Rollen
@@ -108,13 +108,14 @@ Prüffälle für die Tests:
 - Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild (freiwillig).
 - Jedes Mitglied sieht ausschließlich die eigenen persönlichen Daten. Teste die Zugriffsregeln ausdrücklich.
 - Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans.
-- Eine Seite „Datenschutz“ mit Platzhaltertext, den der Vorstand ersetzt.
+- Eine Seite „Datenschutz“, die der Vorstand prüft. Eine Seite „Impressum“, deren Inhalt später kommt. Beide sind ohne Anmeldung lesbar.
+- Konten werden spätestens zwei Semester nach dem Austritt gelöscht. Event-Bilder haben keine feste Löschfrist.
 
 ## Gestaltung
 - Schrift Arial. Blau #1B3A5C für Überschriften und Schaltflächen, Text #14171A, Flächen und Linien #C6CED6.
 - Rot #A8232F nur für Struktur (Nummern, schmale Balken, feiner Rahmen um Bilder), nie für Text oder Flächen.
 - Ansprache per Du, kurz und klar. Optimiert für das Handy.
-- Name: Business Club Zwickau. Das Logo liefere ich als SVG nach.
+- Name: Business Club Zwickau. Logo: weißer Schwan mit rotem Schnabel auf Blau (`src/logo.svg`).
 
 ## Übergabe
 - `README.md`: einrichten, lokal starten, Migrationen einspielen, veröffentlichen.

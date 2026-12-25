@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { APP_NAME, CLUB_NAME } from '../supabase/functions/_shared/club'
 import { CheckIn, useScan } from './CheckIn'
 import { Home } from './Home'
+import { Imprint } from './Imprint'
+import logo from './logo.svg'
 import { Privacy } from './Privacy'
 import { SignIn } from './SignIn'
 import { cameForPassword, mailLink, supabase } from './supabase'
@@ -28,19 +30,22 @@ export function App() {
 
   // A mail link is redeemed first, even if someone is still signed in here.
   const signedOut = session === null || (session !== undefined && link !== undefined)
+  // Readable without signing in
+  const legalPage = hash === 'datenschutz' ? <Privacy /> : hash === 'impressum' ? <Imprint /> : undefined
 
   return (
     <>
       <header className="bar">
         <a className="brand" href="#">
-          <strong>{CLUB_NAME}</strong>
-          <span>{APP_NAME}</span>
+          <img src={logo} alt="" />
+          <span>
+            <strong>{CLUB_NAME}</strong>
+            <small>{APP_NAME}</small>
+          </span>
         </a>
       </header>
-      <main className={signedOut && hash !== 'datenschutz' ? 'narrow' : undefined}>
-        {hash === 'datenschutz' ? (
-          <Privacy />
-        ) : (
+      <main className={signedOut && !legalPage ? 'narrow' : undefined}>
+        {legalPage ?? (
           <>
             {(session === undefined || !scan) && <p className="loading">Einen Moment …</p>}
             {signedOut && scan && (
@@ -82,6 +87,7 @@ export function App() {
               </>
             )}
             <footer className="site-footer">
+              <a href="#impressum">Impressum</a>
               <a href="#datenschutz">Datenschutz</a>
               {session && (
                 <button className="quiet" onClick={() => supabase.auth.signOut({ scope: 'local' })}>

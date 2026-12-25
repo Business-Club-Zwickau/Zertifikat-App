@@ -34,6 +34,7 @@ Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladunge
 **Austritt:** Mitglied öffnen → „Deaktivieren oder löschen“.
 - *Deaktivieren* sperrt den Zugang, die Daten bleiben.
 - *Endgültig löschen* entfernt alles: Punkte, Zusagen, Zertifikate und Scans. Das lässt sich nicht zurückholen.
+- Im Datenschutztext versprechen wir: Spätestens zwei Semester nach dem Austritt ist das Konto gelöscht. Das macht die App nicht von selbst.
 
 ## Events und QR-Code
 **Anlegen (nur Admins)**
