@@ -49,5 +49,11 @@ it('Verweise auf Dateien in den Anleitungen stimmen', () => {
       .filter((path) => !files.includes(path))
       .map((path) => `${guide}: ${path}`),
   )
-  expect(wrong).toEqual([])
+  const deadLinks = guides.flatMap((guide) =>
+    [...readFileSync(guide, 'utf8').matchAll(/\]\(([\w-]+\.md)\)/g)]
+      .map(([, path]) => path)
+      .filter((path) => !files.includes(path))
+      .map((path) => `${guide}: ${path}`),
+  )
+  expect([...wrong, ...deadLinks]).toEqual([])
 })

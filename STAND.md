@@ -14,14 +14,14 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Zertifikat:** endgültige Gestaltung mit Rahmen und Logo, Mitarbeit und Teilnahme einzeln aufgeführt, Nummern je Jahr wie „2028-001“. Echtheitsnachweis fünf Jahre ab Ausstellung, Prüfung per Nummer.
 - **Aufsteller:** ein fester QR-Code für alle Events, zum Ausdrucken und Austauschen. Je Event lässt sich stattdessen der wechselnde QR-Code wählen.
 - **Datenschutz:** neuer Text, automatische Löschfristen mit Anzeige der Läufe, Austrittsdatum, „Angemeldet bleiben“, Einwilligung mit Datum für Telefonnummer und Porträtbild, Punktesammeln je Mitglied abschaltbar, Metadaten auch bei fotografierten Scans entfernt.
+- **Aufbau für Nachfolger:** Code nach Themen geordnet, `ARCHITEKTUR.md` für Entwickler und KI, `LERNSKRIPT.md` für Laien, erfundene Daten für Vorführungen in `supabase/vorfuehrdaten.sql`.
 
 ## Offen
 - Aufsteller endgültig erst nach dem Umzug auf die Domain drucken, die Adresse steckt im QR-Code
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
 - Datenschutztext: Freigabe fehlt. Danach `PRIVACY_DATE` in `club.ts` eintragen
-- Datum der Einwilligung bei den vorhandenen Ansprechpartnern eintragen
 - Impressum: Seite und Link stehen, der Inhalt fehlt
-- Zertifikat: Freigabe durch den Vorstand.
+- Zertifikat: Freigabe durch den Vorstand
 - Zweiter Admin
 
 ## Später

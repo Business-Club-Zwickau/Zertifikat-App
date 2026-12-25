@@ -117,8 +117,9 @@ join public.members m using (email)
 join public.semesters s on s.label = w.semester
 join public.teams t on t.semester_id = s.id and t.name = w.team
 on conflict do nothing;
-insert into public.contributions (member_id, semester_id, team_id, point_key, confirmation_note)
-select m.id, s.id, t.id, w.point_key, 'Protokoll der Vorstandssitzung (erfunden)'
+-- Bestätigt wird am Ende des Semesters.
+insert into public.contributions (member_id, semester_id, team_id, point_key, confirmation_note, created_at)
+select m.id, s.id, t.id, w.point_key, 'Protokoll der Vorstandssitzung (erfunden)', s.starts_on + interval '5 months'
 from demo_work w
 join public.members m using (email)
 join public.semesters s on s.label = w.semester

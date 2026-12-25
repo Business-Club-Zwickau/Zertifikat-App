@@ -134,6 +134,7 @@ Die Funktionen auf dem Server arbeiten als `service_role`. Diese Rolle überspri
 
 - `all-access.test.ts` prüft **alle** Tabellen und Funktionen auf offene Rechte, auch künftige.
 - `rules.test.ts` enthält die Prüffälle zu den Punkten aus `CLAUDE.md`.
+- `demo-data.test.ts` prüft die beiden Skripte für Vorführdaten und das Löschen der Testdaten.
 - `function-access.test.ts` prüft die Rechte der Serverfunktionen.
 
 Nicht abgedeckt: Oberfläche im Browser, echte Mails, Kamera, `pg_cron` und die Dateien `index.ts` der Funktionen (sie laufen nur bei Supabase). Nach einer Änderung daran von Hand prüfen.

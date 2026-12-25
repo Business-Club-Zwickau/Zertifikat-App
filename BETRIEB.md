@@ -148,6 +148,14 @@ Nur zum Ausprobieren, mit erfundenen Namen:
 
 Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wählen. Lade sie erst ein, wenn Brevo eingerichtet ist.
 
+## App vorführen
+Für eine Vorführung gibt es erfundene Mitglieder und Events in `supabase/vorfuehrdaten.sql`. „Mia Muster“ fehlt darin ein Workshop bis zum Zertifikat. **Nur vor dem Start**, denn die erfundenen Einträge sehen alle Mitglieder.
+1. Inhalt der Datei in Supabase unter **SQL Editor** einfügen und ausführen.
+2. Für mia@example.org und rita@example.org (Redaktion) Konten anlegen, wie bei den Testkonten ab Schritt 2.
+3. Vor jedem weiteren Durchlauf das Zertifikat stornieren, neue Bilder bei „Gründen neben dem Studium“ löschen und Schritt 1 wiederholen. Events mit „(Vorführung)“ am Ende des Titels verschwinden dabei von selbst.
+
+Vor dem Start alles Erfundene entfernen: `supabase/testdaten_loeschen.sql`. Lies vorher die Hinweise oben in der Datei, sie löscht alle Events und Punkte.
+
 ## Wenn etwas nicht klappt
 | Problem | Lösung |
 |---|---|
