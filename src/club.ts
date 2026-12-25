@@ -1,5 +1,4 @@
 import { checkDocument, loadImageUrls, removeFiles, storeFile } from './content'
-import { cropPortrait } from './images'
 import { supabase } from './supabase'
 
 export type Contact = {
@@ -44,17 +43,17 @@ export async function loadClub() {
 
 type ContactEntry = Pick<Contact, 'name' | 'task' | 'email'>
 
-export async function addContact(entry: ContactEntry, photo?: File) {
+export async function addContact(entry: ContactEntry, photo?: Blob) {
   const save = async (changes: ContactEntry & { photo_path?: string }) => {
     await supabase.from('club_contacts').insert(changes).throwOnError()
   }
   if (!photo) return save(entry)
-  await storeFile('club', await cropPortrait(photo), (photo_path) => save({ ...entry, photo_path }))
+  await storeFile('club', photo, (photo_path) => save({ ...entry, photo_path }))
 }
 
 /** Puts a new portrait in place of the old one, which is deleted. */
-export async function replacePortrait(contact: Contact, photo: File) {
-  await storeFile('club', await cropPortrait(photo), async (photo_path) => {
+export async function replacePortrait(contact: Contact, photo: Blob) {
+  await storeFile('club', photo, async (photo_path) => {
     await supabase.from('club_contacts').update({ photo_path }).eq('id', contact.id).throwOnError()
   })
   if (contact.photo_path) await removeFiles([contact.photo_path])

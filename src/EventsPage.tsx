@@ -1,6 +1,6 @@
 import { countRsvps, DateSheet } from './EventParts'
 import { hasRecap, loadEvents, phaseOf, type ClubEvent } from './events'
-import { formatDay, formatTimes } from './format'
+import { formatDay, formatTimes, groupByYear } from './format'
 import { Pending } from './Pending'
 import { Badge, List, Page, Row } from './ui'
 import { useLoad } from './useLoad'
@@ -45,8 +45,12 @@ export function EventsPage({ memberId }: { memberId: string }) {
     <Page title="Events">
       <h2>Kommende</h2>
       <List empty="Zurzeit ist nichts geplant. Schau bald wieder vorbei.">{coming.map(row)}</List>
-      {past.length > 0 && <h2>Vergangene</h2>}
-      <List>{past.map(row)}</List>
+      {groupByYear(past).map(({ year, events }) => (
+        <section key={year}>
+          <h2>Vergangene {year}</h2>
+          <List>{events.map(row)}</List>
+        </section>
+      ))}
     </Page>
   )
 }

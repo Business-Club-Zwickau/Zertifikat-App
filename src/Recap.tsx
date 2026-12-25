@@ -5,7 +5,6 @@ import { ActionButton } from './forms'
 import { formatDay } from './format'
 import { splitLinks } from './links'
 import { Pending } from './Pending'
-import { supabase } from './supabase'
 import { List, Panel, Row } from './ui'
 import { useLoad } from './useLoad'
 
@@ -74,32 +73,6 @@ export function Images({ files, label, onDelete }: ImagesProps) {
   )
 }
 
-async function loadContact() {
-  const { data } = await supabase
-    .from('club_settings')
-    .select('contact_email')
-    .single<{ contact_email: string }>()
-    .throwOnError()
-  return data.contact_email
-}
-
-function Objection() {
-  const { state } = useLoad(loadContact, '')
-  const address = state.status === 'ready' && state.data
-  return (
-    <p className="hint">
-      Du bist auf einem Bild und möchtest das nicht?{' '}
-      {address ? (
-        <>
-          Schreib uns an <a href={`mailto:${address}`}>{address}</a>, dann nehmen wir es heraus.
-        </>
-      ) : (
-        'Sag dem Vorstand Bescheid, dann nehmen wir es heraus.'
-      )}
-    </p>
-  )
-}
-
 export function DocumentList({ documents }: { documents: { id: string; title: string; path: string }[] }) {
   return (
     <List>
@@ -132,7 +105,6 @@ export function Recap({ event }: { event: ClubEvent }) {
             <Images key={images.map((image) => image.path).join()} files={images} label={event.title} />
           )}
           {recap_links && <LinkedText>{recap_links}</LinkedText>}
-          {images.length > 0 && <Objection />}
         </Panel>
       )}
       {documents.length > 0 && (

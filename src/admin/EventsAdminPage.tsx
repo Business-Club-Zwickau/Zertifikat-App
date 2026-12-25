@@ -4,7 +4,7 @@ import { deleteFilesOfEvent, type EventFile } from '../content'
 import { CONTENT_COLUMNS, hasRecap, phaseOf, sortEvents, type EventDetails } from '../events'
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField, TextField } from '../forms'
-import { formatDay, formatSpan, fromInputTime, toInputTime } from '../format'
+import { formatDay, formatSpan, fromInputTime, groupByYear, toInputTime } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
 import { Badge, Fold, List, Page, Panel, Row } from '../ui'
@@ -144,8 +144,12 @@ export function EventsAdminPage({ isAdmin }: { isAdmin: boolean }) {
 
       <h2>Kommende</h2>
       <List empty="Zurzeit ist nichts geplant.">{coming.map(row)}</List>
-      {past.length > 0 && <h2>Vergangene</h2>}
-      <List>{past.map(row)}</List>
+      {groupByYear(past).map(({ year, events }) => (
+        <section key={year}>
+          <h2>Vergangene {year}</h2>
+          <List>{events.map(row)}</List>
+        </section>
+      ))}
     </Page>
   )
 }

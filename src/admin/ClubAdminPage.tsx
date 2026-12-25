@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Portrait } from '../ClubPage'
 import {
   addClubDocument,
@@ -14,10 +15,10 @@ import {
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field } from '../forms'
 import { formatDay } from '../format'
+import { ImageButton } from '../ImageButton'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
 import { Fold, Page, Panel } from '../ui'
-import { UploadButton } from '../UploadButton'
 import { useLoad } from '../useLoad'
 import { BACK_TO_MENU } from './data'
 import { DocumentFields } from './DocumentFields'
@@ -58,7 +59,6 @@ export function ClubAdminPage() {
             required={false}
             defaultValue={settings.contact_email}
             autoComplete="off"
-            hint="Steht auch unter Bildern, falls jemand widersprechen möchte."
           />
           <Field
             label="WhatsApp-Link"
@@ -113,7 +113,7 @@ export function ClubAdminPage() {
   )
 }
 
-const PORTRAIT_HINT = 'Nur mit Einverständnis der Person. Die App schneidet das Bild quadratisch zu.'
+const PORTRAIT_HINT = 'Nur mit Einverständnis der Person. Den Ausschnitt wählst du nach dem Antippen.'
 
 function PortraitEditor({ contact, onSaved }: { contact: Contact; onSaved: () => void }) {
   return (
@@ -121,11 +121,11 @@ function PortraitEditor({ contact, onSaved }: { contact: Contact; onSaved: () =>
       <div className="contact">
         <Portrait contact={contact} />
         <div className="row-main">
-          <UploadButton
+          <ImageButton
             label={contact.photo_path ? 'Bild ersetzen' : 'Bild hinzufügen'}
-            accept="image/*"
-            onFile={async (file) => {
-              await replacePortrait(contact, file)
+            shape="portrait"
+            onImage={async (image) => {
+              await replacePortrait(contact, image)
               onSaved()
             }}
           />
@@ -149,16 +149,18 @@ function PortraitEditor({ contact, onSaved }: { contact: Contact; onSaved: () =>
 }
 
 function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => void }) {
+  // Only for new ones, the others have the PortraitEditor.
+  const [photo, setPhoto] = useState<{ image: Blob; url: string }>()
   return (
     <ActionForm
       submitLabel={contact ? 'Speichern' : 'Hinzufügen'}
       success={contact ? 'Gespeichert.' : 'Hinzugefügt.'}
       resetAfter={!contact}
-      onSubmit={async (value, _raw, file) => {
+      onSubmit={async (value) => {
         const entry = { name: value('name'), task: value('task'), email: value('email') }
         if (contact) await supabase.from('club_contacts').update(entry).eq('id', contact.id).throwOnError()
-        // Without a choice the browser hands over an empty file.
-        else await addContact(entry, file('photo').size > 0 ? file('photo') : undefined)
+        else await addContact(entry, photo?.image)
+        setPhoto(undefined)
         onSaved()
       }}
     >
@@ -174,14 +176,19 @@ function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => v
         hint="Nur Vereinsadressen, keine privaten."
       />
       {!contact && (
-        <Field
-          label="Porträtbild (freiwillig)"
-          name="photo"
-          type="file"
-          accept="image/*"
-          required={false}
-          hint={PORTRAIT_HINT}
-        />
+        <>
+          <div className="contact">
+            {photo && <Portrait contact={{ name: '', photo: photo.url }} />}
+            <div className="row-main">
+              <ImageButton
+                label={photo ? 'Anderes Porträtbild' : 'Porträtbild auswählen'}
+                shape="portrait"
+                onImage={async (image) => setPhoto({ image, url: URL.createObjectURL(image) })}
+              />
+            </div>
+          </div>
+          <p className="hint">Freiwillig. {PORTRAIT_HINT}</p>
+        </>
       )}
     </ActionForm>
   )

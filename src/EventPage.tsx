@@ -7,7 +7,7 @@ import { ActionButton } from './forms'
 import { formatDay, formatPoints, formatSpan } from './format'
 import { Pending } from './Pending'
 import { LinkedText, Recap } from './Recap'
-import { Badge, Fold, Page, Panel } from './ui'
+import { Badge, Page, Panel } from './ui'
 import { useLoad } from './useLoad'
 
 type EventPageProps = { eventId: string; memberId: string; canEdit: boolean }
@@ -54,7 +54,6 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
       )}
     </dl>
   )
-  const description = details.description && <LinkedText>{details.description}</LinkedText>
 
   return (
     <Page
@@ -73,19 +72,16 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
       {showsRecap ? (
         <>
           <Recap event={event} />
-          <Fold title="Infos zum Event">
-            {facts}
-            {details.summary && <p>{details.summary}</p>}
-            {description}
-          </Fold>
         </>
       ) : (
         <>
           <Panel>{facts}</Panel>
-          {description && (
+          {details.description && (
             <>
               <h2>Worum es geht</h2>
-              <Panel>{description}</Panel>
+              <Panel>
+                <LinkedText>{details.description}</LinkedText>
+              </Panel>
             </>
           )}
         </>

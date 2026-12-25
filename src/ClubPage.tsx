@@ -11,7 +11,7 @@ const initials = (name: string) => {
 }
 
 /** Round picture, or the initials as long as there is none. */
-export const Portrait = ({ contact }: { contact: Contact }) =>
+export const Portrait = ({ contact }: { contact: Pick<Contact, 'name' | 'photo'> }) =>
   contact.photo ? (
     <img className="portrait framed" src={contact.photo} alt={`Porträt von ${contact.name}`} />
   ) : (

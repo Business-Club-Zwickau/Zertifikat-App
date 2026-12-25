@@ -1,7 +1,15 @@
 import { InputError } from './errors'
 
-const MAX_SIDE = 1600
-const PORTRAIT_SIDE = 480
+/** What images are used for: width to height, and the longest side that is stored. */
+export const SHAPES = {
+  event: { ratio: 4 / 3, maxSide: 1600 },
+  portrait: { ratio: 1, maxSide: 480 },
+}
+export type Shape = keyof typeof SHAPES
+export type Size = { width: number; height: number }
+export type Part = Size & { x: number; y: number }
+
+export const MAX_ZOOM = 4
 const MAX_BYTES = 400 * 1024
 
 /** Size with the longest side at most "max"; small images stay as they are. */
@@ -10,38 +18,51 @@ export function fitInto(width: number, height: number, max: number) {
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
 }
 
-/** The part of a photo that becomes a portrait: a square, rather from the top, where the face is. */
-export function portraitPart(width: number, height: number) {
-  const side = Math.min(width, height)
-  return { x: Math.round((width - side) / 2), y: Math.round((height - side) / 4), side }
+/** The largest part with this ratio, rather from the top, where the faces are. */
+export function startPart(image: Size, ratio: number): Part {
+  const width = Math.min(image.width, image.height * ratio)
+  const height = width / ratio
+  return { x: (image.width - width) / 2, y: (image.height - height) / 4, width, height }
+}
+
+/** Zooms by "factor" around the middle and moves, but never beyond the edge of the image. */
+export function zoomedPart(image: Size, ratio: number, part: Part, factor: number, move = { x: 0, y: 0 }): Part {
+  const largest = startPart(image, ratio).width
+  const width = Math.min(largest, Math.max(largest / MAX_ZOOM, part.width / factor))
+  const height = width / ratio
+  const place = (start: number, room: number) => Math.min(Math.max(start, 0), Math.max(room, 0))
+  return {
+    x: place(part.x + (part.width - width) / 2 + move.x, image.width - width),
+    y: place(part.y + (part.height - height) / 2 + move.y, image.height - height),
+    width,
+    height,
+  }
+}
+
+const open = (file: File) =>
+  createImageBitmap(file).catch(() => {
+    throw new InputError('Dieses Bild lässt sich nicht öffnen. Bitte nimm ein JPG oder PNG.')
+  })
+
+export async function imageSize(file: File): Promise<Size> {
+  const image = await open(file)
+  const { width, height } = image
+  image.close()
+  return { width, height }
 }
 
 /**
- * Draws the image anew as a small JPG. Only the pixels survive, so the place
- * and all other details stored in the photo are gone.
+ * Draws a part of the image anew as a small JPG. Only the pixels survive, so
+ * the place and all other details stored in the photo are gone.
  */
-export const shrinkImage = (file: File) =>
-  redraw(file, MAX_SIDE, ({ width, height }) => ({ x: 0, y: 0, width, height }))
-
-export const cropPortrait = (file: File) =>
-  redraw(file, PORTRAIT_SIDE, (image) => {
-    const { x, y, side } = portraitPart(image.width, image.height)
-    return { x, y, width: side, height: side }
-  })
-
-type Part = { x: number; y: number; width: number; height: number }
-
-async function redraw(file: File, maxSide: number, choose: (image: ImageBitmap) => Part): Promise<Blob> {
-  const image = await createImageBitmap(file).catch(() => {
-    throw new InputError('Dieses Bild lässt sich nicht öffnen. Bitte nimm ein JPG oder PNG.')
-  })
+export async function cutImage(file: File, part: Part, shape: Shape): Promise<Blob> {
+  const image = await open(file)
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')
   if (!context) throw new InputError('Dein Browser kann das Bild nicht verkleinern. Versuch es mit einem anderen.')
 
-  const part = choose(image)
   try {
-    for (let side = maxSide; ; side *= 0.8) {
+    for (let side = SHAPES[shape].maxSide; ; side *= 0.8) {
       Object.assign(canvas, fitInto(part.width, part.height, side))
       context.fillStyle = '#fff' // instead of black where a PNG is transparent
       context.fillRect(0, 0, canvas.width, canvas.height)

@@ -54,7 +54,7 @@ export function MemberView({ memberId, own }: { memberId: string; own?: boolean 
 
   return (
     <>
-      <Score balance={balance} own={own} />
+      <Score balance={balance} />
 
       <h2>So setzt sich das zusammen</h2>
       <Panel>
@@ -63,22 +63,38 @@ export function MemberView({ memberId, own }: { memberId: string; own?: boolean 
           <dd>{balance.contribution_available}</dd>
           <dt>Teilnahme</dt>
           <dd>{balance.attendance_available}</dd>
-          <dt className="sub">davon anrechenbar</dt>
-          <dd>{balance.attendance_countable}</dd>
           <dt>Punktestand</dt>
           <dd>{totalPoints(balance)}</dd>
           <dt>Fehlt bis zum Zertifikat</dt>
           <dd>{balance.points_missing}</dd>
         </dl>
       </Panel>
-      <p className="hint">
-        Ein Zertifikat braucht 100 Punkte, höchstens 50 davon aus Teilnahme.
-        {certificates.some((certificate) => statusOf(certificate) !== 'cancelled') &&
-          ' Punkte für erstellte Zertifikate sind schon abgezogen.'}
-      </p>
+      {certificates.some((certificate) => statusOf(certificate) !== 'cancelled') && (
+        <p className="hint">Punkte für erstellte Zertifikate sind schon abgezogen.</p>
+      )}
 
       <h2>Zertifikate</h2>
-      <List empty={own ? 'Du hast noch kein Zertifikat.' : 'Noch kein Zertifikat.'}>
+      {own && (
+        <Panel>
+          <h3>Mitglied mit besonderem Engagement</h3>
+          <ul className="bullets">
+            <li>Du brauchst 100 Punkte, davon mindestens 50 aus Mitarbeit.</li>
+            <li>
+              Je Zertifikat kannst du dir 5 ECTS im Bereich „Persönliche und soziale Kompetenzen“ anrechnen lassen.
+            </li>
+          </ul>
+        </Panel>
+      )}
+      {balance.certificate_possible && (
+        <p role="status">
+          {own ? 'Zertifikat erreicht, wird vom Vorstand ausgestellt.' : 'Die Punkte reichen für ein Zertifikat.'}
+        </p>
+      )}
+      <List
+        empty={
+          balance.certificate_possible ? undefined : own ? 'Du hast noch kein Zertifikat.' : 'Noch kein Zertifikat.'
+        }
+      >
         {certificates.map((certificate) => (
           <Row
             key={certificate.id}

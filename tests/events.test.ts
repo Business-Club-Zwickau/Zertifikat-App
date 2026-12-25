@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { toCalendar } from '../src/calendar'
-import { formatDayNumber, formatMonth, formatSpan, formatTimes, fromInputTime, toInputTime } from '../src/format'
+import { formatDayNumber, formatMonth, formatSpan, formatTimes, fromInputTime, groupByYear, toInputTime } from '../src/format'
 
 it('Eingaben gelten in deutscher Zeit, im Sommer, im Winter und um die Zeitumstellung', () => {
   for (const [input, utc] of [
@@ -28,6 +28,15 @@ it('neben dem Kalenderblatt genügen Wochentag und Uhrzeit', () => {
   expect(formatTimes('2026-07-03T08:00:00Z', '2026-07-05T10:00:00Z')).toContain('05.07.2026')
   expect(formatDayNumber('2026-12-31T23:30:00Z')).toBe('1')
   expect(formatMonth('2026-12-31T23:30:00Z')).toBe('Jan')
+})
+
+it('vergangene Events sind nach deutschen Jahren gegliedert', () => {
+  const at = (starts_at: string) => ({ starts_at })
+  const groups = groupByYear([at('2026-12-31T23:30:00Z'), at('2026-12-31T20:00:00Z'), at('2026-02-01T20:00:00Z')])
+  expect(groups.map(({ year, events }) => [year, events.length])).toEqual([
+    ['2027', 1],
+    ['2026', 2],
+  ])
 })
 
 it('Kalenderdatei: deutsche Zeit, maskierte Zeichen, kurze Zeilen', () => {

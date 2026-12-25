@@ -28,7 +28,7 @@ export function UploadButton({ label, accept, onFile }: UploadButtonProps) {
     <>
       <input id={id} className="upload" type="file" accept={accept} disabled={busy} onChange={choose} />
       <label htmlFor={id} className="upload-label">
-        {busy ? 'Wird hochgeladen …' : label}
+        {busy ? 'Einen Moment …' : label}
       </label>
       {error && <p role="alert">{error}</p>}
     </>

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { fitInto, portraitPart } from '../src/images'
+import { fitInto, startPart, zoomedPart } from '../src/images'
 import { splitLinks } from '../src/links'
 
 it('Adressen werden zu Links, Satzzeichen danach nicht', () => {
@@ -20,7 +20,17 @@ it('Bilder werden auf 1600 Pixel verkleinert, nie vergrößert', () => {
   expect(fitInto(800, 600, 1600)).toEqual({ width: 800, height: 600 })
 })
 
-it('Porträts sind quadratisch, bei Hochformat eher von oben', () => {
-  expect(portraitPart(3000, 4000)).toEqual({ x: 0, y: 250, side: 3000 })
-  expect(portraitPart(4000, 3000)).toEqual({ x: 500, y: 0, side: 3000 })
+it('der Ausschnitt ist zuerst so groß wie möglich, bei Hochformat eher von oben', () => {
+  expect(startPart({ width: 3000, height: 4000 }, 1)).toEqual({ x: 0, y: 250, width: 3000, height: 3000 })
+  expect(startPart({ width: 4000, height: 3000 }, 1)).toEqual({ x: 500, y: 0, width: 3000, height: 3000 })
+  expect(startPart({ width: 4000, height: 3000 }, 4 / 3)).toEqual({ x: 0, y: 0, width: 4000, height: 3000 })
+})
+
+it('der Ausschnitt bleibt beim Verschieben und Vergrößern im Bild', () => {
+  const image = { width: 4000, height: 3000 }
+  const half = zoomedPart(image, 1, startPart(image, 1), 2)
+  expect(half).toEqual({ x: 1250, y: 750, width: 1500, height: 1500 })
+  expect(zoomedPart(image, 1, half, 1, { x: 9999, y: -9999 })).toEqual({ x: 2500, y: 0, width: 1500, height: 1500 })
+  expect(zoomedPart(image, 1, half, 0.01).width).toBe(3000)
+  expect(zoomedPart(image, 1, half, 100).width).toBe(750)
 })

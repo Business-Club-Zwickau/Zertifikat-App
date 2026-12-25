@@ -73,9 +73,8 @@ Fehler gemacht? „Stornieren“ bucht die Punkte zurück und löscht den Scan. 
 ## Bereich „Verein“
 Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
 - Trage nur Vereinsadressen ein, keine privaten.
-- **Porträtbild:** Ansprechpartner öffnen → „Bild hinzufügen“. Nur mit Einverständnis der Person. Die App schneidet das Bild quadratisch zu und entfernt den Aufnahmeort. Am besten passt ein Foto, auf dem das Gesicht mittig oben ist. Ohne Bild stehen dort die Initialen.
+- **Porträtbild:** Ansprechpartner öffnen → „Bild hinzufügen“. Nur mit Einverständnis der Person. Nach dem Auswählen verschiebst und vergrößerst du das Bild, bis der Ausschnitt passt. Die App entfernt den Aufnahmeort. Ohne Bild stehen dort die Initialen.
 - Neue Fassung eines Dokuments: Dokument öffnen → „Durch neue Fassung ersetzen“. Die alte wird gelöscht.
-- Die Vereinsadresse steht auch unter jeder Bildergalerie, damit jemand einem Bild widersprechen kann.
 
 ## Daten exportieren
 Verwalten → Export: „Mitglieder mit Punkten“ oder „Alle Buchungen“ als Datei für Excel.
@@ -95,10 +94,10 @@ Sobald jemand zugesagt hat, lässt sich das Event nicht mehr in den Entwurf zur�
 **Nach dem Event**
 1. Event öffnen → „Recap, Bilder und Dokumente“.
 2. Kurzen Text schreiben. Im „Zusatztext mit Links“ werden Adressen wie https://… antippbar.
-3. Bis zu 3 Bilder hinzufügen. Die App verkleinert sie und entfernt den Aufnahmeort.
+3. Bis zu 3 Bilder hinzufügen. Nach dem Auswählen legst du den Ausschnitt fest: Bild verschieben, mit dem Regler oder zwei Fingern vergrößern, „Übernehmen“. Die App verkleinert das Bild und entfernt den Aufnahmeort. Für einen anderen Ausschnitt lösche das Bild und füge es neu hinzu.
 4. Dokumente nur als PDF bis 10 MB, und nur, wenn wir sie weitergeben dürfen. Bei Folien vorher die Referenten fragen.
 
-Mitglieder sehen den Recap, sobald das Event vorbei ist. Leeres wird nicht angezeigt.
+Mitglieder sehen den Recap, sobald das Event vorbei ist. Leeres wird nicht angezeigt. Beschreibung, Ort und Ansprechpartner sind dann nicht mehr zu sehen, schreib Wichtiges in den Recap.
 
 **Jemand möchte nicht auf einem Bild sein:** Event öffnen → „Löschen“ unter dem Bild. Das Bild ist sofort weg, auch aus dem Speicher.
 

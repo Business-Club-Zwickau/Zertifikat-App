@@ -1,9 +1,9 @@
 import { MAX_IMAGES, addDocument, addImage, deleteEventFile, type EventFile } from '../content'
 import type { EventDetails } from '../events'
 import { ActionButton, ActionForm, TextField } from '../forms'
+import { ImageButton } from '../ImageButton'
 import { Images } from '../Recap'
 import { List, Row } from '../ui'
-import { UploadButton } from '../UploadButton'
 import { DocumentFields } from './DocumentFields'
 
 type RecapEditorProps = {
@@ -45,16 +45,16 @@ export function RecapEditor({ event, save, reload }: RecapEditorProps) {
         <Images key={images.map((image) => image.path).join()} files={images} label={event.title} onDelete={remove} />
       )}
       {images.length < MAX_IMAGES && (
-        <UploadButton
+        <ImageButton
           label="Bild hinzufügen"
-          accept="image/*"
-          onFile={async (file) => {
-            await addImage(event.id, file)
+          shape="event"
+          onImage={async (image) => {
+            await addImage(event.id, image)
             reload()
           }}
         />
       )}
-      <p className="hint">Die App verkleinert Bilder und entfernt den Aufnahmeort.</p>
+      <p className="hint">Du wählst den Ausschnitt. Die App verkleinert das Bild und entfernt den Aufnahmeort.</p>
 
       <h3>Dokumente</h3>
       <List>

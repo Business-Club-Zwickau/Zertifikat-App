@@ -1,6 +1,5 @@
 import { InputError } from './errors'
 import { startDownload } from './files'
-import { shrinkImage } from './images'
 import { supabase } from './supabase'
 
 /** Images and documents of events. The files are in a private storage. */
@@ -37,8 +36,8 @@ export function checkDocument(file: File) {
   if (file.size > MAX_BYTES) throw new InputError('Die Datei ist größer als 10 MB. Speichere sie kleiner.')
 }
 
-export async function addImage(eventId: string, file: File) {
-  const image = await shrinkImage(file)
+/** "image" comes from ImageButton: small, and without the place where it was taken. */
+export async function addImage(eventId: string, image: Blob) {
   await storeFile(`events/${eventId}`, image, (path) => addEventFile(eventId, 'image', '', path))
 }
 

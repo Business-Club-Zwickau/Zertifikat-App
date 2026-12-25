@@ -31,7 +31,7 @@ export function StartPage({ memberId, name, scanButton }: StartPageProps) {
 
   return (
     <Page title={`Hallo ${name}!`}>
-      <Score balance={balance} own>
+      <Score balance={balance}>
         <p>
           <a href="#punkte">Punkte im Einzelnen</a>
         </p>

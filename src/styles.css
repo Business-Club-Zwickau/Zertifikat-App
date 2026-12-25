@@ -228,6 +228,15 @@ a {
   overflow-wrap: anywhere;
 }
 
+.bullets {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.bullets li + li {
+  margin-top: 0.375rem;
+}
+
 /* The beginning of a longer text */
 .preview {
   display: -webkit-box;
@@ -436,11 +445,6 @@ a.row {
   text-align: right;
 }
 
-.figures .sub {
-  padding-left: 1rem;
-  color: var(--muted);
-}
-
 /* ---------- Events ---------- */
 
 .event-head {
@@ -568,6 +572,55 @@ button.thumbnail {
 .large-image button {
   width: 100%;
   margin-bottom: 0;
+}
+
+/* Choosing the part of a photo */
+.crop {
+  width: min(30rem, calc(100vw - 1rem));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.crop::backdrop {
+  background: rgb(20 23 26 / 80%);
+}
+
+.crop > :is(h2, p) {
+  margin: 0 0 0.5rem;
+}
+
+.crop > :last-child {
+  margin-bottom: 0;
+}
+
+.crop-frame {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--soft);
+  border: 1px solid var(--red);
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.crop-frame.round {
+  border-radius: 50%;
+}
+
+.crop-frame img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.crop input {
+  padding: 0;
+  border: 0;
+  accent-color: var(--blue);
 }
 
 /* ---------- Contacts ---------- */

@@ -92,14 +92,14 @@ Prüffälle für die Tests:
 ## Event-Seite
 - Status: Entwurf (nur Admin und Redaktion) → Veröffentlicht. „Kommend“, „läuft“ und „vergangen“ ergeben sich aus dem Termin.
 - **Vorher:** Infos, „Ich bin dabei“ (bis zum Beginn widerrufbar, gibt keine Punkte), „In Kalender speichern“ (.ics, Europe/Berlin). Alle sehen die Anzahl der Zusagen, die Namen nur Admins. Hinweis, dass fotografiert wird.
-- **Danach:** Recap mit kurzem Text, bis zu 3 Bildern (klein nebeneinander, Antippen vergrößert), Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Leeres wird nicht angezeigt.
-- Bilder und Dokumente liegen im privaten Speicher. Bilder verkleinert der Browser vorher (längste Seite 1600 px, unter 400 KB, ohne Metadaten). Dokumente nur PDF bis 10 MB, vorher bestätigen, dass wir sie weitergeben dürfen.
+- **Danach:** Recap mit kurzem Text, bis zu 3 Bildern (klein nebeneinander, Antippen vergrößert), Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Die Infos von vorher entfallen dann. Leeres wird nicht angezeigt.
+- Bilder und Dokumente liegen im privaten Speicher. Beim Hinzufügen wählt man den Ausschnitt (Events 4:3, Porträts quadratisch). Bilder verkleinert der Browser vorher (längste Seite 1600 px, unter 400 KB, ohne Metadaten). Dokumente nur PDF bis 10 MB, vorher bestätigen, dass wir sie weitergeben dürfen.
 - Löschen entfernt Dateien auch aus dem Speicher.
 
 ## Ansichten
-- Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events · Punkte · Verein (Ansprechpartner mit Porträtbild, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“. Am PC steht die Leiste oben im Kopf.
+- Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events (vergangene nach Jahren) · Punkte · Verein (Ansprechpartner mit Porträtbild, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“. Am PC steht die Leiste oben im Kopf.
 - Jede Seite ist gleich aufgebaut: Zurück-Link, Titel, ein Satz, weiße Flächen und Listen. Die Bausteine dafür stehen in `src/ui.tsx`, die Gestaltung in `src/styles.css`.
-- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen (auf der Startseite), Zertifikate mit Status und Download des unterschriebenen Scans.
+- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, Summe, noch fehlend bis zum Zertifikat; die Grenze für Teilnahme rechnet die App still mit), kurze Erklärung zum Zertifikat (Voraussetzung, 5 ECTS), Verlauf aller Buchungen, Benachrichtigungen (auf der Startseite), Zertifikate mit Status und Download des unterschriebenen Scans.
 - **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
 - Nicht bauen: Chat, Mitgliederverzeichnis, Beiträge und Zahlungen, Kommentare, Push-Nachrichten.

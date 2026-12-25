@@ -38,6 +38,19 @@ export const formatDayNumber = (timestamp: string) =>
 export const formatMonth = (timestamp: string) =>
   new Date(timestamp).toLocaleDateString('de-DE', { month: 'short', timeZone: ZONE }).replace('.', '')
 
+const formatYear = (timestamp: string) =>
+  new Date(timestamp).toLocaleDateString('de-DE', { year: 'numeric', timeZone: ZONE })
+
+/** One group per year, in the order of the events. */
+export function groupByYear<T extends { starts_at: string }>(events: T[]) {
+  const years = new Map<string, T[]>()
+  for (const event of events) {
+    const year = formatYear(event.starts_at)
+    years.set(year, [...(years.get(year) ?? []), event])
+  }
+  return [...years].map(([year, list]) => ({ year, events: list }))
+}
+
 /** Today as needed by date inputs, e.g. "2026-12-24". */
 export const today = () => new Date().toLocaleDateString('sv-SE')
 
