@@ -34,7 +34,7 @@ Es gibt keinen eigenen Server. Die App spricht direkt mit Supabase. Daraus folgt
 | Ordner | Inhalt |
 |---|---|
 | `src/` | `main.tsx` startet, `App.tsx` entscheidet zwischen Anmeldung und App, `Home.tsx` wählt die Seite, `StartPage.tsx`, `TabBar.tsx`, `styles.css` |
-| `src/account/` | Anmelden, Passwort wählen, „Angemeldet bleiben“, Rollen |
+| `src/account/` | Anmelden, Passwort wählen, „Angemeldet bleiben“, Rollen, Knopf „App laden“ (`install.ts`) |
 | `src/events/` | Event-Liste, Event-Seite, Zusage, Recap, Kalenderdatei |
 | `src/checkin/` | QR-Code zeigen, scannen und einlösen |
 | `src/points/` | Punktestand, Verlauf, Benachrichtigungen |

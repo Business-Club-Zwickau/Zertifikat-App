@@ -10,6 +10,8 @@ const ICONS = {
   next: 'M9 5l7 7-7 7',
   back: 'M15 5l-7 7 7 7',
   add: 'M12 5v14M5 12h14',
+  share: 'M12 15V3M8 7l4-4 4 4M8 10H5v11h14V10h-3',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2',
 }
 export type IconName = keyof typeof ICONS

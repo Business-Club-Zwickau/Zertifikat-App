@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import { APP_SUBTITLE, CLUB_NAME } from '../supabase/functions/_shared/club'
+import { InstallButton } from './account/InstallButton'
 import { concernsThisTab } from './account/session'
 import { SignIn } from './account/SignIn'
 import { CheckIn, useScan } from './checkin/CheckIn'
@@ -46,6 +47,7 @@ export function App() {
             <small>{APP_SUBTITLE}</small>
           </span>
         </a>
+        <InstallButton />
       </header>
       <main className={signedOut && !legalPage ? 'narrow' : undefined}>
         {legalPage ?? (

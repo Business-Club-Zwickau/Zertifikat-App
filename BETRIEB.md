@@ -27,6 +27,8 @@ Es sollte immer **mindestens zwei Admins** geben. Niemand kann das eigene Zertif
 
 Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladungen nur bei Adressen an, die zum Supabase-Team gehören. Bis dahin helfen [Testkonten](#testkonten-bis-der-mailversand-läuft).
 
+**App aufs Handy:** Wer die App im Browser öffnet, sieht oben rechts den Knopf „App laden“. Auf Android fragt das Handy meist direkt, ob es die App installieren soll. Auf dem iPhone erscheint eine Anleitung in drei Schritten, einen direkten Weg lässt Apple nicht zu. In der installierten App ist der Knopf weg.
+
 **Passwort vergessen:** Auf der Anmeldeseite gibt es dafür einen Link. Du kannst auch beim Mitglied auf „Neuen Link schicken“ tippen. Passwörter sehen oder festlegen kann in der App niemand.
 
 **Rolle ändern:** Mitglied öffnen → „Angaben ändern“ → „Rolle in der App“.
@@ -165,6 +167,7 @@ Vor dem Start alles Erfundene entfernen: `supabase/testdaten_loeschen.sql`. Lies
 | Aufsteller: „Gerade ist kein Check-in geöffnet“ | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? |
 | Aufsteller: „Bei diesem Event gilt der Aufsteller nicht“ | Event öffnen → „Titel, Art und Termin ändern“ → „Check-in mit“ auf „Aufsteller“ stellen. Oder den QR-Code auf dem Bildschirm zeigen. |
 | „In dieser Zeit ist der Aufsteller schon vergeben“ | Zwei Events mit Aufsteller dürfen sich beim Check-in nicht überschneiden. Zeit ändern oder bei einem den wechselnden QR-Code nehmen. |
+| Den Knopf „App laden“ gibt es nicht | Am Handy: Die App ist schon installiert und offen. Am PC: Nur manche Browser können das, nimm Chrome oder Edge. |
 | Ich muss mich ständig neu anmelden | Beim Anmelden „Angemeldet bleiben“ anhaken, nur auf dem eigenen Gerät. |
 | „Das Punktesammeln ist für dich abgeschaltet“ | Mitglied öffnen → „Punktesammeln“ → „Wieder einschalten“. |
 | Kein QR-Code zu sehen | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? Beides steht auf der Seite des Events. |

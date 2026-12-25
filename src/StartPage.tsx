@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { InstallHint } from './account/InstallHint'
 import { NextEvent } from './events/EventParts'
 import { hasRecap, loadEvents, phaseOf } from './events/events'
 import { RecapTeaser } from './events/Recap'
@@ -36,7 +35,6 @@ export function StartPage({ memberId, name, scanButton }: StartPageProps) {
           <a href="#punkte">Punkte im Einzelnen</a>
         </p>
       </Score>
-      <InstallHint />
       <Notifications memberId={memberId} />
       {running.map((event) => (
         <NextEvent key={event.id} event={event} attending={attending.has(event.id)} onChange={reload} />

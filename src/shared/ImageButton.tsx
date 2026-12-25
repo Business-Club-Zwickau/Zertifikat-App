@@ -85,7 +85,7 @@ function CropDialog({ photo: { url, size, answer }, shape }: { photo: Photo; sha
 
   const percent = (value: number) => `${value * 100}%`
   return (
-    <dialog ref={dialog} className="crop" aria-labelledby="crop-title" onClose={() => answer()}>
+    <dialog ref={dialog} className="dialog" aria-labelledby="crop-title" onClose={() => answer()}>
       <h2 id="crop-title">Ausschnitt wählen</h2>
       <p className="hint">Verschiebe das Bild, bis der Ausschnitt passt.</p>
       <div
