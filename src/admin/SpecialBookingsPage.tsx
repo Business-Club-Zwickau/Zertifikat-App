@@ -2,8 +2,9 @@ import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { formatDate, today } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
+import { Fold, List, Page, Row } from '../ui'
 import { useLoad } from '../useLoad'
-import { loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named } from './data'
+import { BACK_TO_MENU, loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named } from './data'
 
 type Booking = {
   id: string
@@ -38,11 +39,12 @@ export function SpecialBookingsPage() {
   const { bookings, members, types } = state.data
 
   return (
-    <>
-      <h2>Sonderbuchungen</h2>
-      <p>Für Teilnahmen ohne eigene Veranstaltung in der App, z. B. den Börsenführerschein.</p>
-      <details>
-        <summary>Sonderbuchung eintragen</summary>
+    <Page
+      title="Sonderbuchungen"
+      lead="Für Teilnahmen ohne eigenes Event in der App, z. B. den Börsenführerschein"
+      back={BACK_TO_MENU}
+    >
+      <Fold title="Sonderbuchung eintragen" add>
         <ActionForm
           submitLabel="Eintragen"
           success="Eingetragen."
@@ -70,33 +72,31 @@ export function SpecialBookingsPage() {
             hint="Das Mitglied sieht diesen Text in seinem Verlauf."
           />
         </ActionForm>
-      </details>
+      </Fold>
 
-      {bookings.length === 0 && <p>Noch keine Sonderbuchung eingetragen.</p>}
-      {bookings.length === LIMIT && <p>Angezeigt werden die neuesten {LIMIT} Buchungen.</p>}
-      <ul className="entries">
+      <h2>Eingetragen</h2>
+      {bookings.length === LIMIT && <p className="hint">Angezeigt werden die neuesten {LIMIT} Buchungen.</p>}
+      <List empty="Noch keine Sonderbuchung eingetragen.">
         {bookings.map((booking) => (
-          <li key={booking.id}>
-            <div>
-              <a href={`#mitglieder/${booking.member.id}`}>{booking.member.name}</a>
-              <span className="hint">
-                {[formatDate(booking.booked_on), booking.type.label, booking.note].filter(Boolean).join(' · ')}
-              </span>
-              <ActionButton
-                small
-                confirm={`${booking.type.label} von ${booking.member.name} löschen?`}
-                onClick={async () => {
-                  await supabase.from('attendances').delete().eq('id', booking.id).throwOnError()
-                  reload()
-                }}
-              >
-                Löschen
-              </ActionButton>
-            </div>
-            <span className="points">{booking.points}</span>
-          </li>
+          <Row
+            key={booking.id}
+            title={<a href={`#mitglieder/${booking.member.id}`}>{booking.member.name}</a>}
+            detail={[formatDate(booking.booked_on), booking.type.label, booking.note].filter(Boolean).join(' · ')}
+            after={<span className="points">+{booking.points}</span>}
+          >
+            <ActionButton
+              quiet
+              confirm={`${booking.type.label} von ${booking.member.name} löschen?`}
+              onClick={async () => {
+                await supabase.from('attendances').delete().eq('id', booking.id).throwOnError()
+                reload()
+              }}
+            >
+              Löschen
+            </ActionButton>
+          </Row>
         ))}
-      </ul>
-    </>
+      </List>
+    </Page>
   )
 }

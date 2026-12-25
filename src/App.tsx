@@ -30,56 +30,68 @@ export function App() {
   const signedOut = session === null || (session !== undefined && link !== undefined)
 
   return (
-    <main>
-      <p className="club">{CLUB_NAME}</p>
-      <h1>{APP_NAME}</h1>
-      {hash === 'datenschutz' ? (
-        <Privacy />
-      ) : (
-        <>
-          {(session === undefined || !scan) && <p>Einen Moment …</p>}
-          {signedOut && scan && (
-            <>
-              {scan.error && <p role="alert">{scan.error}</p>}
-              {scan.ticket && (
-                <p role="status">
-                  Scan erkannt. Melde dich innerhalb von 15 Minuten an, dann wird dein Check-in eingetragen.
-                </p>
-              )}
-              <SignIn
-                link={link}
-                onLeaveLink={() => setLink(undefined)}
-                onPasswordDue={() => {
-                  setPasswordDue(true)
-                  setLink(undefined)
-                }}
-              />
-            </>
-          )}
-          {session && !signedOut && (
-            <>
-              {scan && <CheckIn key={`${session.user.id} ${scan.ticket ?? scan.error}`} scan={scan} onCheckedIn={openEvent} />}
-              <Home
-                key={session.user.id}
-                user={session.user}
-                hash={hash}
-                passwordDue={passwordDue}
-                onPasswordSet={() => setPasswordDue(false)}
-                checkIns={checkIns}
-                onScan={startScan}
-              />
-            </>
-          )}
-          <footer>
-            <a href="#datenschutz">Datenschutz</a>
-            {session && (
-              <button className="secondary small" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
-                Abmelden
-              </button>
+    <>
+      <header className="bar">
+        <a className="brand" href="#">
+          <strong>{CLUB_NAME}</strong>
+          <span>{APP_NAME}</span>
+        </a>
+      </header>
+      <main className={signedOut && hash !== 'datenschutz' ? 'narrow' : undefined}>
+        {hash === 'datenschutz' ? (
+          <Privacy />
+        ) : (
+          <>
+            {(session === undefined || !scan) && <p className="loading">Einen Moment …</p>}
+            {signedOut && scan && (
+              <>
+                {scan.error && <p role="alert">{scan.error}</p>}
+                {scan.ticket && (
+                  <p role="status">
+                    Scan erkannt. Melde dich innerhalb von 15 Minuten an, dann wird dein Check-in eingetragen.
+                  </p>
+                )}
+                <SignIn
+                  link={link}
+                  onLeaveLink={() => setLink(undefined)}
+                  onPasswordDue={() => {
+                    setPasswordDue(true)
+                    setLink(undefined)
+                  }}
+                />
+              </>
             )}
-          </footer>
-        </>
-      )}
-    </main>
+            {session && !signedOut && (
+              <>
+                {scan && (
+                  <CheckIn
+                    key={`${session.user.id} ${scan.ticket ?? scan.error}`}
+                    scan={scan}
+                    onCheckedIn={openEvent}
+                  />
+                )}
+                <Home
+                  key={session.user.id}
+                  user={session.user}
+                  hash={hash}
+                  passwordDue={passwordDue}
+                  onPasswordSet={() => setPasswordDue(false)}
+                  checkIns={checkIns}
+                  onScan={startScan}
+                />
+              </>
+            )}
+            <footer className="site-footer">
+              <a href="#datenschutz">Datenschutz</a>
+              {session && (
+                <button className="quiet" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+                  Abmelden
+                </button>
+              )}
+            </footer>
+          </>
+        )}
+      </main>
+    </>
   )
 }

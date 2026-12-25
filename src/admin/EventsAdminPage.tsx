@@ -1,14 +1,24 @@
 import { useState } from 'react'
-import { countRsvps } from '../EventParts'
+import { DateSheet } from '../EventParts'
 import { deleteFilesOfEvent, type EventFile } from '../content'
 import { CONTENT_COLUMNS, hasRecap, phaseOf, sortEvents, type EventDetails } from '../events'
 import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field, Fold, SelectField, TextField } from '../forms'
+import { ActionButton, ActionForm, Field, SelectField, TextField } from '../forms'
 import { formatDay, formatSpan, fromInputTime, toInputTime } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
+import { Badge, Fold, List, Page, Panel, Row } from '../ui'
 import { useLoad } from '../useLoad'
-import { byName, loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named, type PointValue } from './data'
+import {
+  BACK_TO_MENU,
+  byName,
+  loadActiveMembers,
+  loadPointValues,
+  memberOptions,
+  pointOptions,
+  type Named,
+  type PointValue,
+} from './data'
 import { RecapEditor } from './RecapEditor'
 
 type AdminEvent = {
@@ -87,28 +97,33 @@ export function EventsAdminPage({ isAdmin }: { isAdmin: boolean }) {
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
   const { coming, past, types } = state.data
 
-  const list = (events: AdminEvent[]) => (
-    <ul className="entries">
-      {events.map((event) => (
-        <li key={event.id}>
-          <div>
-            <a href={`#veranstaltungen/${event.id}`}>{event.title}</a>
-            <span className="hint">
-              {formatDay(event.starts_at)} · {event.type.label}
-            </span>
-          </div>
-          {!event.details.published && <strong>Entwurf</strong>}
-        </li>
-      ))}
-    </ul>
-  )
+  const row = (event: AdminEvent) => {
+    const phase = phaseOf(event)
+    return (
+      <Row
+        key={event.id}
+        href={`#veranstaltungen/${event.id}`}
+        before={<DateSheet date={event.starts_at} />}
+        title={event.title}
+        detail={`${formatDay(event.starts_at)} · ${event.type.label}`}
+      >
+        <div className="badges">
+          {phase === 'running' && <Badge strong>Läuft gerade</Badge>}
+          {!event.details.published && <Badge>Entwurf</Badge>}
+          {phase === 'past' && event.details.published && !hasRecap(event) && <Badge>Recap fehlt</Badge>}
+        </div>
+      </Row>
+    )
+  }
 
   return (
-    <>
-      <h2>Events verwalten</h2>
-      {isAdmin ? (
-        <details>
-          <summary>Event anlegen</summary>
+    <Page
+      title="Events verwalten"
+      lead={isAdmin ? undefined : 'Neue Events legt der Vorstand an. Du ergänzt die Texte und veröffentlichst sie.'}
+      back={isAdmin ? BACK_TO_MENU : undefined}
+    >
+      {isAdmin && (
+        <Fold title="Event anlegen" add>
           <ActionForm
             submitLabel="Anlegen"
             success=""
@@ -124,32 +139,42 @@ export function EventsAdminPage({ isAdmin }: { isAdmin: boolean }) {
           >
             <EventFields types={types} />
           </ActionForm>
-        </details>
-      ) : (
-        <p>Neue Events legt der Vorstand an. Du ergänzt die Texte und veröffentlichst sie.</p>
+        </Fold>
       )}
 
-      <h3>Kommende</h3>
-      {coming.length === 0 && <p>Zurzeit ist nichts geplant.</p>}
-      {list(coming)}
-      {past.length > 0 && <h3>Vergangene</h3>}
-      {list(past)}
-    </>
+      <h2>Kommende</h2>
+      <List empty="Zurzeit ist nichts geplant.">{coming.map(row)}</List>
+      {past.length > 0 && <h2>Vergangene</h2>}
+      <List>{past.map(row)}</List>
+    </Page>
   )
 }
 
 async function loadEvent(id: string) {
-  const { data } = await supabase.from('events').select(COLUMNS).eq('id', id).order('created_at', { referencedTable: 'files' }).maybeSingle<AdminEvent>().throwOnError()
+  const { data } = await supabase
+    .from('events')
+    .select(COLUMNS)
+    .eq('id', id)
+    .order('created_at', { referencedTable: 'files' })
+    .maybeSingle<AdminEvent>()
+    .throwOnError()
   return data
 }
+
+const BACK = { href: '#veranstaltungen', label: 'Events verwalten' }
 
 export function EventAdminPage({ eventId, isAdmin }: { eventId: string; isAdmin: boolean }) {
   const { state, reload } = useLoad(loadEvent, eventId)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
-  const back = <a href="#veranstaltungen">Zurück zu allen Events</a>
   const event = state.data
-  if (!event) return <p>Dieses Event gibt es nicht mehr. {back}</p>
+  if (!event) {
+    return (
+      <Page title="Event nicht gefunden" back={BACK}>
+        <Panel>Dieses Event gibt es nicht mehr.</Panel>
+      </Page>
+    )
+  }
   const { details } = event
   const save = async (changes: Partial<EventDetails>) => {
     await supabase.from('event_details').update(changes).eq('event_id', event.id).throwOnError()
@@ -157,24 +182,25 @@ export function EventAdminPage({ eventId, isAdmin }: { eventId: string; isAdmin:
   }
 
   return (
-    <>
-      <p>{back}</p>
-      <h2>{event.title}</h2>
-      <p>
-        {formatSpan(event.starts_at, event.ends_at)} · {event.type.label}
-      </p>
-      <p role="note">
-        {details.published ? 'Veröffentlicht: Alle Mitglieder sehen dieses Event.' : 'Entwurf: Nur Vorstand und Redaktion sehen dieses Event.'}{' '}
-        <a href={`#events/${event.id}`}>Event-Seite ansehen</a>
-      </p>
-      <ActionButton
-        key={String(details.published)}
-        primary={!details.published}
-        onClick={() => save({ published: !details.published })}
-      >
-        {details.published ? 'Zurück in den Entwurf' : 'Veröffentlichen'}
-      </ActionButton>
+    <Page title={event.title} lead={`${formatSpan(event.starts_at, event.ends_at)} · ${event.type.label}`} back={BACK}>
+      <Panel>
+        <p className="badges">
+          <Badge strong={details.published}>{details.published ? 'Veröffentlicht' : 'Entwurf'}</Badge>
+        </p>
+        <p>
+          {details.published ? 'Alle Mitglieder sehen dieses Event.' : 'Nur Vorstand und Redaktion sehen dieses Event.'}{' '}
+          <a href={`#events/${event.id}`}>Event-Seite ansehen</a>
+        </p>
+        <ActionButton
+          key={String(details.published)}
+          primary={!details.published}
+          onClick={() => save({ published: !details.published })}
+        >
+          {details.published ? 'Zurück in den Entwurf' : 'Veröffentlichen'}
+        </ActionButton>
+      </Panel>
 
+      <h2>Inhalte</h2>
       <Fold title="Infos zum Event" startOpen={!details.summary}>
         <ActionForm
           submitLabel="Speichern"
@@ -215,7 +241,7 @@ export function EventAdminPage({ eventId, isAdmin }: { eventId: string; isAdmin:
       </Fold>
 
       {isAdmin && <AdminOnly event={event} reload={reload} />}
-    </>
+    </Page>
   )
 }
 
@@ -262,56 +288,55 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
   return (
     <>
       <h2>Zusagen und Check-ins</h2>
-      <dl className="figures">
-        <dt>{countRsvps(rsvps).split(' ')[1]}</dt>
-        <dd>{rsvps}</dd>
-        <dt>{checkIns === 1 ? 'Check-in' : 'Check-ins'}</dt>
-        <dd>{checkIns}</dd>
-      </dl>
-      {event.details.published ? (
-        <>
-          {Date.parse(event.checkin_until) > Date.now() && (
-            <a className="button" href={`#veranstaltungen/${event.id}/qr`}>
-              QR-Code anzeigen
-            </a>
-          )}
-          <details>
-            <summary>Check-in nachtragen</summary>
-            <ActionForm
-              submitLabel="Nachtragen"
-              success="Nachgetragen."
-              resetAfter
-              onSubmit={async (value) => {
-                await supabase
-                  .from('attendances')
-                  .insert({ member_id: value('member'), event_id: event.id })
-                  .throwOnError()
-                reload()
-              }}
-            >
-              <SelectField
-                label="Mitglied"
-                name="member"
-                options={memberOptions(members.filter(({ id }) => !present.has(id)))}
-              />
-            </ActionForm>
-          </details>
-        </>
-      ) : (
-        <p>QR-Code und Check-ins gibt es, sobald das Event veröffentlicht ist.</p>
+      <Panel>
+        <dl className="figures">
+          <dt>Zusagen</dt>
+          <dd>{rsvps}</dd>
+          <dt>Check-ins</dt>
+          <dd>{checkIns}</dd>
+        </dl>
+        {!event.details.published && (
+          <p className="hint">QR-Code und Check-ins gibt es, sobald das Event veröffentlicht ist.</p>
+        )}
+        {event.details.published && Date.parse(event.checkin_until) > Date.now() && (
+          <a className="button" href={`#veranstaltungen/${event.id}/qr`}>
+            QR-Code anzeigen
+          </a>
+        )}
+      </Panel>
+      {event.details.published && (
+        <Fold title="Check-in nachtragen" add>
+          <ActionForm
+            submitLabel="Nachtragen"
+            success="Nachgetragen."
+            resetAfter
+            onSubmit={async (value) => {
+              await supabase
+                .from('attendances')
+                .insert({ member_id: value('member'), event_id: event.id })
+                .throwOnError()
+              reload()
+            }}
+          >
+            <SelectField
+              label="Mitglied"
+              name="member"
+              options={memberOptions(members.filter(({ id }) => !present.has(id)))}
+            />
+          </ActionForm>
+        </Fold>
       )}
-      <ul className="entries">
+      <List>
         {people.map(({ member, saidYes, checkInId }) => (
-          <li key={member.id}>
-            <div>
-              <a href={`#mitglieder/${member.id}`}>{member.name}</a>
-              <span className="hint">
-                {[saidYes ? 'zugesagt' : 'ohne Zusage', checkInId ? 'eingecheckt' : 'nicht eingecheckt'].join(' · ')}
-              </span>
-            </div>
+          <Row
+            key={member.id}
+            title={<a href={`#mitglieder/${member.id}`}>{member.name}</a>}
+            detail={saidYes ? 'Zugesagt' : 'Ohne Zusage'}
+            after={checkInId && <Badge strong>Eingecheckt</Badge>}
+          >
             {checkInId && (
               <ActionButton
-                small
+                quiet
                 confirm={`Check-in von ${member.name} löschen?`}
                 onClick={async () => {
                   await supabase.from('attendances').delete().eq('id', checkInId).throwOnError()
@@ -321,12 +346,12 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
                 Check-in löschen
               </ActionButton>
             )}
-          </li>
+          </Row>
         ))}
-      </ul>
+      </List>
 
-      <details>
-        <summary>Titel, Art und Termin ändern</summary>
+      <h2>Einstellungen</h2>
+      <Fold title="Titel, Art und Termin ändern">
         <ActionForm
           submitLabel="Speichern"
           success="Gespeichert."
@@ -337,10 +362,9 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
         >
           <EventFields event={event} types={types} />
         </ActionForm>
-      </details>
+      </Fold>
 
-      <details>
-        <summary>Event löschen</summary>
+      <Fold title="Event löschen">
         <p>Das geht nur, solange es keine Check-ins gibt. Texte, Bilder, Dokumente und Zusagen gehen dabei verloren.</p>
         <ActionButton
           confirm={`„${event.title}“ mit allen Texten, Bildern, Dokumenten und Zusagen löschen?`}
@@ -359,7 +383,7 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
         >
           Event löschen
         </ActionButton>
-      </details>
+      </Fold>
     </>
   )
 }

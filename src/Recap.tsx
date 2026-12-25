@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { downloadDocument, loadImageUrls, type EventFile } from './content'
 import type { ClubEvent } from './events'
 import { ActionButton } from './forms'
+import { formatDay } from './format'
 import { splitLinks } from './links'
 import { Pending } from './Pending'
 import { supabase } from './supabase'
+import { List, Panel, Row } from './ui'
 import { useLoad } from './useLoad'
 
 /** Text as typed in, with addresses that can be tapped. */
@@ -38,11 +40,16 @@ export function Images({ files, label, onDelete }: ImagesProps) {
     <div className="gallery">
       {files.map((file, index) => (
         <figure key={file.id}>
-          <button type="button" className="thumbnail" aria-label={`${describe(index)} vergrößern`} onClick={() => setLarge(index)}>
-            <img src={state.data[index]} alt={describe(index)} />
+          <button
+            type="button"
+            className="thumbnail"
+            aria-label={`${describe(index)} vergrößern`}
+            onClick={() => setLarge(index)}
+          >
+            <img className="framed" src={state.data[index]} alt={describe(index)} />
           </button>
           {onDelete && (
-            <ActionButton small onClick={() => onDelete(file)}>
+            <ActionButton quiet onClick={() => onDelete(file)}>
               Löschen
             </ActionButton>
           )}
@@ -95,18 +102,20 @@ function Objection() {
 
 export function DocumentList({ documents }: { documents: { id: string; title: string; path: string }[] }) {
   return (
-    <ul className="entries">
+    <List>
       {documents.map((document) => (
-        <li key={document.id}>
-          <div>{document.title}</div>
-          <div>
+        <Row
+          key={document.id}
+          title={document.title}
+          detail="PDF"
+          after={
             <ActionButton small onClick={() => downloadDocument(document)}>
               Herunterladen
             </ActionButton>
-          </div>
-        </li>
+          }
+        />
       ))}
-    </ul>
+    </List>
   )
 }
 
@@ -116,20 +125,45 @@ export function Recap({ event }: { event: ClubEvent }) {
   const documents = event.files.filter((file) => file.kind === 'document')
   return (
     <>
-      {recap && <LinkedText>{recap}</LinkedText>}
-      {images.length > 0 && (
-        <>
-          <Images key={images.map((image) => image.path).join()} files={images} label={event.title} />
-          <Objection />
-        </>
+      {(recap || recap_links || images.length > 0) && (
+        <Panel>
+          {recap && <LinkedText>{recap}</LinkedText>}
+          {images.length > 0 && (
+            <Images key={images.map((image) => image.path).join()} files={images} label={event.title} />
+          )}
+          {recap_links && <LinkedText>{recap_links}</LinkedText>}
+          {images.length > 0 && <Objection />}
+        </Panel>
       )}
-      {recap_links && <LinkedText>{recap_links}</LinkedText>}
       {documents.length > 0 && (
         <>
-          <h3>Dokumente</h3>
+          <h2>Dokumente</h2>
           <DocumentList documents={documents} />
         </>
       )}
     </>
   )
+}
+
+/** For the start page: first image, title and the beginning of the text. */
+export function RecapTeaser({ event }: { event: ClubEvent }) {
+  const image = event.files.find((file) => file.kind === 'image')
+  return (
+    <section className="panel">
+      <h2 className="eyebrow">Letzter Recap</h2>
+      <a className="teaser" href={`#events/${event.id}`}>
+        {image && <TeaserImage key={image.path} path={image.path} />}
+        <div className="row-main">
+          <h3>{event.title}</h3>
+          <p className="hint">{formatDay(event.starts_at)}</p>
+          {event.details.recap && <p className="preview">{event.details.recap}</p>}
+        </div>
+      </a>
+    </section>
+  )
+}
+
+function TeaserImage({ path }: { path: string }) {
+  const { state } = useLoad(loadUrls, path)
+  return <img className="framed" src={state.status === 'ready' ? state.data[0] : undefined} alt="" />
 }

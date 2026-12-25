@@ -3,87 +3,114 @@ import { toCalendar } from './calendar'
 import { NextEvent, Rsvp } from './EventParts'
 import { hasRecap, loadEvent, phaseOf } from './events'
 import { saveFile } from './files'
-import { ActionButton, Fold } from './forms'
-import { formatPoints, formatSpan } from './format'
+import { ActionButton } from './forms'
+import { formatDay, formatPoints, formatSpan } from './format'
 import { Pending } from './Pending'
 import { LinkedText, Recap } from './Recap'
+import { Badge, Fold, Page, Panel } from './ui'
 import { useLoad } from './useLoad'
 
 type EventPageProps = { eventId: string; memberId: string; canEdit: boolean }
+
+const BACK = { href: '#events', label: 'Events' }
 
 export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
   const load = useCallback((id: string) => loadEvent(id, memberId), [memberId])
   const { state, reload } = useLoad(load, eventId)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
-  const back = <a href="#events">Zu allen Events</a>
   const { event, checkIn, attending, coming } = state.data
-  if (!event) return <p>Dieses Event gibt es nicht oder es ist noch nicht veröffentlicht. {back}</p>
+  if (!event) {
+    return (
+      <Page title="Event nicht gefunden" back={BACK}>
+        <Panel>Dieses Event gibt es nicht oder es ist noch nicht veröffentlicht.</Panel>
+      </Page>
+    )
+  }
   const { details, type } = event
   const phase = phaseOf(event)
   const showsRecap = phase === 'past' && hasRecap(event)
   const next = phase === 'past' && coming.find((other) => phaseOf(other) === 'upcoming')
 
-  const infos = (
-    <>
-      {details.summary && <p className="headline">{details.summary}</p>}
-      <dl className="facts">
-        <dt>Wann</dt>
-        <dd>
-          {formatSpan(event.starts_at, event.ends_at)}
-          {phase === 'running' && <strong> · Läuft gerade</strong>}
-        </dd>
-        {details.location && (
-          <>
-            <dt>Wo</dt>
-            <dd>{details.location}</dd>
-          </>
-        )}
-        <dt>Art</dt>
-        <dd>
-          {type.label}, {formatPoints(type.points)} beim Check-in
-        </dd>
-        {details.contact && (
-          <>
-            <dt>Fragen an</dt>
-            <dd>{details.contact}</dd>
-          </>
-        )}
-      </dl>
-      {details.description && <LinkedText>{details.description}</LinkedText>}
-    </>
+  const facts = (
+    <dl className="facts">
+      <dt>Wann</dt>
+      <dd>{formatSpan(event.starts_at, event.ends_at)}</dd>
+      {details.location && (
+        <>
+          <dt>Wo</dt>
+          <dd>{details.location}</dd>
+        </>
+      )}
+      <dt>Punkte</dt>
+      <dd>
+        {type.label}, {formatPoints(type.points)} beim Check-in
+      </dd>
+      {details.contact && (
+        <>
+          <dt>Fragen an</dt>
+          <dd>{details.contact}</dd>
+        </>
+      )}
+    </dl>
   )
+  const description = details.description && <LinkedText>{details.description}</LinkedText>
 
   return (
-    <>
-      <p>{back}</p>
+    <Page
+      title={event.title}
+      back={BACK}
+      lead={showsRecap ? `Rückblick · ${formatDay(event.starts_at)}` : details.summary}
+    >
       {!details.published && <p role="note">Entwurf: Mitglieder sehen diese Seite noch nicht.</p>}
       {checkIn && <p role="status">Du bist eingecheckt, +{formatPoints(checkIn.points)}.</p>}
-      <h2>{event.title}</h2>
+      {phase === 'running' && (
+        <p className="badges">
+          <Badge strong>Läuft gerade</Badge>
+        </p>
+      )}
+
       {showsRecap ? (
         <>
-          <p className="hint">Rückblick · {formatSpan(event.starts_at, event.ends_at)}</p>
           <Recap event={event} />
-          <Fold title="Infos zum Event">{infos}</Fold>
+          <Fold title="Infos zum Event">
+            {facts}
+            {details.summary && <p>{details.summary}</p>}
+            {description}
+          </Fold>
         </>
       ) : (
-        infos
+        <>
+          <Panel>{facts}</Panel>
+          {description && (
+            <>
+              <h2>Worum es geht</h2>
+              <Panel>{description}</Panel>
+            </>
+          )}
+        </>
       )}
 
       {details.published && phase !== 'past' && (
         <>
-          <Rsvp event={event} attending={attending.has(event.id)} onChange={reload} />
-          <ActionButton
-            onClick={async () =>
-              saveFile(
-                toCalendar({ ...event, ...details }, window.location.origin + window.location.pathname + `#events/${event.id}`),
-                'text/calendar;charset=utf-8',
-                'Termin.ics',
-              )
-            }
-          >
-            In Kalender speichern
-          </ActionButton>
+          <h2>Bist du dabei?</h2>
+          <Panel>
+            <Rsvp event={event} attending={attending.has(event.id)} onChange={reload} />
+            <ActionButton
+              onClick={async () =>
+                saveFile(
+                  toCalendar(
+                    { ...event, ...details },
+                    window.location.origin + window.location.pathname + `#events/${event.id}`,
+                  ),
+                  'text/calendar;charset=utf-8',
+                  'Termin.ics',
+                )
+              }
+            >
+              In Kalender speichern
+            </ActionButton>
+          </Panel>
           <p className="hint">
             Bei der Veranstaltung wird fotografiert. Wenn du nicht aufs Bild möchtest, sag uns vor Ort Bescheid.
           </p>
@@ -91,10 +118,10 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
       )}
       {next && <NextEvent event={next} attending={attending.has(next.id)} onChange={reload} />}
       {canEdit && (
-        <p>
-          <a href={`#veranstaltungen/${event.id}`}>Bearbeiten</a>
-        </p>
+        <a className="button secondary" href={`#veranstaltungen/${event.id}`}>
+          Event bearbeiten
+        </a>
       )}
-    </>
+    </Page>
   )
 }

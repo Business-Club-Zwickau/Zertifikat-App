@@ -4,8 +4,9 @@ import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { MemberView } from '../MemberView'
 import { Pending } from '../Pending'
-import type { Role } from '../roles'
+import { ROLE_LABELS, type Role } from '../roles'
 import { appAddress, supabase } from '../supabase'
+import { Badge, Fold, Page, Panel } from '../ui'
 import { useLoad } from '../useLoad'
 
 type Member = {
@@ -50,9 +51,13 @@ async function invite(memberId: string) {
   })
   if (!error) return data?.sent
   // Refusals come with a German explanation in the answer.
-  const answer: InviteAnswer | undefined = await (error.context as Response | undefined)?.json?.().catch(() => undefined)
+  const answer: InviteAnswer | undefined = await (error.context as Response | undefined)
+    ?.json?.()
+    .catch(() => undefined)
   throw answer?.error ? new InputError(answer.error) : error
 }
+
+const BACK = { href: '#mitglieder', label: 'Mitglieder' }
 
 const signOut = () => supabase.auth.signOut({ scope: 'local' })
 
@@ -61,46 +66,51 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
   const [sent, setSent] = useState('')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
-  const back = <a href="#mitglieder">Zurück zu allen Mitgliedern</a>
   const member = state.data
-  if (!member) return <p>Dieses Mitglied gibt es nicht mehr. {back}</p>
+  if (!member) {
+    return (
+      <Page title="Mitglied nicht gefunden" back={BACK}>
+        <Panel>Dieses Mitglied gibt es nicht mehr.</Panel>
+      </Page>
+    )
+  }
   const isSelf = member.id === ownId
 
   return (
-    <>
-      <p>{back}</p>
-      <h2>{member.name}</h2>
-      <p>
-        {!member.active
-          ? 'Deaktiviert: kann sich nicht anmelden, die Punkte bleiben gespeichert.'
-          : member.auth_user_id
-            ? 'Aktiv und eingeladen.'
-            : 'Aktiv, noch nicht eingeladen.'}
-      </p>
-      {member.active && !isSelf && (
-        <>
-          <ActionButton
-            onClick={async () => {
-              setSent('')
-              const kind = await invite(member.id)
-              setSent(
-                kind === 'reset'
-                  ? `Ein Link für ein neues Passwort ist unterwegs an ${member.email}.`
-                  : `Die Einladung ist unterwegs an ${member.email}.`,
-              )
-              reload()
-            }}
-          >
-            {member.auth_user_id ? 'Neuen Link schicken' : 'Einladen'}
-          </ActionButton>
-          {sent && <p role="status">{sent}</p>}
-        </>
-      )}
+    <Page title={member.name} lead={member.email} back={BACK}>
+      <Panel>
+        <p className="badges">
+          <Badge strong={member.active}>{member.active ? 'Aktiv' : 'Deaktiviert'}</Badge>
+          <Badge>{ROLE_LABELS[member.role]}</Badge>
+          {member.active && <Badge>{member.auth_user_id ? 'Eingeladen' : 'Noch nicht eingeladen'}</Badge>}
+        </p>
+        {!member.active && <p>Kann sich nicht anmelden, die Punkte bleiben gespeichert.</p>}
+        {member.active && !isSelf && (
+          <>
+            <ActionButton
+              primary={!member.auth_user_id}
+              onClick={async () => {
+                setSent('')
+                const kind = await invite(member.id)
+                setSent(
+                  kind === 'reset'
+                    ? `Ein Link für ein neues Passwort ist unterwegs an ${member.email}.`
+                    : `Die Einladung ist unterwegs an ${member.email}.`,
+                )
+                reload()
+              }}
+            >
+              {member.auth_user_id ? 'Neuen Link schicken' : 'Einladen'}
+            </ActionButton>
+            {sent && <p role="status">{sent}</p>}
+          </>
+        )}
+      </Panel>
 
-      <MemberView memberId={member.id} own={false} />
+      <MemberView memberId={member.id} />
 
-      <details>
-        <summary>Angaben ändern</summary>
+      <h2>Mitglied bearbeiten</h2>
+      <Fold title="Angaben ändern">
         <ActionForm
           submitLabel="Speichern"
           success="Gespeichert."
@@ -140,10 +150,9 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
             ]}
           />
         </ActionForm>
-      </details>
+      </Fold>
 
-      <details>
-        <summary>Deaktivieren oder löschen</summary>
+      <Fold title="Deaktivieren oder löschen">
         <p>Deaktivieren sperrt nur den Zugang. Löschen entfernt alle Daten und lässt sich nicht rückgängig machen.</p>
         <ActionButton
           confirm={
@@ -172,7 +181,7 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
         >
           Endgültig löschen
         </ActionButton>
-      </details>
-    </>
+      </Fold>
+    </Page>
   )
 }

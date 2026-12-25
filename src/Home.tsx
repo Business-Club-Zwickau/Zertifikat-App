@@ -4,7 +4,7 @@ import { AdminArea, managedPages } from './admin/AdminArea'
 import { ClubPage } from './ClubPage'
 import { EventPage } from './EventPage'
 import { EventsPage } from './EventsPage'
-import { MemberView } from './MemberView'
+import { PointsPage } from './MemberView'
 import { Pending } from './Pending'
 import { QrScanner } from './QrScanner'
 import type { Role } from './roles'
@@ -12,6 +12,7 @@ import { SetPassword } from './SetPassword'
 import { StartPage } from './StartPage'
 import { supabase } from './supabase'
 import { TabBar } from './TabBar'
+import { Icon, Page, Panel } from './ui'
 import { useLoad } from './useLoad'
 
 type Member = { id: string; name: string; role: Role }
@@ -41,7 +42,13 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
 
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
   const { member, needsPassword } = state.data
-  if (!member) return <p role="alert">Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</p>
+  if (!member) {
+    return (
+      <Page title="Kein Zugang">
+        <Panel>Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</Panel>
+      </Page>
+    )
+  }
   if (needsPassword || passwordDue) {
     return (
       <SetPassword
@@ -68,8 +75,13 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
   const { id, name, role } = member
   const [page, detail] = hash.split('/')
   const pages = managedPages(role)
-  const managing = pages.some(([target]) => target === page)
-  const scanButton = <button onClick={() => setScanning(true)}>QR-Code scannen</button>
+  const managing = pages.includes(page)
+  const scanButton = (important: boolean) => (
+    <button className={important ? undefined : 'secondary'} onClick={() => setScanning(true)}>
+      <Icon name="scan" />
+      QR-Code scannen
+    </button>
+  )
 
   function content() {
     if (managing) return <AdminArea ownId={id} role={role} hash={hash} />
@@ -78,7 +90,7 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
         if (!detail) return <EventsPage memberId={id} />
         return <EventPage key={`${detail} ${checkIns}`} eventId={detail} memberId={id} canEdit={pages.length > 0} />
       case 'punkte':
-        return <MemberView memberId={id} own />
+        return <PointsPage memberId={id} />
       case 'verein':
         return <ClubPage canEdit={role === 'admin'} />
       default:
@@ -89,7 +101,7 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
   return (
     <>
       {content()}
-      <TabBar page={page} canManage={pages.length > 0} managing={managing} />
+      <TabBar page={page} manage={pages[0]} managing={managing} />
     </>
   )
 }

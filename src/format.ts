@@ -24,6 +24,20 @@ export function formatSpan(from: string, until: string) {
   return `${formatDay(from)}, ${formatTime(from)}${sameDay ? '' : ' Uhr'} bis ${end} Uhr`
 }
 
+/** "Do., 18:00 bis 20:00 Uhr" for places that show the date already. */
+export function formatTimes(from: string, until: string) {
+  if (formatDay(from) !== formatDay(until)) return formatSpan(from, until)
+  const weekday = new Date(from).toLocaleDateString('de-DE', { weekday: 'short', timeZone: ZONE })
+  return `${weekday.replace('.', '')}., ${formatTime(from)} bis ${formatTime(until)} Uhr`
+}
+
+export const formatDayNumber = (timestamp: string) =>
+  new Date(timestamp).toLocaleDateString('de-DE', { day: 'numeric', timeZone: ZONE }).replace('.', '')
+
+/** Short month like "Dez" */
+export const formatMonth = (timestamp: string) =>
+  new Date(timestamp).toLocaleDateString('de-DE', { month: 'short', timeZone: ZONE }).replace('.', '')
+
 /** Today as needed by date inputs, e.g. "2026-12-24". */
 export const today = () => new Date().toLocaleDateString('sv-SE')
 

@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import { downloadCertificatePdf } from '../certificatePdf'
 import { SCAN_TYPES, cancelCertificate, downloadScan, uploadScan } from '../certificateScans'
-import {
-  CERTIFICATE_COLUMNS,
-  STATUS_LABELS,
-  statusOf,
-  type Certificate,
-  type CertificateStatus,
-} from '../certificates'
+import { CERTIFICATE_COLUMNS, STATUS_LABELS, statusOf, type Certificate, type CertificateStatus } from '../certificates'
 import { ActionButton } from '../forms'
 import { formatDate } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
+import { Badge, Fold, List, Page, Row } from '../ui'
 import { UploadButton } from '../UploadButton'
 import { useLoad } from '../useLoad'
-import { loadActiveMembers, type Named } from './data'
+import { BACK_TO_MENU, loadActiveMembers, type Named } from './data'
 
 type CertificateWithMember = Certificate & { member: Named }
 
@@ -38,7 +33,7 @@ export async function loadCertificates() {
   return { ready: members.filter((member) => ready.has(member.id)), certificates: certificates.data }
 }
 
-/** What is left to do, for the number in the menu. */
+/** What is left to do, for the overview. */
 export const countOpen = ({ ready, certificates }: Awaited<ReturnType<typeof loadCertificates>>) =>
   ready.length + certificates.filter((certificate) => statusOf(certificate) === 'waiting').length
 
@@ -51,7 +46,7 @@ const createPdf = (certificate: Certificate, name: string) =>
     attendanceUsed: certificate.attendance_used,
   })
 
-export function CertificatesPage({ ownId, onChange }: { ownId: string; onChange: () => void }) {
+export function CertificatesPage({ ownId }: { ownId: string }) {
   const { state, reload } = useLoad(loadCertificates, '')
   const [notice, setNotice] = useState('')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
@@ -60,7 +55,6 @@ export function CertificatesPage({ ownId, onChange }: { ownId: string; onChange:
   function finish(text: string) {
     setNotice(text)
     reload()
-    onChange()
   }
 
   async function create(member: Named) {
@@ -81,54 +75,45 @@ export function CertificatesPage({ ownId, onChange }: { ownId: string; onChange:
   const section = (status: CertificateStatus) => {
     const list = certificates.filter((certificate) => statusOf(certificate) === status)
     return (
-      <>
-        {list.length === 0 && <p>Zurzeit keine.</p>}
-        <ul className="entries">
-          {list.map((certificate) => (
-            <CertificateEntry key={certificate.id} certificate={certificate} finish={finish} />
-          ))}
-        </ul>
-      </>
+      <List empty="Zurzeit keine.">
+        {list.map((certificate) => (
+          <CertificateEntry key={certificate.id} certificate={certificate} finish={finish} />
+        ))}
+      </List>
     )
   }
 
   return (
-    <>
-      <h2>Zertifikate</h2>
+    <Page title="Zertifikate" lead="Vom Erstellen bis zum unterschriebenen Scan" back={BACK_TO_MENU}>
       {notice && <p role="status">{notice}</p>}
 
-      <h3>Auszustellen ({ready.length})</h3>
-      {ready.length === 0 && <p>Zurzeit hat niemand genug Punkte.</p>}
-      <ul className="entries">
+      <h2>Auszustellen</h2>
+      <List empty="Zurzeit hat niemand genug Punkte.">
         {ready.map((member) => (
-          <li key={member.id}>
-            <div>
-              <a href={`#mitglieder/${member.id}`}>{member.name}</a>
-              {member.id === ownId ? (
-                <span className="hint">Dein eigenes Zertifikat muss ein anderer Admin erstellen.</span>
-              ) : (
-                <ActionButton
-                  small
-                  confirm={`Zertifikat für ${member.name} erstellen? Die Nummer wird vergeben und 100 Punkte werden verbucht.`}
-                  onClick={() => create(member)}
-                >
-                  Zertifikat erstellen
-                </ActionButton>
-              )}
-            </div>
-          </li>
+          <Row
+            key={member.id}
+            title={<a href={`#mitglieder/${member.id}`}>{member.name}</a>}
+            detail={member.id === ownId && 'Dein eigenes Zertifikat muss ein anderer Admin erstellen.'}
+          >
+            {member.id !== ownId && (
+              <ActionButton
+                small
+                confirm={`Zertifikat für ${member.name} erstellen? Die Nummer wird vergeben und 100 Punkte werden verbucht.`}
+                onClick={() => create(member)}
+              >
+                Zertifikat erstellen
+              </ActionButton>
+            )}
+          </Row>
         ))}
-      </ul>
+      </List>
 
-      <h3>{STATUS_LABELS.waiting}</h3>
+      <h2>{STATUS_LABELS.waiting}</h2>
       {section('waiting')}
-      <h3>{STATUS_LABELS.issued}</h3>
+      <h2>{STATUS_LABELS.issued}</h2>
       {section('issued')}
-      <details>
-        <summary>{STATUS_LABELS.cancelled}</summary>
-        {section('cancelled')}
-      </details>
-    </>
+      <Fold title={STATUS_LABELS.cancelled}>{section('cancelled')}</Fold>
+    </Page>
   )
 }
 
@@ -139,53 +124,53 @@ function CertificateEntry({ certificate, finish }: EntryProps) {
   const status = statusOf(certificate)
 
   return (
-    <li>
-      <div>
-        <a href={`#mitglieder/${member.id}`}>{member.name}</a>
-        <span className="hint">
-          Nr. {number} · erstellt am {formatDate(certificate.created_on)} · {certificate.contribution_used} Mitarbeit,{' '}
-          {certificate.attendance_used} Teilnahme
-        </span>
-        {status === 'waiting' && (
-          <ActionButton small onClick={() => createPdf(certificate, member.name)}>
-            PDF drucken
+    <Row
+      title={<a href={`#mitglieder/${member.id}`}>{member.name}</a>}
+      detail={
+        `Erstellt am ${formatDate(certificate.created_on)} · ` +
+        `${certificate.contribution_used} Mitarbeit, ${certificate.attendance_used} Teilnahme`
+      }
+      after={<Badge>Nr. {number}</Badge>}
+    >
+      {status === 'waiting' && (
+        <ActionButton small onClick={() => createPdf(certificate, member.name)}>
+          PDF drucken
+        </ActionButton>
+      )}
+      {status === 'issued' && (
+        <ActionButton small onClick={() => downloadScan(certificate)}>
+          Scan herunterladen
+        </ActionButton>
+      )}
+      {status !== 'cancelled' && (
+        <>
+          <UploadButton
+            accept={SCAN_TYPES}
+            label={status === 'waiting' ? 'Unterschriebenen Scan hochladen' : 'Scan ersetzen'}
+            onFile={async (file) => {
+              await uploadScan(certificate, file)
+              finish(
+                status === 'waiting'
+                  ? `Zertifikat Nr. ${number} ist ausgestellt. ${member.name} kann es jetzt herunterladen.`
+                  : `Der Scan zu Zertifikat Nr. ${number} ist ersetzt.`,
+              )
+            }}
+          />
+          <ActionButton
+            quiet
+            confirm={
+              `Zertifikat Nr. ${number} von ${member.name} stornieren? Die Punkte werden zurückgebucht` +
+              `${status === 'issued' ? ' und der Scan wird gelöscht' : ''}. Das lässt sich nicht rückgängig machen.`
+            }
+            onClick={async () => {
+              await cancelCertificate(certificate)
+              finish(`Zertifikat Nr. ${number} ist storniert, die Punkte sind zurückgebucht.`)
+            }}
+          >
+            Stornieren
           </ActionButton>
-        )}
-        {status === 'issued' && (
-          <ActionButton small onClick={() => downloadScan(certificate)}>
-            Scan herunterladen
-          </ActionButton>
-        )}
-        {status !== 'cancelled' && (
-          <>
-            <UploadButton
-              accept={SCAN_TYPES}
-              label={status === 'waiting' ? 'Unterschriebenen Scan hochladen' : 'Scan ersetzen'}
-              onFile={async (file) => {
-                await uploadScan(certificate, file)
-                finish(
-                  status === 'waiting'
-                    ? `Zertifikat Nr. ${number} ist ausgestellt. ${member.name} kann es jetzt herunterladen.`
-                    : `Der Scan zu Zertifikat Nr. ${number} ist ersetzt.`,
-                )
-              }}
-            />
-            <ActionButton
-              small
-              confirm={
-                `Zertifikat Nr. ${number} von ${member.name} stornieren? Die Punkte werden zurückgebucht` +
-                `${status === 'issued' ? ' und der Scan wird gelöscht' : ''}. Das lässt sich nicht rückgängig machen.`
-              }
-              onClick={async () => {
-                await cancelCertificate(certificate)
-                finish(`Zertifikat Nr. ${number} ist storniert, die Punkte sind zurückgebucht.`)
-              }}
-            >
-              Stornieren
-            </ActionButton>
-          </>
-        )}
-      </div>
-    </li>
+        </>
+      )}
+    </Row>
   )
 }

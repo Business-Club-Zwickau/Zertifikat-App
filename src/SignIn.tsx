@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { ActionForm, Field } from './forms'
+import { Page, Panel } from './ui'
 import { appAddress, linkFailed, supabase, type MailLink } from './supabase'
 
-const LINK_FAILED = 'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unten über „Passwort vergessen?“ einen neuen an.'
+const LINK_FAILED =
+  'Der Link ist abgelaufen oder wurde schon benutzt. Fordere unten über „Passwort vergessen?“ einen neuen an.'
 
 type SignInProps = {
   /** From a mail, not redeemed yet. */
@@ -21,90 +23,97 @@ export function SignIn({ link, onLeaveLink, onPasswordDue }: SignInProps) {
 
   if (view === 'forgot') {
     return (
-      <>
-        <ActionForm
-          submitLabel="Mail anfordern"
-          success=""
-          onSubmit={async (value) => {
-            const address = value('email').toLowerCase()
-            const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: appAddress() })
-            if (error) throw error
-            setEmail(address)
-            setRequested(true)
-            setView('code')
-          }}
-        >
-          <h2>Passwort vergessen</h2>
-          <p>Wir schicken dir eine Mail, mit der du ein neues Passwort wählst.</p>
-          <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
-        </ActionForm>
+      <Page title="Passwort vergessen" lead="Wir schicken dir eine Mail, mit der du ein neues Passwort wählst.">
+        <Panel>
+          <ActionForm
+            submitLabel="Mail anfordern"
+            success=""
+            onSubmit={async (value) => {
+              const address = value('email').toLowerCase()
+              const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: appAddress() })
+              if (error) throw error
+              setEmail(address)
+              setRequested(true)
+              setView('code')
+            }}
+          >
+            <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
+          </ActionForm>
+        </Panel>
         <Back onClick={() => setView('password')} />
-      </>
+      </Page>
     )
   }
 
   if (view === 'code') {
     return (
-      <>
-        <ActionForm
-          submitLabel="Weiter"
-          success=""
-          onSubmit={async (value) => {
-            await redeemCode(value('email').toLowerCase(), value('code').replace(/\s/g, ''))
-            onPasswordDue()
-          }}
-        >
-          <h2>{requested ? 'Schau in dein Postfach' : 'Code eingeben'}</h2>
-          {requested ? (
-            <p>
-              Wenn <strong>{email}</strong> bei uns hinterlegt ist, bekommst du gleich eine Mail. Öffne den Link darin.
-              Steht in der Mail ein Code, kannst du ihn stattdessen hier eingeben.
-            </p>
-          ) : (
-            <p>Der Code steht in deiner Einladung oder in der Mail für ein neues Passwort.</p>
-          )}
-          <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
-          <Field label="Code aus der Mail" name="code" inputMode="numeric" autoComplete="one-time-code" />
-          {requested && <p>Keine Mail da? Schau im Spam-Ordner nach oder frag den Vorstand, welche Adresse hinterlegt ist.</p>}
-        </ActionForm>
+      <Page title={requested ? 'Schau in dein Postfach' : 'Code eingeben'}>
+        <Panel>
+          <ActionForm
+            submitLabel="Weiter"
+            success=""
+            onSubmit={async (value) => {
+              await redeemCode(value('email').toLowerCase(), value('code').replace(/\s/g, ''))
+              onPasswordDue()
+            }}
+          >
+            {requested ? (
+              <p>
+                Wenn <strong>{email}</strong> bei uns hinterlegt ist, bekommst du gleich eine Mail. Öffne den Link
+                darin. Steht in der Mail ein Code, kannst du ihn stattdessen hier eingeben.
+              </p>
+            ) : (
+              <p>Der Code steht in deiner Einladung oder in der Mail für ein neues Passwort.</p>
+            )}
+            <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
+            <Field label="Code aus der Mail" name="code" inputMode="numeric" autoComplete="one-time-code" />
+            {requested && (
+              <p>Keine Mail da? Schau im Spam-Ordner nach oder frag den Vorstand, welche Adresse hinterlegt ist.</p>
+            )}
+          </ActionForm>
+        </Panel>
         <Back onClick={() => setView('password')} />
-      </>
+      </Page>
     )
   }
 
   return (
-    <>
+    <Page title="Anmelden">
       {linkFailed && <p role="alert">{LINK_FAILED}</p>}
-      <ActionForm
-        submitLabel="Anmelden"
-        success=""
-        onSubmit={async (value, raw) => {
-          const { error } = await supabase.auth.signInWithPassword({
-            email: value('email').toLowerCase(),
-            password: raw('password'),
-          })
-          if (error) throw error
-        }}
-      >
-        <h2>Anmelden</h2>
-        <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
-        <Field label="Passwort" name="password" type="password" autoComplete="current-password" />
-      </ActionForm>
-      <button type="button" className="secondary" onClick={() => setView('forgot')}>
-        Passwort vergessen?
-      </button>
-      <button
-        type="button"
-        className="secondary"
-        onClick={() => {
-          setRequested(false)
-          setView('code')
-        }}
-      >
-        Code aus einer Mail eingeben
-      </button>
-      <p className="hint">Neu hier? Der Vorstand schickt dir eine Einladung.</p>
-    </>
+      <Panel>
+        <ActionForm
+          submitLabel="Anmelden"
+          success=""
+          onSubmit={async (value, raw) => {
+            const { error } = await supabase.auth.signInWithPassword({
+              email: value('email').toLowerCase(),
+              password: raw('password'),
+            })
+            if (error) throw error
+          }}
+        >
+          <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
+          <Field label="Passwort" name="password" type="password" autoComplete="current-password" />
+        </ActionForm>
+        <button type="button" className="quiet" onClick={() => setView('forgot')}>
+          Passwort vergessen?
+        </button>
+      </Panel>
+      <h2>Neu hier?</h2>
+      <Panel>
+        <p>Der Vorstand schickt dir eine Einladung per Mail. Öffne den Link darin oder gib den Code ein.</p>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            setRequested(false)
+            setView('code')
+          }}
+        >
+          Code aus einer Mail eingeben
+        </button>
+      </Panel>
+    </Page>
   )
 }
 
@@ -124,32 +133,33 @@ const forgetLink = () => {
 
 function RedeemLink({ link, onRedeemed, onLeave }: { link: MailLink; onRedeemed: () => void; onLeave: () => void }) {
   return (
-    <>
-      <ActionForm
-        submitLabel="Weiter"
-        success=""
-        onSubmit={async () => {
-          const { error } = await supabase.auth.verifyOtp(link)
-          if (error) throw error
-          forgetLink()
-          onRedeemed()
-        }}
-      >
-        <h2>{link.type === 'invite' ? 'Willkommen!' : 'Neues Passwort'}</h2>
-        <p>Tippe auf „Weiter“ und wähle dann dein Passwort.</p>
-      </ActionForm>
+    <Page title={link.type === 'invite' ? 'Willkommen!' : 'Neues Passwort'}>
+      <Panel>
+        <ActionForm
+          submitLabel="Weiter"
+          success=""
+          onSubmit={async () => {
+            const { error } = await supabase.auth.verifyOtp(link)
+            if (error) throw error
+            forgetLink()
+            onRedeemed()
+          }}
+        >
+          <p>Tippe auf „Weiter“ und wähle dann dein Passwort.</p>
+        </ActionForm>
+      </Panel>
       <Back
         onClick={() => {
           forgetLink()
           onLeave()
         }}
       />
-    </>
+    </Page>
   )
 }
 
 const Back = ({ onClick }: { onClick: () => void }) => (
-  <button type="button" className="secondary" onClick={onClick}>
+  <button type="button" className="quiet" onClick={onClick}>
     Zur Anmeldung
   </button>
 )

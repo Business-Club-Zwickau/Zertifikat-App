@@ -2,6 +2,7 @@ import { MAX_IMAGES, addDocument, addImage, deleteEventFile, type EventFile } fr
 import type { EventDetails } from '../events'
 import { ActionButton, ActionForm, TextField } from '../forms'
 import { Images } from '../Recap'
+import { List, Row } from '../ui'
 import { UploadButton } from '../UploadButton'
 import { DocumentFields } from './DocumentFields'
 
@@ -41,12 +42,7 @@ export function RecapEditor({ event, save, reload }: RecapEditorProps) {
         Bilder ({images.length} von {MAX_IMAGES})
       </h3>
       {images.length > 0 && (
-        <Images
-          key={images.map((image) => image.path).join()}
-          files={images}
-          label={event.title}
-          onDelete={remove}
-        />
+        <Images key={images.map((image) => image.path).join()} files={images} label={event.title} onDelete={remove} />
       )}
       {images.length < MAX_IMAGES && (
         <UploadButton
@@ -61,18 +57,19 @@ export function RecapEditor({ event, save, reload }: RecapEditorProps) {
       <p className="hint">Die App verkleinert Bilder und entfernt den Aufnahmeort.</p>
 
       <h3>Dokumente</h3>
-      <ul className="entries">
+      <List>
         {documents.map((document) => (
-          <li key={document.id}>
-            <div>{document.title}</div>
-            <div>
-              <ActionButton small confirm={`„${document.title}“ löschen?`} onClick={() => remove(document)}>
+          <Row
+            key={document.id}
+            title={document.title}
+            after={
+              <ActionButton quiet confirm={`„${document.title}“ löschen?`} onClick={() => remove(document)}>
                 Löschen
               </ActionButton>
-            </div>
-          </li>
+            }
+          />
         ))}
-      </ul>
+      </List>
       <ActionForm
         submitLabel="Dokument hochladen"
         success="Hochgeladen."

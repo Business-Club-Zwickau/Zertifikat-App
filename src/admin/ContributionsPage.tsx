@@ -2,8 +2,18 @@ import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
+import { Fold, List, Page, Panel, Row } from '../ui'
 import { useLoad } from '../useLoad'
-import { byName, loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named, type PointValue } from './data'
+import {
+  BACK_TO_MENU,
+  byName,
+  loadActiveMembers,
+  loadPointValues,
+  memberOptions,
+  pointOptions,
+  type Named,
+  type PointValue,
+} from './data'
 
 type Semester = { id: string; label: string }
 type Team = Named & { team_members: { member: Named }[] }
@@ -60,10 +70,9 @@ export function ContributionsPage({ semesterId }: { semesterId?: string }) {
   const semester = semesters.find(({ id }) => id === semesterId) ?? semesters[0]
 
   return (
-    <>
-      <h2>Mitarbeit</h2>
+    <Page title="Mitarbeit" lead="Teams und bestätigte Mitarbeit je Semester" back={BACK_TO_MENU}>
       {semester && (
-        <>
+        <Panel>
           <label htmlFor="semester">Semester</label>
           <select
             id="semester"
@@ -76,10 +85,9 @@ export function ContributionsPage({ semesterId }: { semesterId?: string }) {
               </option>
             ))}
           </select>
-        </>
+        </Panel>
       )}
-      <details>
-        <summary>Semester anlegen</summary>
+      <Fold title="Semester anlegen" add>
         <ActionForm
           submitLabel="Anlegen"
           success="Angelegt."
@@ -98,7 +106,7 @@ export function ContributionsPage({ semesterId }: { semesterId?: string }) {
           <Field label="Name" name="label" placeholder="z. B. WS 2026/27" autoComplete="off" />
           <Field label="Beginn" name="starts_on" type="date" hint="Danach richtet sich nur die Reihenfolge." />
         </ActionForm>
-      </details>
+      </Fold>
 
       {semester ? (
         <SemesterSection
@@ -112,9 +120,9 @@ export function ContributionsPage({ semesterId }: { semesterId?: string }) {
           }}
         />
       ) : (
-        <p>Lege zuerst ein Semester an.</p>
+        <Panel>Lege zuerst ein Semester an.</Panel>
       )}
-    </>
+    </Page>
   )
 }
 
@@ -128,29 +136,30 @@ function SemesterSection({ semester, members, types, onDeleted }: SectionProps) 
   return (
     <>
       <h2>Teams im {semester.label}</h2>
-      {teams.length === 0 && <p>Noch kein Team angelegt.</p>}
+      {teams.length === 0 && <p className="hint">Noch kein Team angelegt.</p>}
       {teams.map((team) => (
         <TeamDetails key={team.id} team={team} members={members} reload={reload} />
       ))}
-      <details>
-        <summary>Team anlegen</summary>
+      <Fold title="Team anlegen" add>
         <ActionForm
           submitLabel="Anlegen"
           success="Angelegt."
           resetAfter
           onSubmit={async (value) => {
-            await supabase.from('teams').insert({ semester_id: semester.id, name: value('name') }).throwOnError()
+            await supabase
+              .from('teams')
+              .insert({ semester_id: semester.id, name: value('name') })
+              .throwOnError()
             reload()
           }}
         >
           <Field label="Name des Teams" name="name" autoComplete="off" />
         </ActionForm>
-      </details>
+      </Fold>
 
       <h2>Bestätigte Mitarbeit</h2>
       <p className="hint">Hat jemand mehrere Rollen im Semester, zählt nur die mit den meisten Punkten.</p>
-      <details>
-        <summary>Mitarbeit eintragen</summary>
+      <Fold title="Mitarbeit eintragen" add>
         <ActionForm
           submitLabel="Eintragen"
           success="Eingetragen."
@@ -193,35 +202,33 @@ function SemesterSection({ semester, members, types, onDeleted }: SectionProps) 
             hint="Punkte gibt es nur, wenn der übrige Vorstand oder das übrige Team zugestimmt hat."
           />
         </ActionForm>
-      </details>
+      </Fold>
 
-      {contributions.length === 0 && <p>Noch keine Mitarbeit eingetragen.</p>}
-      <ul className="entries">
+      <List empty="Noch keine Mitarbeit eingetragen.">
         {contributions.map((entry) => (
-          <li key={entry.id}>
-            <div>
-              <a href={`#mitglieder/${entry.member.id}`}>{entry.member.name}</a>
-              <span className="hint">
-                {[entry.type.label, entry.team?.name, `bestätigt: ${entry.confirmation_note}`].filter(Boolean).join(' · ')}
-              </span>
-              <ActionButton
-                small
-                confirm={`${entry.type.label} von ${entry.member.name} löschen?`}
-                onClick={async () => {
-                  await supabase.from('contributions').delete().eq('id', entry.id).throwOnError()
-                  reload()
-                }}
-              >
-                Löschen
-              </ActionButton>
-            </div>
-            <span className="points">{entry.points}</span>
-          </li>
+          <Row
+            key={entry.id}
+            title={<a href={`#mitglieder/${entry.member.id}`}>{entry.member.name}</a>}
+            detail={[entry.type.label, entry.team?.name, `bestätigt: ${entry.confirmation_note}`]
+              .filter(Boolean)
+              .join(' · ')}
+            after={<span className="points">+{entry.points}</span>}
+          >
+            <ActionButton
+              quiet
+              confirm={`${entry.type.label} von ${entry.member.name} löschen?`}
+              onClick={async () => {
+                await supabase.from('contributions').delete().eq('id', entry.id).throwOnError()
+                reload()
+              }}
+            >
+              Löschen
+            </ActionButton>
+          </Row>
         ))}
-      </ul>
+      </List>
 
-      <details>
-        <summary>Semester löschen</summary>
+      <Fold title="Semester löschen">
         <p>Das geht nur, solange weder Teams noch Mitarbeit eingetragen sind.</p>
         <ActionButton
           confirm={`${semester.label} löschen?`}
@@ -232,7 +239,7 @@ function SemesterSection({ semester, members, types, onDeleted }: SectionProps) 
         >
           {semester.label} löschen
         </ActionButton>
-      </details>
+      </Fold>
     </>
   )
 }
@@ -241,38 +248,41 @@ function TeamDetails({ team, members, reload }: { team: Team; members: Named[]; 
   const inTeam = new Set(team.team_members.map(({ member }) => member.id))
 
   return (
-    <details>
-      <summary>
-        {team.name} ({inTeam.size})
-      </summary>
-      <ul className="entries">
+    <Fold title={`${team.name} (${inTeam.size})`}>
+      <List>
         {team.team_members.map(({ member }) => (
-          <li key={member.id}>
-            <div>{member.name}</div>
-            <ActionButton
-              small
-              confirm={`${member.name} aus „${team.name}“ entfernen?`}
-              onClick={async () => {
-                await supabase
-                  .from('team_members')
-                  .delete()
-                  .eq('team_id', team.id)
-                  .eq('member_id', member.id)
-                  .throwOnError()
-                reload()
-              }}
-            >
-              Entfernen
-            </ActionButton>
-          </li>
+          <Row
+            key={member.id}
+            title={member.name}
+            after={
+              <ActionButton
+                quiet
+                confirm={`${member.name} aus „${team.name}“ entfernen?`}
+                onClick={async () => {
+                  await supabase
+                    .from('team_members')
+                    .delete()
+                    .eq('team_id', team.id)
+                    .eq('member_id', member.id)
+                    .throwOnError()
+                  reload()
+                }}
+              >
+                Entfernen
+              </ActionButton>
+            }
+          />
         ))}
-      </ul>
+      </List>
       <ActionForm
         submitLabel="Zum Team hinzufügen"
         success="Hinzugefügt."
         resetAfter
         onSubmit={async (value) => {
-          await supabase.from('team_members').insert({ team_id: team.id, member_id: value('member') }).throwOnError()
+          await supabase
+            .from('team_members')
+            .insert({ team_id: team.id, member_id: value('member') })
+            .throwOnError()
           reload()
         }}
       >
@@ -283,6 +293,7 @@ function TeamDetails({ team, members, reload }: { team: Team; members: Named[]; 
         />
       </ActionForm>
       <ActionButton
+        quiet
         confirm={`Team „${team.name}“ löschen?`}
         onClick={async () => {
           await supabase.from('teams').delete().eq('id', team.id).throwOnError()
@@ -291,6 +302,6 @@ function TeamDetails({ team, members, reload }: { team: Team; members: Named[]; 
       >
         Team löschen
       </ActionButton>
-    </details>
+    </Fold>
   )
 }

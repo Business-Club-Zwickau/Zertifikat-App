@@ -9,11 +9,11 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 3, Recap:** Text, bis zu 3 Bilder (im Browser verkleinert, ohne Aufnahmeort), Dokumente als PDF, Links, nächstes Event darunter, letzter Recap auf der Startseite.
 - **Stufe 4, Verein:** Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente, vom Vorstand in der App gepflegt, Dokumente durch neue Fassung ersetzbar.
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
+- **Überarbeitung von Aufbau und Layout:** alle Seiten einheitlich aufgebaut, Leiste am PC oben, Übersicht unter „Verwalten“, Punktestand auch auf „Meine Punkte“, Porträtbilder für Ansprechpartner.
 
 ## Offen
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
 - Logo als SVG, endgültiger Zertifikatstext, Datenschutztext, zweiter Admin
-- Nach den Änderungswünschen aus dem Test: Anleitungen noch einmal abgleichen
 
 ## Später
 - Fortschrittsbalken, Rangliste (nur mit Einwilligung), Abgleich mit VereinOnline

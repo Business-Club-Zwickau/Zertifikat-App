@@ -8,7 +8,7 @@ Was du suchst:
 - [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt) · [App startet nicht: Datenbank pausiert](#app-startet-nicht-datenbank-pausiert)
 - [Übergabe an den nächsten Vorstand](#übergabe-an-den-nächsten-vorstand)
 
-Alles, was der Vorstand pflegt, steht in der App unten rechts unter **Verwalten**.
+Alles, was der Vorstand pflegt, steht in der App unter **Verwalten**: am Handy unten rechts, am PC oben rechts. Dort siehst du als Admin eine Übersicht aller Bereiche.
 
 ## Wer darf was
 | Rolle | Darf |
@@ -63,7 +63,7 @@ Punkte gibt es nur, wenn der übrige Vorstand oder das übrige Team zugestimmt h
 **Börsenführerschein und Sonderfälle:** Verwalten → Sonderbuchungen → „Sonderbuchung eintragen“. Den Grund sieht auch das Mitglied.
 
 ## Zertifikat ausstellen
-Verwalten → Zertifikate. Die Zahl im Menü zeigt, wie viele auf dich warten.
+Verwalten → Zertifikate. In der Übersicht steht daneben, wie viele offen sind.
 1. **Auszustellen:** „Zertifikat erstellen“ antippen. Die App vergibt die Nummer, bucht 100 Punkte ab und lädt eine PDF herunter.
 2. PDF ausdrucken und unterschreiben lassen, dann einscannen.
 3. **Wartet auf Unterschrift:** „Unterschriebenen Scan hochladen“ (PDF, JPG oder PNG bis 10 MB). Erst jetzt kann das Mitglied das Zertifikat herunterladen.
@@ -71,8 +71,9 @@ Verwalten → Zertifikate. Die Zahl im Menü zeigt, wie viele auf dich warten.
 Fehler gemacht? „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben.
 
 ## Bereich „Verein“
-Verwalten → Verein: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
+Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
 - Trage nur Vereinsadressen ein, keine privaten.
+- **Porträtbild:** Ansprechpartner öffnen → „Bild hinzufügen“. Nur mit Einverständnis der Person. Die App schneidet das Bild quadratisch zu und entfernt den Aufnahmeort. Am besten passt ein Foto, auf dem das Gesicht mittig oben ist. Ohne Bild stehen dort die Initialen.
 - Neue Fassung eines Dokuments: Dokument öffnen → „Durch neue Fassung ersetzen“. Die alte wird gelöscht.
 - Die Vereinsadresse steht auch unter jeder Bildergalerie, damit jemand einem Bild widersprechen kann.
 
@@ -135,5 +136,5 @@ Warte damit nicht zu lange: Wieder starten lässt sich das Projekt nur eine begr
 1. Neue Admins anlegen oder ihre Rolle auf „Admin“ stellen, **bevor** alte gehen.
 2. Zugänge weitergeben: Supabase, GitHub, Domain-Anbieter und Brevo. Am besten laufen sie über eine Vereinsadresse und nicht über eine Person.
 3. Ausgeschiedene Admins auf „Mitglied“ zurückstellen oder deaktivieren.
-4. Ansprechpartner unter „Verein“ anpassen.
+4. Ansprechpartner und ihre Bilder unter „Verein“ anpassen. „Ansprechpartner löschen“ entfernt auch das Bild.
 5. Diese Anleitung einmal gemeinsam durchgehen, am besten mit einem Test-Event.

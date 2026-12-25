@@ -97,14 +97,15 @@ Prüffälle für die Tests:
 - Löschen entfernt Dateien auch aus dem Speicher.
 
 ## Ansichten
-- Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events · Meine Punkte · Verein (Ansprechpartner, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“.
-- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen, Zertifikate mit Status und Download des unterschriebenen Scans.
+- Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events · Punkte · Verein (Ansprechpartner mit Porträtbild, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“. Am PC steht die Leiste oben im Kopf.
+- Jede Seite ist gleich aufgebaut: Zurück-Link, Titel, ein Satz, weiße Flächen und Listen. Die Bausteine dafür stehen in `src/ui.tsx`, die Gestaltung in `src/styles.css`.
+- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen (auf der Startseite), Zertifikate mit Status und Download des unterschriebenen Scans.
 - **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
 - Nicht bauen: Chat, Mitgliederverzeichnis, Beiträge und Zahlungen, Kommentare, Push-Nachrichten.
 
 ## Datenschutz
-- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins.
+- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild (freiwillig).
 - Jedes Mitglied sieht ausschließlich die eigenen persönlichen Daten. Teste die Zugriffsregeln ausdrücklich.
 - Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans.
 - Eine Seite „Datenschutz“ mit Platzhaltertext, den der Vorstand ersetzt.

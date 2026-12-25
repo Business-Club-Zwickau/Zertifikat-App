@@ -38,7 +38,14 @@ type SelectProps = {
   defaultValue?: string
 }
 
-export function SelectField({ label, name, options, placeholder = 'Bitte wählen', optional, defaultValue = '' }: SelectProps) {
+export function SelectField({
+  label,
+  name,
+  options,
+  placeholder = 'Bitte wählen',
+  optional,
+  defaultValue = '',
+}: SelectProps) {
   const id = useId()
   return (
     <>
@@ -52,19 +59,6 @@ export function SelectField({ label, name, options, placeholder = 'Bitte wählen
         ))}
       </select>
     </>
-  )
-}
-
-type FoldProps = { title: string; startOpen?: boolean; children: ReactNode }
-
-/** A part that opens on a tap. Only the first "startOpen" counts, saving does not close it. */
-export function Fold({ title, startOpen = false, children }: FoldProps) {
-  const [open] = useState(startOpen)
-  return (
-    <details open={open}>
-      <summary>{title}</summary>
-      {children}
-    </details>
   )
 }
 
@@ -124,10 +118,12 @@ type ActionButtonProps = {
   small?: boolean
   /** The one thing to do here. */
   primary?: boolean
+  /** Rarely needed, e.g. deleting: looks like a link. */
+  quiet?: boolean
   children: ReactNode
 }
 
-export function ActionButton({ onClick, confirm, success, small, primary, children }: ActionButtonProps) {
+export function ActionButton({ onClick, confirm, success, small, primary, quiet, children }: ActionButtonProps) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; failed: boolean }>()
 
@@ -146,7 +142,12 @@ export function ActionButton({ onClick, confirm, success, small, primary, childr
 
   return (
     <>
-      <button type="button" className={small ? 'secondary small' : primary ? undefined : 'secondary'} disabled={busy} onClick={click}>
+      <button
+        type="button"
+        className={quiet ? 'quiet' : small ? 'secondary small' : primary ? undefined : 'secondary'}
+        disabled={busy}
+        onClick={click}
+      >
         {children}
       </button>
       {message && <p role={message.failed ? 'alert' : 'status'}>{message.text}</p>}

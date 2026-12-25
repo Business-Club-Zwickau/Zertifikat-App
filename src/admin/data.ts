@@ -1,5 +1,7 @@
 import { supabase } from '../supabase'
 
+export const BACK_TO_MENU = { href: '#verwalten', label: 'Verwalten' }
+
 export type Named = { id: string; name: string }
 export type PointValue = { key: string; label: string; points: number }
 

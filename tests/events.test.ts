@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { toCalendar } from '../src/calendar'
-import { formatSpan, fromInputTime, toInputTime } from '../src/format'
+import { formatDayNumber, formatMonth, formatSpan, formatTimes, fromInputTime, toInputTime } from '../src/format'
 
 it('Eingaben gelten in deutscher Zeit, im Sommer, im Winter und um die Zeitumstellung', () => {
   for (const [input, utc] of [
@@ -21,6 +21,13 @@ it('Termine werden mit einem oder zwei Tagen angezeigt', () => {
   expect(formatSpan('2026-07-03T08:00:00Z', '2026-07-05T10:00:00Z')).toBe(
     'Fr., 03.07.2026, 10:00 Uhr bis So., 05.07.2026, 12:00 Uhr',
   )
+})
+
+it('neben dem Kalenderblatt genügen Wochentag und Uhrzeit', () => {
+  expect(formatTimes('2026-11-05T17:00:00Z', '2026-11-05T19:00:00Z')).toBe('Do., 18:00 bis 20:00 Uhr')
+  expect(formatTimes('2026-07-03T08:00:00Z', '2026-07-05T10:00:00Z')).toContain('05.07.2026')
+  expect(formatDayNumber('2026-12-31T23:30:00Z')).toBe('1')
+  expect(formatMonth('2026-12-31T23:30:00Z')).toBe('Jan')
 })
 
 it('Kalenderdatei: deutsche Zeit, maskierte Zeichen, kurze Zeilen', () => {

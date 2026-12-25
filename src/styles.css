@@ -2,10 +2,16 @@
   --blue: #1b3a5c;
   --text: #14171a;
   --line: #c6ced6;
-  --red: #a8232f; /* structure only: numbers and thin bars, never text or areas */
+  --red: #a8232f; /* structure only: thin bars and fine frames, never text or areas */
+  /* Derived from the colours above */
+  --muted: #4f5b67;
+  --edge: #8492a0;
+  --soft: #f3f5f7;
+  --radius: 8px;
+  --width: 48rem;
   font-family: Arial, sans-serif;
   color: var(--text);
-  background: #fff;
+  background: var(--soft);
 }
 
 * {
@@ -15,83 +21,159 @@
 body {
   margin: 0;
   line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  /* Room for the bar at the bottom */
-  padding: 1.5rem 1rem calc(6rem + env(safe-area-inset-bottom));
-}
+/* ---------- Frame: header, content, navigation ---------- */
 
-h1 {
-  margin: 0 0 1rem;
-  padding-bottom: 0.75rem;
-  color: var(--blue);
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: env(safe-area-inset-top);
+  color: #fff;
+  background: var(--blue);
   border-bottom: 3px solid var(--red);
 }
 
-.club {
-  margin: 0;
+.brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: var(--width);
+  height: 3.5rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  color: inherit;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.brand strong {
+  font-size: 1.0625rem;
+}
+
+.brand span {
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+main {
+  max-width: var(--width);
+  margin: 0 auto;
+  /* Room for the bar at the bottom */
+  padding: 1.25rem 1rem calc(6rem + env(safe-area-inset-bottom));
+}
+
+/* Signing in: one narrow column */
+main.narrow {
+  max-width: 28rem;
+}
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+
+.tabs a {
+  flex: 1;
+  max-width: 8rem;
+  padding: 0.4rem 0.125rem 0.5rem;
+  color: var(--muted);
+  border-top: 3px solid transparent;
+  font-size: 0.75rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  color: var(--blue);
+  border-color: var(--red);
+  font-weight: bold;
+}
+
+.tabs svg {
+  display: block;
+  margin: 0 auto 0.125rem;
+}
+
+.icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-footer {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+}
+
+/* On wide screens the navigation moves into the header. */
+@media (min-width: 48rem) {
+  main {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+
+  .tabs {
+    inset: 0 max(1rem, calc(50vw - var(--width) / 2 + 1rem)) auto auto;
+    height: 3.5rem;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .tabs a {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding: 3px 0.875rem 0;
+    color: #fff;
+    border-top: 0;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+  }
+
+  .tabs a[aria-current] {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .tabs svg {
+    display: none;
+  }
+}
+
+/* ---------- Text ---------- */
+
+h1 {
+  margin: 0 0 0.75rem;
+  color: var(--blue);
+  font-size: 1.625rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 h2 {
-  margin: 1.5rem 0 0.5rem;
+  margin: 2rem 0 0.625rem;
   color: var(--blue);
-}
-
-label {
-  display: block;
-  margin-top: 1rem;
-  font-weight: bold;
-}
-
-input,
-select,
-textarea,
-button {
-  width: 100%;
-  min-height: 3rem;
-  margin: 0.5rem 0;
-  padding: 0.5rem 1rem;
-  font: inherit; /* at least 16px, otherwise iPhones zoom into the field */
-  border: 1px solid var(--blue);
-  border-radius: 4px;
-}
-
-input,
-select,
-textarea {
-  color: var(--text);
-  background: #fff;
-}
-
-button {
-  color: #fff;
-  background: var(--blue);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button.secondary {
-  color: var(--blue);
-  background: #fff;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-:focus-visible {
-  outline: 3px solid var(--line);
-  outline-offset: 2px;
-}
-
-[role='alert'] {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--red);
+  font-size: 1.125rem;
+  line-height: 1.3;
 }
 
 h3 {
@@ -104,71 +186,40 @@ a {
   color: var(--blue);
 }
 
-nav.tabs {
-  position: fixed;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: center;
-  padding-bottom: env(safe-area-inset-bottom);
-  background: #fff;
-  border-top: 1px solid var(--line);
+.lead {
+  margin: -0.25rem 0 1.25rem;
+  color: var(--muted);
 }
 
-nav.tabs a {
-  flex: 1;
-  max-width: 8rem;
-  padding: 0.5rem 0.125rem;
-  border-top: 3px solid transparent;
-  font-size: 0.75rem;
-  text-align: center;
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.headline {
+  font-size: 1.125rem;
+}
+
+/* Small label above a title */
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: bold;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  margin: -0.25rem 0 0.75rem -0.375rem;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  font-size: 0.9375rem;
   text-decoration: none;
 }
 
-nav.tabs a[aria-current] {
-  border-color: var(--red);
-  font-weight: bold;
-}
-
-nav.tabs svg {
-  display: block;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin: 0 auto 0.125rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-}
-
-.card {
-  margin: 1rem 0;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-.card h2 {
-  margin-top: 1rem;
-  font-size: 1rem;
-}
-
-.card h3 {
-  font-size: 1.25rem;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 1rem;
-}
-
-.facts dt {
-  font-weight: bold;
-}
-
-.facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.back .icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* Keeps the line breaks that were typed in. */
@@ -177,33 +228,189 @@ nav.tabs svg {
   overflow-wrap: anywhere;
 }
 
-footer {
+/* The beginning of a longer text */
+.preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  color: var(--blue);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.badge.strong {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.badges {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 2rem;
-  padding-top: 1rem;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+/* ---------- White areas ---------- */
+
+.panel {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Lists ---------- */
+
+.list {
+  margin: 0 0 1rem;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  list-style: none;
+}
+
+.list > li + li {
   border-top: 1px solid var(--line);
 }
 
-[role='note'] {
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.875rem;
+  min-height: 3.5rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
 }
 
-.headline {
+a.row {
+  flex-wrap: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+.list > li:first-child > a.row {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.list > li:last-child > a.row {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.list > li:only-child > a.row {
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) {
+  a.row:hover {
+    background: var(--soft);
+  }
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row-title {
+  display: block;
+  font-weight: bold;
+}
+
+.row-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.row .badges {
+  margin-top: 0.375rem;
+}
+
+.row > .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: -0.25rem;
+  color: var(--edge);
+}
+
+.row > [role] {
+  flex-basis: 100%;
+  margin: 0.5rem 0 0;
+}
+
+.points {
+  color: var(--blue);
+  font-weight: bold;
+  text-align: right;
+}
+
+/* Day and month of an event */
+.date {
+  flex: none;
+  align-self: flex-start;
+  width: 3.25rem;
+  padding: 0.375rem 0;
+  color: var(--blue);
+  background: var(--soft);
+  border-left: 3px solid var(--red);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.date strong {
+  display: block;
   font-size: 1.25rem;
 }
 
-.hint {
-  font-size: 0.875rem;
+/* ---------- Points ---------- */
+
+.score {
+  border-left: 4px solid var(--red);
+}
+
+.score > p {
+  margin: 0.375rem 0 0;
+}
+
+.score .score-number {
+  margin: 0;
+  color: var(--blue);
+  font-size: 1.125rem;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.score-number strong {
+  font-size: 2.75rem;
 }
 
 .figures {
   display: grid;
   grid-template-columns: 1fr auto;
-  margin: 1rem 0;
-  border-top: 1px solid var(--line);
+  margin: 0;
 }
 
 .figures dt,
@@ -213,6 +420,17 @@ footer {
   border-bottom: 1px solid var(--line);
 }
 
+.figures dt:first-child,
+.figures dt:first-child + dd {
+  padding-top: 0;
+}
+
+.figures dt:nth-last-child(2),
+.figures dd:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .figures dd {
   font-weight: bold;
   text-align: right;
@@ -220,181 +438,72 @@ footer {
 
 .figures .sub {
   padding-left: 1rem;
+  color: var(--muted);
 }
 
-.entries {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-}
+/* ---------- Events ---------- */
 
-.entries li {
+.event-head {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.entries li div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.entries .hint {
-  display: block;
-}
-
-.points {
-  color: var(--blue);
-  font-weight: bold;
-}
-
-.button {
-  display: block;
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  color: #fff;
-  background: var(--blue);
-  border-radius: 4px;
-  font-weight: bold;
-  text-align: center;
+  gap: 0.875rem;
+  color: inherit;
   text-decoration: none;
 }
 
-.display {
-  text-align: center;
+.event-head h2,
+.event-head h3 {
+  margin: 0 0 0.125rem;
+  font-size: 1.125rem;
 }
 
-.qr {
-  display: block;
-  width: min(100%, 70vh);
-  margin: 0 auto;
-}
-
-.camera {
-  display: block;
-  width: 100%;
-  max-height: 60vh;
-  object-fit: cover;
-  background: var(--text);
-  border-radius: 4px;
-}
-
-button.small,
-.upload-label {
-  width: auto;
-  min-height: 2.5rem;
-  margin: 0.5rem 0 0;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.875rem;
-}
-
-/* The file field itself is invisible, its label looks like a small button. */
-.upload {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  opacity: 0;
-}
-
-.upload-label {
-  display: inline-block;
-  color: var(--blue);
-  border: 1px solid var(--blue);
-  border-radius: 4px;
-  line-height: 2rem;
-  cursor: pointer;
-}
-
-.upload:disabled + .upload-label {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.upload:focus-visible + .upload-label {
-  outline: 3px solid var(--line);
-  outline-offset: 2px;
-}
-
-.entries button.small,
-.entries .upload-label {
-  margin-right: 0.5rem;
-}
-
-[role='status'] {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--blue);
-}
-
-nav.pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-nav.pages a {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  text-decoration: none;
-}
-
-nav.pages a[aria-current] {
-  color: #fff;
-  background: var(--blue);
-  border-color: var(--blue);
-}
-
-details {
-  margin: 0.75rem 0;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-details[open] {
-  padding-bottom: 0.75rem;
-}
-
-summary {
-  margin: 0 -1rem;
-  padding: 0.75rem 1rem;
-  color: var(--blue);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.5rem 0 1rem;
-  font-weight: normal;
-}
-
-.check input {
-  width: 1.5rem;
-  min-height: 1.5rem;
+.event-head p {
   margin: 0;
 }
 
-.score {
-  margin: 1rem 0;
+.rsvp > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.75rem 0;
 }
 
-.score h2,
-.score p {
-  margin: 0.25rem 0;
+.rsvp > :last-child {
+  margin-bottom: 0;
 }
 
-.score-number {
-  color: var(--blue);
-  font-size: 2.5rem;
-  line-height: 1.1;
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.teaser {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.teaser img {
+  flex: none;
+  width: 6rem;
+}
+
+.teaser h3,
+.teaser p {
+  margin: 0 0 0.25rem;
 }
 
 /* Side by side; a single image stays small as well. */
@@ -411,27 +520,38 @@ summary {
 }
 
 /* A fine red line around the image, with some white in between. */
-.thumbnail {
-  min-height: 0;
-  margin: 0;
+.framed {
+  display: block;
   padding: 3px;
   background: #fff;
   border: 1px solid var(--red);
+  border-radius: 4px;
+  object-fit: cover;
 }
 
-.thumbnail img {
-  display: block;
-  width: 100%;
+.gallery .framed,
+.teaser .framed {
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 2px;
+}
+
+button.thumbnail {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.thumbnail .framed {
+  width: 100%;
 }
 
 .large-image {
   max-width: min(60rem, calc(100vw - 1rem));
   padding: 0.5rem;
   border: 1px solid var(--red);
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 
 .large-image::backdrop {
@@ -445,10 +565,331 @@ summary {
   margin: 0 auto;
 }
 
-/* The beginning of a longer text */
-.preview {
-  display: -webkit-box;
+.large-image button {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+/* ---------- Contacts ---------- */
+
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.contacts .panel {
+  margin: 0;
+}
+
+.contact {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.portrait {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  color: var(--blue);
+  background: #fff;
+  border-radius: 50%;
+  font-size: 1.375rem;
+  font-weight: bold;
+}
+
+/* One line on every phone: the text shrinks with the length of the address. */
+.mail {
+  display: block;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  border-top: 1px solid var(--line);
+  container-type: inline-size;
+}
+
+.mail span {
+  display: block;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-size: min(1rem, calc(100cqi / (var(--chars) * 0.52)));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Buttons and forms ---------- */
+
+button,
+.button,
+.upload-label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 1.25rem;
+  color: #fff;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button.secondary,
+.button.secondary,
+.upload-label {
+  color: var(--blue);
+  background: #fff;
+}
+
+button.small,
+.upload-label {
+  display: inline-flex;
+  width: auto;
+  min-height: 2.5rem;
+  margin: 0.5rem 0.5rem 0 0;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+/* For what is rarely needed, e.g. deleting */
+button.quiet {
+  display: inline-flex;
+  width: auto;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  color: var(--blue);
+  background: none;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: normal;
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  button:not(.secondary, .quiet, .thumbnail):hover,
+  a.button:not(.secondary):hover {
+    background: #264b73;
+  }
+
+  button.secondary:hover,
+  .button.secondary:hover,
+  .upload-label:hover {
+    background: var(--soft);
+  }
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (min-width: 48rem) {
+  main:not(.narrow) :is(button, .button):not(.small, .quiet, .thumbnail) {
+    display: inline-flex;
+    width: auto;
+    min-width: 12rem;
+    margin-right: 0.75rem;
+  }
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  font-weight: bold;
+}
+
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin: 0.375rem 0;
+  padding: 0.5rem 0.875rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font: inherit; /* at least 16px, otherwise iPhones zoom into the field */
+}
+
+input[type='file'] {
+  padding: 0.625rem 0.875rem;
+}
+
+form > .hint,
+.panel > label + input + .hint {
+  margin: 0.25rem 0 0;
+}
+
+form > button {
+  margin: 1.25rem 0 0.25rem;
+}
+
+form > label:first-child {
+  margin-top: 0;
+}
+
+.check {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1rem 0;
+  font-weight: normal;
+}
+
+.check input {
+  flex: none;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--edge);
+  outline-offset: 2px;
+}
+
+/* The file field itself is invisible, its label looks like a small button. */
+.upload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+}
+
+.upload:disabled + .upload-label {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.upload:focus-visible + .upload-label {
+  outline: 3px solid var(--edge);
+  outline-offset: 2px;
+}
+
+/* ---------- Parts that open on a tap ---------- */
+
+.fold {
+  margin: 0 0 1rem;
+  padding: 0 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.fold[open] {
+  padding-bottom: 1rem;
+}
+
+.fold + .fold {
+  margin-top: -0.25rem;
+}
+
+.fold summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  margin: 0 -1rem;
+  padding: 0.75rem 1rem;
+  color: var(--blue);
+  font-weight: bold;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.fold[open] > summary .icon {
+  transform: rotate(90deg);
+}
+
+.fold.add[open] > summary .icon {
+  transform: rotate(45deg);
+}
+
+.fold > .list {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Messages ---------- */
+
+[role='alert'],
+[role='status'],
+[role='note'] {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+[role='alert'] {
+  border-left: 4px solid var(--red);
+}
+
+[role='status'] {
+  border-left: 4px solid var(--blue);
+}
+
+:is([role='status'], [role='note']) > :first-child {
+  margin-top: 0;
+}
+
+/* Only shows up when loading takes a while, so that nothing flickers. */
+.loading {
+  color: var(--muted);
+  animation: appear 0.2s 0.4s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- QR code and camera ---------- */
+
+.display {
+  text-align: center;
+}
+
+.qr {
+  display: block;
+  width: min(100%, 65vh);
+  margin: 0 auto;
+}
+
+.camera {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: cover;
+  background: var(--text);
+  border-radius: var(--radius);
 }

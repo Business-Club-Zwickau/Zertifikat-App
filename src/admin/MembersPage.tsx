@@ -4,10 +4,11 @@ import { formatPoints } from '../format'
 import { Pending } from '../Pending'
 import { ROLE_LABELS, type Role } from '../roles'
 import { supabase } from '../supabase'
+import { Badge, Fold, List, Page, Panel, Row } from '../ui'
 import { useLoad } from '../useLoad'
-import { byName } from './data'
+import { BACK_TO_MENU, byName } from './data'
 
-type Row = { id: string; name: string; email: string; role: Role; active: boolean }
+type Member = { id: string; name: string; email: string; role: Role; active: boolean }
 type Balance = { member_id: string; points_missing: number; certificate_possible: boolean }
 
 async function loadMembers() {
@@ -15,7 +16,7 @@ async function loadMembers() {
     supabase
       .from('members')
       .select('id, name, email, role, active')
-      .overrideTypes<Row[], { merge: false }>()
+      .overrideTypes<Member[], { merge: false }>()
       .throwOnError(),
     supabase
       .from('member_balances')
@@ -41,15 +42,12 @@ export function MembersPage() {
   )
 
   return (
-    <>
-      <h2>Mitglieder</h2>
-      <p>
-        {members.length} {members.length === 1 ? 'Mitglied' : 'Mitglieder'}, bei {ready.length} ist ein Zertifikat
-        möglich.
-      </p>
-
-      <details>
-        <summary>Mitglied anlegen</summary>
+    <Page
+      title="Mitglieder"
+      lead={`${members.length} ${members.length === 1 ? 'Mitglied' : 'Mitglieder'}, bei ${ready.length} ist ein Zertifikat möglich`}
+      back={BACK_TO_MENU}
+    >
+      <Fold title="Mitglied anlegen" add>
         <ActionForm
           submitLabel="Anlegen"
           success="Angelegt."
@@ -66,35 +64,37 @@ export function MembersPage() {
           <Field label="Vor- und Nachname" name="name" autoComplete="off" />
           <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="off" />
         </ActionForm>
-      </details>
+      </Fold>
 
-      <label htmlFor="search">Suchen</label>
-      <input id="search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-      <label className="check">
-        <input type="checkbox" checked={onlyReady} onChange={(event) => setOnlyReady(event.target.checked)} />
-        Nur „Zertifikat möglich“
-      </label>
+      <Panel>
+        <label htmlFor="search">Suchen</label>
+        <input id="search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <label className="check">
+          <input type="checkbox" checked={onlyReady} onChange={(event) => setOnlyReady(event.target.checked)} />
+          Nur „Zertifikat möglich“
+        </label>
+      </Panel>
 
-      {visible.length === 0 && <p>Niemand gefunden.</p>}
-      <ul className="entries">
+      <List empty="Niemand gefunden.">
         {visible.map((member) => (
-          <li key={member.id}>
-            <div>
-              <a href={`#mitglieder/${member.id}`}>{member.name}</a>
-              <span className="hint">
-                {[member.email, member.role !== 'member' && ROLE_LABELS[member.role], !member.active && 'deaktiviert']
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
+          <Row
+            key={member.id}
+            href={`#mitglieder/${member.id}`}
+            title={member.name}
+            detail={
+              member.balance?.certificate_possible
+                ? member.email
+                : `${member.email} · noch ${formatPoints(member.balance?.points_missing ?? 100)}`
+            }
+          >
+            <div className="badges">
+              {member.balance?.certificate_possible && <Badge strong>Zertifikat möglich</Badge>}
+              {member.role !== 'member' && <Badge>{ROLE_LABELS[member.role]}</Badge>}
+              {!member.active && <Badge>Deaktiviert</Badge>}
             </div>
-            <span className="points">
-              {member.balance?.certificate_possible
-                ? 'Zertifikat möglich'
-                : `noch ${formatPoints(member.balance?.points_missing ?? 100)}`}
-            </span>
-          </li>
+          </Row>
         ))}
-      </ul>
-    </>
+      </List>
+    </Page>
   )
 }

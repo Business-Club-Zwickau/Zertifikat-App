@@ -1,9 +1,18 @@
 import { ActionButton } from './forms'
 import { phaseOf, type ClubEvent } from './events'
-import { formatSpan } from './format'
+import { formatDayNumber, formatMonth, formatTimes } from './format'
 import { supabase } from './supabase'
+import { Badge } from './ui'
 
 export const countRsvps = (count: number) => `${count} ${count === 1 ? 'Zusage' : 'Zusagen'}`
+
+/** Day and month as a small calendar sheet. */
+export const DateSheet = ({ date }: { date: string }) => (
+  <span className="date">
+    <strong>{formatDayNumber(date)}</strong>
+    {formatMonth(date)}
+  </span>
+)
 
 type RsvpProps = { event: ClubEvent; attending: boolean; onChange: () => void }
 
@@ -18,8 +27,8 @@ export function Rsvp({ event, attending, onChange }: RsvpProps) {
   return (
     <div className="rsvp">
       <p>
-        {attending && <strong>Du bist dabei. </strong>}
-        {countRsvps(event.rsvp_count)}
+        {attending && <Badge strong>Du bist dabei</Badge>}
+        <span className="hint">{countRsvps(event.rsvp_count)}</span>
       </p>
       {open && (
         // A key each, so that a message does not move on to the other button.
@@ -34,20 +43,23 @@ export function Rsvp({ event, attending, onChange }: RsvpProps) {
 /** The next event with everything needed to say yes, for the start page and below recaps. */
 export function NextEvent({ event, attending, onChange }: RsvpProps) {
   return (
-    <section className="card">
-      <h2>{phaseOf(event) === 'running' ? 'Läuft gerade' : 'Nächstes Event'}</h2>
-      <h3>
-        <a href={`#events/${event.id}`}>{event.title}</a>
-      </h3>
-      <p>
-        {formatSpan(event.starts_at, event.ends_at)}
-        {event.details.location && (
-          <>
-            <br />
-            {event.details.location}
-          </>
-        )}
-      </p>
+    <section className="panel">
+      <h2 className="eyebrow">{phaseOf(event) === 'running' ? 'Läuft gerade' : 'Nächstes Event'}</h2>
+      <a className="event-head" href={`#events/${event.id}`}>
+        <DateSheet date={event.starts_at} />
+        <div>
+          <h3>{event.title}</h3>
+          <p className="hint">
+            {formatTimes(event.starts_at, event.ends_at)}
+            {event.details.location && (
+              <>
+                <br />
+                {event.details.location}
+              </>
+            )}
+          </p>
+        </div>
+      </a>
       {event.details.summary && <p>{event.details.summary}</p>}
       <Rsvp event={event} attending={attending} onChange={onChange} />
     </section>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Page } from './ui'
 
 /** The check-in code inside a scanned text, if it is one of ours. */
 export function checkInCode(text: string): string | undefined {
@@ -74,12 +75,12 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
   }, [])
 
   return (
-    <section aria-label="QR-Code scannen">
+    <Page title="QR-Code scannen">
       {!failed && <video ref={videoRef} className="camera" playsInline muted />}
       <p role={failed ? 'alert' : 'status'}>{message}</p>
       <button className="secondary" onClick={onClose}>
         Abbrechen
       </button>
-    </section>
+    </Page>
   )
 }

@@ -4,7 +4,8 @@ import { saveFile } from '../files'
 import { ActionButton } from '../forms'
 import { today } from '../format'
 import { supabase } from '../supabase'
-import { byName } from './data'
+import { Page, Panel } from '../ui'
+import { BACK_TO_MENU, byName } from './data'
 import {
   bookingRows,
   memberRows,
@@ -58,11 +59,12 @@ const exportAs = (name: string, toRows: (data: ExportData) => Cell[][]) => async
 
 export function ExportPage() {
   return (
-    <>
-      <h2>Export</h2>
-      <p>Die Dateien lassen sich direkt in Excel öffnen. Sie enthalten persönliche Daten, gib sie nicht weiter.</p>
-      <ActionButton onClick={exportAs('Mitglieder', memberRows)}>Mitglieder mit Punkten</ActionButton>
-      <ActionButton onClick={exportAs('Buchungen', bookingRows)}>Alle Buchungen</ActionButton>
-    </>
+    <Page title="Export" lead="Dateien, die sich direkt in Excel öffnen lassen" back={BACK_TO_MENU}>
+      <Panel>
+        <p>Die Dateien enthalten persönliche Daten, gib sie nicht weiter.</p>
+        <ActionButton onClick={exportAs('Mitglieder', memberRows)}>Mitglieder mit Punkten</ActionButton>
+        <ActionButton onClick={exportAs('Buchungen', bookingRows)}>Alle Buchungen</ActionButton>
+      </Panel>
+    </Page>
   )
 }

@@ -3,6 +3,7 @@ import { formatDay, formatTime } from '../format'
 import { Pending } from '../Pending'
 import { QrCode } from '../QrCode'
 import { supabase } from '../supabase'
+import { Page } from '../ui'
 import { useLoad } from '../useLoad'
 
 type ClubEvent = { title: string; checkin_from: string; checkin_until: string; details: { published: boolean } }
@@ -81,39 +82,41 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
   const address = window.location.origin + window.location.pathname
 
   return (
-    <div className="display">
-      <h2>{event.title}</h2>
-      {offline && <p role="alert">Keine Verbindung. Der Code wird aktualisiert, sobald das Internet wieder da ist.</p>}
-      {display?.code ? (
-        <>
-          <p>Scanne den Code mit der Kamera deines Handys.</p>
-          <QrCode text={`${address}?c=${display.code}`} label="QR-Code für den Check-in" />
-        </>
-      ) : (
-        display && (
-          <p role="status">
-            {event.details.published
-              ? `Der Check-in ist gerade geschlossen. Geöffnet am ${formatDay(event.checkin_from)} von ${formatTime(event.checkin_from)} bis ${formatTime(event.checkin_until)} Uhr.`
-              : 'Das Event ist noch ein Entwurf. Veröffentliche es, dann erscheint hier der QR-Code.'}
+    <Page title={event.title} back={{ href: `#veranstaltungen/${eventId}`, label: 'Zurück zum Event' }}>
+      <div className="panel display">
+        {offline && (
+          <p role="alert">Keine Verbindung. Der Code wird aktualisiert, sobald das Internet wieder da ist.</p>
+        )}
+        {display?.code ? (
+          <>
+            <p>Scanne den Code mit der Kamera deines Handys.</p>
+            <QrCode text={`${address}?c=${display.code}`} label="QR-Code für den Check-in" />
+          </>
+        ) : (
+          display && (
+            <p role="status">
+              {event.details.published
+                ? `Der Check-in ist gerade geschlossen. Geöffnet am ${formatDay(event.checkin_from)} von ${formatTime(event.checkin_from)} bis ${formatTime(event.checkin_until)} Uhr.`
+                : 'Das Event ist noch ein Entwurf. Veröffentliche es, dann erscheint hier der QR-Code.'}
+            </p>
+          )
+        )}
+        {display && (
+          <p className="headline">
+            <strong>{display.checkins}</strong> eingecheckt · {display.rsvps} zugesagt
           </p>
-        )
-      )}
-      {display && (
-        <p className="headline">
-          <strong>{display.checkins}</strong> eingecheckt · {display.rsvps} zugesagt
-        </p>
-      )}
-      {display?.code && (
-        <p className="hint">Der Code ändert sich alle 30 Sekunden. Check-in bis {formatTime(event.checkin_until)} Uhr.</p>
-      )}
-      {window.location.hostname === 'localhost' && (
-        <p className="hint">
-          Zum Testen mit dem Handy öffne die App über ihre öffentliche Adresse. Diese hier kennt nur dieser Rechner.
-        </p>
-      )}
-      <p>
-        <a href={`#veranstaltungen/${eventId}`}>Zurück zum Event</a>
-      </p>
-    </div>
+        )}
+        {display?.code && (
+          <p className="hint">
+            Der Code ändert sich alle 30 Sekunden. Check-in bis {formatTime(event.checkin_until)} Uhr.
+          </p>
+        )}
+        {window.location.hostname === 'localhost' && (
+          <p className="hint">
+            Zum Testen mit dem Handy öffne die App über ihre öffentliche Adresse. Diese hier kennt nur dieser Rechner.
+          </p>
+        )}
+      </div>
+    </Page>
   )
 }

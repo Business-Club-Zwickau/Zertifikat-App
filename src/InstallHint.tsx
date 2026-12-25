@@ -2,7 +2,11 @@ import { useState } from 'react'
 
 const SEEN = 'installHintSeen'
 
-const platform = /iPhone|iPad/.test(navigator.userAgent) ? 'iphone' : /Android/.test(navigator.userAgent) ? 'android' : undefined
+const platform = /iPhone|iPad/.test(navigator.userAgent)
+  ? 'iphone'
+  : /Android/.test(navigator.userAgent)
+    ? 'android'
+    : undefined
 
 const isInstalled = () =>
   window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
@@ -14,7 +18,7 @@ export function InstallHint() {
 
   return (
     <div role="note">
-      <h2>Leg die App auf deinen Startbildschirm</h2>
+      <h3>Leg die App auf deinen Startbildschirm</h3>
       {platform === 'iphone' ? (
         <>
           <p>Tippe in Safari unten auf „Teilen“ (Viereck mit Pfeil) und dann auf „Zum Home-Bildschirm“.</p>
@@ -24,7 +28,7 @@ export function InstallHint() {
         <p>Tippe in Chrome oben rechts auf die drei Punkte und dann auf „Zum Startbildschirm hinzufügen“.</p>
       )}
       <button
-        className="secondary"
+        className="secondary small"
         onClick={() => {
           localStorage.setItem(SEEN, '1')
           setHidden(true)
