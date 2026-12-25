@@ -1,6 +1,7 @@
 import type { User } from '@supabase/supabase-js'
 import { useState } from 'react'
 import { AdminArea, managedPages } from './admin/AdminArea'
+import { ClubPage } from './ClubPage'
 import { EventPage } from './EventPage'
 import { EventsPage } from './EventsPage'
 import { InstallHint } from './InstallHint'
@@ -80,7 +81,7 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
       case 'punkte':
         return <MemberView memberId={id} own />
       case 'verein':
-        return <p>Hier findest du bald Ansprechpartner und Dokumente.</p>
+        return <ClubPage canEdit={role === 'admin'} />
       default:
         return (
           <>

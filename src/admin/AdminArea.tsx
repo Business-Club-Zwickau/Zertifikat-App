@@ -2,6 +2,7 @@ import { useLoad } from '../useLoad'
 import type { Role } from '../roles'
 import { CertificatesPage, countOpen, loadCertificates } from './CertificatesPage'
 import { CheckInDisplay } from './CheckInDisplay'
+import { ClubAdminPage } from './ClubAdminPage'
 import { ContributionsPage } from './ContributionsPage'
 import { EventAdminPage, EventsAdminPage } from './EventsAdminPage'
 import { ExportPage } from './ExportPage'
@@ -15,6 +16,7 @@ const PAGES: [target: string, label: string][] = [
   ['mitarbeit', 'Mitarbeit'],
   ['sonderbuchungen', 'Sonderbuchungen'],
   ['zertifikate', 'Zertifikate'],
+  ['vereinsdaten', 'Verein'],
   ['export', 'Export'],
 ]
 
@@ -41,6 +43,8 @@ export function AdminArea({ ownId, role, hash }: AdminAreaProps) {
         return <SpecialBookingsPage />
       case 'zertifikate':
         return <CertificatesPage ownId={ownId} onChange={certificatesChanged} />
+      case 'vereinsdaten':
+        return <ClubAdminPage />
       case 'export':
         return <ExportPage />
       default:
