@@ -33,7 +33,7 @@ Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladunge
 
 **Austritt:** Mitglied öffnen → „Deaktivieren oder löschen“.
 - *Deaktivieren* sperrt den Zugang, die Daten bleiben.
-- *Endgültig löschen* entfernt alles: Punkte, Zusagen, Zertifikate und Scans. Das lässt sich nicht zurückholen.
+- *Endgültig löschen* entfernt Punkte, Zusagen und Scans. Das lässt sich nicht zurückholen. Nur Nummer, Name und Datum ausgestellter Zertifikate bleiben.
 - Im Datenschutztext versprechen wir: Spätestens zwei Semester nach dem Austritt ist das Konto gelöscht. Das macht die App nicht von selbst.
 
 ## Events und QR-Code
@@ -82,7 +82,7 @@ Verwalten → Zertifikate. In der Übersicht steht daneben, wie viele offen sind
 
 **Fehler gemacht?** „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben. Einträge, die auf einem Zertifikat stehen, lassen sich erst nach dem Stornieren löschen.
 
-**Jemand fragt, ob ein Zertifikat echt ist:** Suche die Nummer unter Verwalten → Zertifikate und vergleiche Name und Datum. Sobald ein Mitglied gelöscht ist, findest du seine Zertifikate dort nicht mehr.
+**Jemand fragt, ob ein Zertifikat echt ist:** Suche die Nummer unter Verwalten → Zertifikate und vergleiche Name und Datum. Zertifikate gelöschter Mitglieder stehen ganz unten unter „Gelöschte Mitglieder“. Steht die Nummer unter „Storniert“ oder gar nicht dort, kannst du das Zertifikat nicht bestätigen. Verlangt jemand die Löschung seines Eintrags, tippe dort auf „Eintrag löschen“.
 
 ## Bereich „Verein“
 Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.

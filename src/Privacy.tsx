@@ -79,6 +79,13 @@ export function Privacy() {
           löschen wir dein Konto mit allen Punkten, Zusagen und Scans. Bilder von Events bleiben in der App, solange wir
           sie brauchen, um über das Vereinsleben zu berichten.
         </p>
+        <p>
+          Haben wir dir ein Zertifikat ausgestellt, bleiben danach nur dessen Nummer, dein Name und das Datum
+          gespeichert. Das sieht nur der Vorstand. So können wir bestätigen, dass dein Zertifikat echt ist, zum Beispiel
+          wenn ein Arbeitgeber nachfragt (Art. 6 Abs. 1 Buchst. f DSGVO). Eine feste Frist gibt es dafür nicht, weil du
+          das Zertifikat auch Jahre später noch vorlegen kannst. Möchtest du das nicht, schreib uns, dann löschen wir
+          den Eintrag. Die Echtheit können wir danach nicht mehr bestätigen.
+        </p>
 
         <h3>Deine Rechte</h3>
         <p>

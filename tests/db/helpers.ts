@@ -69,10 +69,13 @@ export async function createTestDb() {
     return row
   }
 
-  /** Books the given types as attendance without an event. */
+  /** Books the given types as attendance without an event, one second apart: the oldest come first on a certificate. */
   async function addAttendances(memberId: string, ...pointKeys: string[]) {
-    for (const key of pointKeys) {
-      await run('insert into attendances (member_id, point_key) values ($1, $2)', [memberId, key])
+    for (const [index, key] of pointKeys.entries()) {
+      await run(
+        `insert into attendances (member_id, point_key, created_at) values ($1, $2, now() + $3 * interval '1 second')`,
+        [memberId, key, index],
+      )
     }
   }
 

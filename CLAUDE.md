@@ -110,7 +110,7 @@ Prüffälle für die Tests:
 ## Datenschutz
 - Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild und Telefonnummer (beides freiwillig).
 - Jedes Mitglied sieht ausschließlich die eigenen persönlichen Daten. Teste die Zugriffsregeln ausdrücklich.
-- Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans.
+- Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans. Ausnahme: Von ausgestellten, nicht stornierten Zertifikaten bleiben Nummer, Name und Datum (`former_certificates`), damit der Vorstand die Echtheit bestätigen kann. Nur Admins sehen diese Liste und können Einträge löschen.
 - Eine Seite „Datenschutz“, die der Vorstand prüft. Eine Seite „Impressum“, deren Inhalt später kommt. Beide sind ohne Anmeldung lesbar.
 - Konten werden spätestens zwei Semester nach dem Austritt gelöscht. Event-Bilder haben keine feste Löschfrist.
 

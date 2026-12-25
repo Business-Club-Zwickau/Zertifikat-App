@@ -153,7 +153,10 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
       </Fold>
 
       <Fold title="Deaktivieren oder löschen">
-        <p>Deaktivieren sperrt nur den Zugang. Löschen entfernt alle Daten und lässt sich nicht rückgängig machen.</p>
+        <p>
+          Deaktivieren sperrt nur den Zugang. Löschen entfernt alle Daten und lässt sich nicht rückgängig machen. Nur
+          Nummer, Name und Datum ausgestellter Zertifikate bleiben, damit ihr sie bestätigen könnt.
+        </p>
         <ActionButton
           confirm={
             member.active
@@ -170,7 +173,7 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
         </ActionButton>
         <ActionButton
           confirm={
-            `${member.name} endgültig löschen? Alle Punkte, Buchungen, Zertifikate und Scans gehen verloren.` +
+            `${member.name} endgültig löschen? Alle Punkte, Buchungen und Scans gehen verloren, von ausgestellten Zertifikaten bleiben Nummer, Name und Datum.` +
             (isSelf ? ' Das bist du selbst: Du verlierst sofort den Zugang.' : '')
           }
           onClick={async () => {
