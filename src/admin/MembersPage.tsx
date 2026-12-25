@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ActionForm, Field } from '../forms'
-import { formatPoints } from '../format'
+import { formatDate, formatPoints } from '../format'
 import { Pending } from '../Pending'
 import { ROLE_LABELS, type Role } from '../roles'
 import { supabase } from '../supabase'
@@ -8,14 +8,14 @@ import { Badge, Fold, List, Page, Panel, Row } from '../ui'
 import { useLoad } from '../useLoad'
 import { BACK_TO_MENU, byName } from './data'
 
-type Member = { id: string; name: string; email: string; role: Role; active: boolean }
+type Member = { id: string; name: string; email: string; role: Role; active: boolean; left_on: string | null }
 type Balance = { member_id: string; points_missing: number; certificate_possible: boolean }
 
 async function loadMembers() {
   const [members, balances] = await Promise.all([
     supabase
       .from('members')
-      .select('id, name, email, role, active')
+      .select('id, name, email, role, active, left_on')
       .overrideTypes<Member[], { merge: false }>()
       .throwOnError(),
     supabase
@@ -91,6 +91,7 @@ export function MembersPage() {
               {member.balance?.certificate_possible && <Badge strong>Zertifikat möglich</Badge>}
               {member.role !== 'member' && <Badge>{ROLE_LABELS[member.role]}</Badge>}
               {!member.active && <Badge>Deaktiviert</Badge>}
+              {member.left_on && <Badge>Austritt {formatDate(member.left_on)}</Badge>}
             </div>
           </Row>
         ))}

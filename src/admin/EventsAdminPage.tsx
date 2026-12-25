@@ -331,6 +331,8 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
   useLiveCheckIns(event, state.status === 'ready' ? state.data.checkIns : undefined, reload)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
   const { members, types, people, rsvps, checkIns } = state.data
+  // Replies are deleted four weeks after the event, see "retention_periods".
+  const repliesGone = rsvps === 0 && Date.parse(event.ends_at) < Date.now() - 24 * 60 * MINUTE * 24
   const present = new Set(people.filter((person) => person.checkInId).map((person) => person.member.id))
 
   return (
@@ -339,7 +341,7 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
       <Panel>
         <dl className="figures">
           <dt>Zusagen</dt>
-          <dd>{rsvps}</dd>
+          <dd>{repliesGone ? 'Schon gelöscht' : rsvps}</dd>
           <dt>Check-ins</dt>
           <dd>{checkIns}</dd>
         </dl>
@@ -387,7 +389,7 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
           <Row
             key={member.id}
             title={<a href={`#mitglieder/${member.id}`}>{member.name}</a>}
-            detail={saidYes ? 'Zugesagt' : 'Ohne Zusage'}
+            detail={saidYes ? 'Zugesagt' : !repliesGone && 'Ohne Zusage'}
             after={checkInId && <Badge strong>Eingecheckt</Badge>}
           >
             {checkInId && (

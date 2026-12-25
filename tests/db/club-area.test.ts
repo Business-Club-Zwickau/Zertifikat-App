@@ -21,18 +21,6 @@ const store = (path: string, by = admin) =>
   t.runAs(by.auth, `insert into storage.objects (bucket_id, name) values ('content', $1)`, [path])
 const TABLES = ['club_settings', 'club_contacts', 'club_documents']
 
-it('Telefonnummern pflegt nur der Vorstand, in einheitlicher Schreibweise', async () => {
-  const change = (person: typeof admin, phone: string) =>
-    t.runAs(person.auth, 'update club_contacts set phone = $1 returning phone', [phone])
-  expect(await change(admin, '+4915123456789')).toEqual([{ phone: '+4915123456789' }])
-  for (const person of [anna, editor]) expect(await change(person, '+4915199999999')).toEqual([])
-  expect(await t.runAs(anna.auth, 'select phone from club_contacts')).toEqual([{ phone: '+4915123456789' }])
-  for (const phone of ['0151 23456789', 'javascript:x']) {
-    await expect(change(admin, phone), phone).rejects.toThrow('check constraint')
-  }
-  expect(await change(admin, '')).toEqual([{ phone: '' }])
-})
-
 it('alle Mitglieder lesen, ohne Anmeldung niemand', async () => {
   for (const table of TABLES) {
     expect(await t.runAs(anna.auth, `select * from ${table}`), table).toHaveLength(1)

@@ -17,7 +17,7 @@ export async function inviteMember(memberId: unknown, services: InviteServices):
   const refuse = (status: number, error: string) => ({ status, body: { error } })
   if (!(await services.isAdmin())) return refuse(403, 'Nur der Vorstand kann Mitglieder einladen.')
   const email = typeof memberId === 'string' ? await services.findActiveEmail(memberId) : null
-  if (!email) return refuse(404, 'Dieses Mitglied gibt es nicht oder es ist deaktiviert.')
+  if (!email) return refuse(404, 'Dieses Mitglied gibt es nicht, oder es ist deaktiviert oder ausgetreten.')
 
   let sent: 'invitation' | 'reset' = 'invitation'
   let failure = await services.invite(email)

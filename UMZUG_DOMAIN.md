@@ -2,6 +2,8 @@
 
 Schritt für Schritt von der Testadresse zur Vereinsdomain mit eigenem Mailversand. Plane einen ruhigen Nachmittag ein und mach es **vor** dem Start mit echten Mitgliedern. Zwischen Schritt 1 und 2 kann bis zu einem Tag Wartezeit liegen.
 
+**Echte Mitglieder werden erst eingeladen, wenn Brevo eingerichtet ist (Schritt 4 bis 6).** Der Datenschutztext nennt Brevo als Absender der Mails.
+
 Im Text steht `app.vereinsdomain.de` für die spätere Adresse der App und `vereinsdomain.de` für die Domain. Ersetze beides.
 
 **Du brauchst:** Zugang zum Domain-Anbieter, Admin-Rechte im GitHub-Repository, das Supabase-Konto, ein Brevo-Konto des Vereins und einen Rechner, auf dem die App eingerichtet ist (`README.md`). Die Befehle kann auch Claude Code ausführen.
@@ -46,6 +48,8 @@ Ohne diesen Schritt führen Links in Mails noch zur alten Adresse.
 | Password | der SMTP-Schlüssel |
 
 6. **Authentication** → **Rate Limits**: Die erlaubten Mails je Stunde stehen anfangs auf 30. Für die Einladung aller Mitglieder auf die Mitgliederzahl erhöhen. Brevo erlaubt im Gratis-Tarif 300 Mails am Tag.
+7. **Öffnungs- und Klickmessung ausschalten.** Im Datenschutztext steht, dass wir kein Tracking nutzen. Such die Einstellung in Brevo bei den Transaktionsmails (Stichwort „Tracking“). Findest du sie nicht, frag den Support von Brevo.
+8. Zur Kontrolle eine Einladung an dich selbst schicken und den Link in der Mail ansehen (Maus darüber halten, nicht klicken): Er muss direkt zur Adresse der App führen, nicht erst zu Brevo. Sonst ist die Messung noch an, **dann niemanden einladen**.
 
 ## 5. Eigene Mailtexte mit Code einschalten
 1. In `supabase/config.toml` am Ende die sechs Zeilen ab `[auth.email.template.invite]` einschalten: jeweils das `# ` am Anfang entfernen.
@@ -71,9 +75,12 @@ Mit einem erfundenen Mitglied und einer eigenen zweiten Adresse:
 Die Nummern der Zertifikate beginnen danach wieder bei 001.
 
 ## 8. Vor dem Start
-- [ ] Datenschutztext in `src/Privacy.tsx` ist geprüft: Brevo statt Supabase für den Mailversand eingetragen, Hinweis „Entwurf“ entfernt, Stand angepasst
+- [ ] Datenschutztext ist vom Vorstand freigegeben. Dann in `supabase/functions/_shared/club.ts` bei `PRIVACY_DATE` das Datum eintragen, der Hinweis „Entwurf“ verschwindet dadurch
+- [ ] Öffnungs- und Klickmessung bei Brevo ist aus
+- [ ] Unter Verwalten → „Löschfristen“ steht ein Lauf aus der letzten Nacht ohne Fehler
+- [ ] Bei jedem Ansprechpartner mit Telefonnummer oder Bild ist das Datum der Einwilligung eingetragen
 - [ ] Impressum steht in `src/Imprint.tsx`
-- [ ] E-Mail-Adresse des Vereins in `supabase/functions/_shared/club.ts` stimmt noch
+- [ ] Name, Anschrift und E-Mail-Adresse des Vereins in `supabase/functions/_shared/club.ts` stimmen noch
 - [ ] Verträge zur Auftragsverarbeitung mit Supabase und Brevo liegen vor
 - [ ] Zertifikat ist freigegeben (Text in `src/certificateTemplate.ts`, dort steht auch die E-Mail-Adresse für die Echtheitsprüfung aus `club.ts`)
 - [ ] Mindestens zwei Admins können sich anmelden
@@ -95,4 +102,4 @@ Danach das Test-Event löschen (vorher die Check-ins) und die Mitglieder einlade
 **Wichtig für alle, die schon getestet haben:** Die App unter der neuen Adresse ist für das Handy eine neue App. Altes Symbol vom Startbildschirm entfernen, neue Adresse öffnen, anmelden und wieder zum Startbildschirm hinzufügen.
 
 ## Später: Benachrichtigungen per Mail
-Hinweise zu Zertifikaten erscheinen bisher nur in der App. Der Versand per Mail ist vorbereitet, die Schritte stehen oben in `supabase/functions/send-emails/index.ts`. Er braucht einen API-Schlüssel von Brevo und einen regelmäßigen Aufruf.
+Hinweise zu Zertifikaten erscheinen bisher nur in der App. Der Versand per Mail ist vorbereitet, die Schritte stehen oben in `supabase/functions/send-emails/index.ts`. Er braucht einen API-Schlüssel von Brevo und einen regelmäßigen Aufruf. Vorher den Datenschutztext ergänzen: Brevo bekäme dann auch den Namen und die Zertifikatsnummer.

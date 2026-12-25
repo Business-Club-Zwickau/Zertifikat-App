@@ -7,6 +7,7 @@ import { Imprint } from './Imprint'
 import logo from './logo.svg'
 import { Privacy } from './Privacy'
 import { SignIn } from './SignIn'
+import { concernsThisTab } from './session'
 import { cameForPassword, mailLink, supabase } from './supabase'
 import { useHash } from './useHash'
 
@@ -20,7 +21,9 @@ export function App() {
   const { scan, startScan } = useScan()
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'INITIAL_SESSION' || concernsThisTab(next)) setSession(next)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
   const openEvent = useCallback((eventId: string) => {

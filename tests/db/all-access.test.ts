@@ -56,7 +56,7 @@ it('vor dem Start: Testdaten löschen lässt nur Admins und den Bereich Verein �
   await t.run(`insert into rsvps (event_id, member_id) values ($1, $2)`, [event, editor.id])
   await t.run(`insert into club_contacts (name, task) values ('Erika Muster', 'Vorsitz')`)
   await t.runAs(admin.auth, 'select create_certificate($1)', [anna.id])
-  await t.run(`insert into former_certificates values ('2025-001', 'Erika Muster', '2025-01-01')`)
+  await t.run(`insert into certificate_records values ('2025-001', 'Erika Muster', '2025-01-01')`)
 
   await t.run(`insert into storage.objects (bucket_id, name) values ('content', $1)`, [`events/${event}/a.jpg`])
   await expect(clear()).rejects.toThrow('Lösche zuerst die Dateien')
@@ -65,7 +65,7 @@ it('vor dem Start: Testdaten löschen lässt nur Admins und den Bereich Verein �
 
   await t.run('delete from storage.objects where true')
   await clear()
-  for (const table of ['events', 'event_details', 'rsvps', 'attendances', 'contributions', 'certificates', 'notifications', 'semesters', 'former_certificates']) {
+  for (const table of ['events', 'event_details', 'rsvps', 'attendances', 'contributions', 'certificates', 'notifications', 'semesters', 'certificate_records']) {
     expect(await t.run(`select * from ${table}`), table).toEqual([])
   }
   expect((await t.run('select id from members')).map((row) => row.id).sort()).toEqual([admin.id, other.id].sort())

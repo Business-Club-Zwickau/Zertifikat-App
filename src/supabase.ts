@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { sessionStore } from './session'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -29,6 +30,7 @@ export const supabase = createClient(url, key, {
     // The link must also work in another browser than the one that asked for
     // it, e.g. the one built into a mail app. The default flow (PKCE) does not.
     flowType: 'implicit',
+    storage: sessionStore,
   },
 })
 

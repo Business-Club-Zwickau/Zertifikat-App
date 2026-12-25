@@ -26,7 +26,8 @@ delete from public.contributions where true;
 delete from public.teams where true;
 delete from public.semesters where true;
 delete from public.members where not (role = 'admin' and active);
-delete from public.former_certificates where true;
+delete from public.certificate_records where true;
+delete from public.cleanup_runs where true;
 delete from private.certificate_counter where true;
 
 commit;

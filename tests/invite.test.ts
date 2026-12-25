@@ -49,4 +49,5 @@ it.each(['invite', 'recovery'])('Mailvorlage %s: richtiger Name, Link mit Zwisch
   expect(html).toContain('{{ .Token }}')
   // This link would be used up by mail servers that open it in advance.
   expect(html).not.toContain('ConfirmationURL')
+  if (type === 'invite') expect(html).toContain('{{ .RedirectTo }}#datenschutz')
 })

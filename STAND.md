@@ -11,13 +11,15 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
 - **Überarbeitung von Aufbau und Layout:** alle Seiten einheitlich aufgebaut, Leiste am PC oben, Übersicht unter „Verwalten“, Punktestand auch auf „Meine Punkte“, Porträtbilder für Ansprechpartner.
 - **Logo:** in der Kopfzeile und als App-Symbol.
-- **Zertifikat:** endgültige Gestaltung mit Rahmen und Logo, Mitarbeit und Teilnahme einzeln aufgeführt, Nummern je Jahr wie „2028-001“. Nach dem Löschen eines Mitglieds bleiben Nummer, Name und Datum für die Echtheitsprüfung.
+- **Zertifikat:** endgültige Gestaltung mit Rahmen und Logo, Mitarbeit und Teilnahme einzeln aufgeführt, Nummern je Jahr wie „2028-001“. Echtheitsnachweis fünf Jahre ab Ausstellung, Prüfung per Nummer.
 - **Aufsteller:** ein fester QR-Code für alle Events, zum Ausdrucken und Austauschen. Je Event lässt sich stattdessen der wechselnde QR-Code wählen.
+- **Datenschutz:** neuer Text, automatische Löschfristen mit Anzeige der Läufe, Austrittsdatum, „Angemeldet bleiben“, Einwilligung mit Datum für Telefonnummer und Porträtbild, Punktesammeln je Mitglied abschaltbar, Metadaten auch bei fotografierten Scans entfernt.
 
 ## Offen
 - Aufsteller endgültig erst nach dem Umzug auf die Domain drucken, die Adresse steckt im QR-Code
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
-- Datenschutztext: vollständig, die Prüfung durch den Vorstand fehlt
+- Datenschutztext: Freigabe fehlt. Danach `PRIVACY_DATE` in `club.ts` eintragen
+- Datum der Einwilligung bei den vorhandenen Ansprechpartnern eintragen
 - Impressum: Seite und Link stehen, der Inhalt fehlt
 - Zertifikat: Freigabe durch den Vorstand.
 - Zweiter Admin

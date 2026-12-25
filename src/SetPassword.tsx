@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { InputError } from './errors'
 import { ActionForm, Field } from './forms'
+import { staySignedIn } from './session'
+import { StaySignedIn, wantsToStay } from './StaySignedIn'
 import { supabase } from './supabase'
 import { Page, Panel } from './ui'
 
@@ -18,6 +20,7 @@ export function SetPassword({ email, onDone }: { email: string; onDone: () => vo
           onSubmit={async (_value, raw) => {
             const password = raw('password')
             if (password.length < MIN_LENGTH) throw new InputError(`Nimm mindestens ${MIN_LENGTH} Zeichen.`)
+            staySignedIn(wantsToStay(raw))
             const { error } = await supabase.auth.updateUser({ password })
             if (error) throw error
             // Whoever knew the old password is signed out on other devices.
@@ -39,6 +42,7 @@ export function SetPassword({ email, onDone }: { email: string; onDone: () => vo
             <input type="checkbox" checked={visible} onChange={(event) => setVisible(event.target.checked)} />
             Passwort anzeigen
           </label>
+          <StaySignedIn />
         </ActionForm>
       </Panel>
     </Page>

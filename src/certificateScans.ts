@@ -1,6 +1,7 @@
 import type { Certificate } from './certificates'
 import { InputError } from './errors'
 import { startDownload } from './files'
+import { withoutDetails } from './images'
 import { supabase } from './supabase'
 
 const EXTENSIONS: Record<string, string> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }
@@ -17,12 +18,14 @@ async function removeFiles(paths: string[]) {
 
 /** Uploads the signed scan. Only then the certificate counts as issued. */
 export async function uploadScan(certificate: Certificate, file: File) {
-  const extension = EXTENSIONS[file.type]
-  if (!extension) throw new InputError('Bitte wähle eine PDF, ein JPG oder ein PNG.')
-  if (file.size > MAX_BYTES) throw new InputError('Die Datei ist größer als 10 MB. Scanne sie mit geringerer Auflösung.')
+  if (!EXTENSIONS[file.type]) throw new InputError('Bitte wähle eine PDF, ein JPG oder ein PNG.')
+  if (file.size > MAX_BYTES)
+    throw new InputError('Die Datei ist größer als 10 MB. Scanne sie mit geringerer Auflösung.')
 
-  const path = `${certificate.member_id}/${certificate.id}.${extension}`
-  const { error } = await bucket().upload(path, file, { upsert: true, contentType: file.type })
+  // Photos would otherwise bring along where and with which phone they were taken.
+  const scan = file.type === 'application/pdf' ? file : await withoutDetails(file)
+  const path = `${certificate.member_id}/${certificate.id}.${EXTENSIONS[scan.type]}`
+  const { error } = await bucket().upload(path, scan, { upsert: true, contentType: scan.type })
   if (error) throw error
   await supabase.rpc('attach_certificate_scan', { p_certificate_id: certificate.id, p_path: path }).throwOnError()
   if (certificate.scan_path && certificate.scan_path !== path) await removeFiles([certificate.scan_path])

@@ -4,6 +4,9 @@ export const CLUB_NAME = 'Business Club Zwickau'
 export const APP_NAME = 'Mitglieder-App'
 
 // Pflichtangaben für den Datenschutztext, bewusst öffentlich.
-export const CLUB_LEGAL_NAME = 'Business Club Zwickau e.V.'
+export const CLUB_LEGAL_NAME = 'Akademischer Börsenverein Zwickau e.V. (tritt als Business Club Zwickau auf)'
 export const CLUB_ADDRESS = 'Scheffelstraße 39, 08066 Zwickau'
 export const CLUB_EMAIL = 'info@businessclubzwickau.onmicrosoft.com'
+// Stand des Datenschutztexts, z. B. '1. Februar 2027'. Erst eintragen, wenn der Vorstand
+// den Text freigegeben hat: Solange hier nichts steht, zeigt die Seite „Entwurf“.
+export const PRIVACY_DATE: string = ''

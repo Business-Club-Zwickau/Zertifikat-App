@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { downloadCertificatePdf } from '../certificatePdf'
 import { SCAN_TYPES, cancelCertificate, downloadScan, uploadScan } from '../certificateScans'
 import { CERTIFICATE_COLUMNS, STATUS_LABELS, statusOf, type Certificate, type CertificateStatus } from '../certificates'
-import { ActionButton } from '../forms'
+import { InputError } from '../errors'
+import { ActionButton, ActionForm, Field } from '../forms'
 import { formatDate } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
-import { Badge, Fold, List, Page, Row } from '../ui'
+import { Badge, Fold, List, Page, Panel, Row } from '../ui'
 import { UploadButton } from '../UploadButton'
 import { useLoad } from '../useLoad'
 import { BACK_TO_MENU, loadActiveMembers, type Named } from './data'
 
 type CertificateWithMember = Certificate & { member: Named }
-/** What stays of an issued certificate after its member was deleted. */
-type FormerCertificate = { number: string; name: string; created_on: string }
+/** Stays for five years after issuing, even if the member is deleted. */
+type CertificateRecord = { number: string; name: string; issued_on: string }
 
 export async function loadCertificates() {
   const [members, balances, certificates] = await Promise.all([
@@ -47,24 +48,11 @@ const createPdf = (certificate: Certificate, name: string) =>
     items: certificate.items,
   })
 
-async function loadPage() {
-  const [open, former] = await Promise.all([
-    loadCertificates(),
-    supabase
-      .from('former_certificates')
-      .select('number, name, created_on')
-      .order('number', { ascending: false })
-      .overrideTypes<FormerCertificate[], { merge: false }>()
-      .throwOnError(),
-  ])
-  return { ...open, former: former.data }
-}
-
 export function CertificatesPage({ ownId }: { ownId: string }) {
-  const { state, reload } = useLoad(loadPage, '')
+  const { state, reload } = useLoad(loadCertificates, '')
   const [notice, setNotice] = useState('')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
-  const { ready, certificates, former } = state.data
+  const { ready, certificates } = state.data
 
   function finish(text: string) {
     setNotice(text)
@@ -127,34 +115,73 @@ export function CertificatesPage({ ownId }: { ownId: string }) {
       <h2>{STATUS_LABELS.issued}</h2>
       {section('issued')}
       <Fold title={STATUS_LABELS.cancelled}>{section('cancelled')}</Fold>
-      <Fold title="Gelöschte Mitglieder">
-        <p>Diese Zertifikate sind weiter gültig. Nummer, Name und Datum bleiben, damit du sie bestätigen kannst.</p>
-        <List empty="Zurzeit keine.">
-          {former.map(({ number, name, created_on }) => (
-            <Row
-              key={number}
-              title={name}
-              detail={`Erstellt am ${formatDate(created_on)}`}
-              after={<Badge>Nr. {number}</Badge>}
-            >
-              <ActionButton
-                quiet
-                confirm={
-                  `Eintrag zu Zertifikat Nr. ${number} von ${name} löschen? Danach lässt sich die Echtheit nicht mehr ` +
-                  'bestätigen. Das lässt sich nicht rückgängig machen.'
-                }
-                onClick={async () => {
-                  await supabase.from('former_certificates').delete().eq('number', number).throwOnError()
-                  finish(`Der Eintrag zu Zertifikat Nr. ${number} ist gelöscht.`)
-                }}
-              >
-                Eintrag löschen
-              </ActionButton>
-            </Row>
-          ))}
-        </List>
-      </Fold>
+
+      <h2>Echtheit prüfen</h2>
+      <ProofCheck />
     </Page>
+  )
+}
+
+/** "Nr. 2028-1 " is meant as "2028-001". */
+export function certificateNumber(input: string) {
+  const [, year, number] = /(\d{4})\s*-\s*(\d+)/.exec(input) ?? []
+  return year && `${year}-${number.replace(/^0+/, '').padStart(3, '0')}`
+}
+
+function ProofCheck() {
+  const [result, setResult] = useState<{ number: string; record: CertificateRecord | null }>()
+  return (
+    <Panel>
+      <p>
+        Fragt jemand mit der Nummer bei euch nach, bestätige nur, ob das Zertifikat echt ist. Nenn von dir aus keinen
+        Namen, sondern lass ihn dir nennen und vergleiche.
+      </p>
+      <ActionForm
+        submitLabel="Prüfen"
+        success=""
+        onSubmit={async (value) => {
+          setResult(undefined)
+          const number = certificateNumber(value('number'))
+          if (!number) throw new InputError('Schreib die Nummer so, wie sie auf dem Zertifikat steht: 2028-001.')
+          const { data } = await supabase
+            .from('certificate_records')
+            .select('number, name, issued_on')
+            .eq('number', number)
+            .maybeSingle<CertificateRecord>()
+            .throwOnError()
+          setResult({ number, record: data })
+        }}
+      >
+        <Field label="Zertifikatsnummer" name="number" placeholder="2028-001" autoComplete="off" />
+      </ActionForm>
+      {result && !result.record && (
+        <p role="alert">
+          Kein gültiges Zertifikat mit der Nummer {result.number}. Es wurde nie ausgestellt, ist storniert oder der
+          Nachweis ist abgelaufen.
+        </p>
+      )}
+      {result?.record && (
+        <>
+          <p role="status">
+            Echt: Zertifikat Nr. {result.number} für <strong>{result.record.name}</strong>, ausgestellt am{' '}
+            {formatDate(result.record.issued_on)}.
+          </p>
+          <ActionButton
+            quiet
+            confirm={
+              `Nachweis zu Zertifikat Nr. ${result.number} löschen? Danach lässt sich die Echtheit nicht mehr ` +
+              'bestätigen. Das lässt sich nicht rückgängig machen.'
+            }
+            onClick={async () => {
+              await supabase.from('certificate_records').delete().eq('number', result.number).throwOnError()
+              setResult(undefined)
+            }}
+          >
+            Nachweis löschen (nur nach einem Widerspruch)
+          </ActionButton>
+        </>
+      )}
+    </Panel>
   )
 }
 

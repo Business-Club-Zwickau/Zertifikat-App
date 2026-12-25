@@ -3,7 +3,7 @@
 Für den Vorstand und die Redaktion. Du brauchst keine Programmierkenntnisse.
 
 Was du suchst:
-- [Mitglieder](#mitglieder) · [Events und QR-Code](#events-und-qr-code) · [Punkte eintragen](#punkte-eintragen) · [Zertifikat ausstellen](#zertifikat-ausstellen) · [Bereich „Verein“](#bereich-verein) · [Daten exportieren](#daten-exportieren)
+- [Mitglieder](#mitglieder) · [Was die App von selbst löscht](#was-die-app-von-selbst-löscht) · [Events und QR-Code](#events-und-qr-code) · [Punkte eintragen](#punkte-eintragen) · [Zertifikat ausstellen](#zertifikat-ausstellen) · [Bereich „Verein“](#bereich-verein) · [Daten exportieren](#daten-exportieren)
 - [Für die Redaktion](#für-die-redaktion)
 - [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt) · [App startet nicht: Datenbank pausiert](#app-startet-nicht-datenbank-pausiert)
 - [Übergabe an den nächsten Vorstand](#übergabe-an-den-nächsten-vorstand)
@@ -31,10 +31,29 @@ Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladunge
 
 **Rolle ändern:** Mitglied öffnen → „Angaben ändern“ → „Rolle in der App“.
 
-**Austritt:** Mitglied öffnen → „Deaktivieren oder löschen“.
-- *Deaktivieren* sperrt den Zugang, die Daten bleiben.
-- *Endgültig löschen* entfernt Punkte, Zusagen und Scans. Das lässt sich nicht zurückholen. Nur Nummer, Name und Datum ausgestellter Zertifikate bleiben.
-- Im Datenschutztext versprechen wir: Spätestens zwei Semester nach dem Austritt ist das Konto gelöscht. Das macht die App nicht von selbst.
+**Austritt:** Mitglied öffnen → „Austritt“ → letzten Tag als Mitglied eintragen.
+- Nach diesem Tag endet der Zugang. Spätestens zwölf Monate später löscht die App Konto, Punkte, Zertifikate und Scans von selbst.
+- Bis dahin kannst du ein verdientes Zertifikat noch ausstellen. Schick es per Mail, denn die Person kommt nicht mehr in die App.
+- Datum vertippt? Feld leeren und speichern.
+- **Trag jeden Austritt ein.** Ohne Datum löscht die App nichts, und das Versprechen aus dem Datenschutztext wäre gebrochen.
+
+**Jemand möchte keine Punkte sammeln:** Mitglied öffnen → „Punktesammeln“ → „Abschalten“. Dann entstehen keine neuen Punkte, auch nicht beim Check-in. Schon gesammelte bleiben.
+
+**Sofort sperren oder löschen:** Mitglied öffnen → „Deaktivieren oder löschen“.
+- *Deaktivieren* sperrt den Zugang, die Daten bleiben ohne Frist.
+- *Endgültig löschen* entfernt Punkte, Zusagen und Scans. Das lässt sich nicht zurückholen. Nur Nummer, Name und Datum ausgestellter Zertifikate bleiben bis fünf Jahre nach der Ausstellung.
+
+## Was die App von selbst löscht
+Jede Nacht, nachzusehen unter Verwalten → „Löschfristen“:
+
+| Was | Wann |
+|---|---|
+| Zusagen | 4 Wochen nach dem Event |
+| Event-Bilder | 3 Jahre nach dem Event |
+| Ausgetretene Mitglieder mit allen Daten | 12 Monate nach dem Austritt |
+| Echtheitsnachweis eines Zertifikats | 5 Jahre ab Ausstellung |
+
+Meist passiert das drei Tage früher, damit eine ausgefallene Nacht nicht stört. Steht in der Übersicht neben „Löschfristen“ der Hinweis **Prüfen**, hat etwas nicht geklappt: Öffne die Seite, lies die Meldung und tippe auf „Jetzt ausführen“. Bleibt der Fehler, gib die Meldung an die Technik weiter.
 
 ## Events und QR-Code
 **Anlegen (nur Admins)**
@@ -82,19 +101,23 @@ Verwalten → Zertifikate. In der Übersicht steht daneben, wie viele offen sind
 
 **Fehler gemacht?** „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben. Einträge, die auf einem Zertifikat stehen, lassen sich erst nach dem Stornieren löschen.
 
-**Jemand fragt, ob ein Zertifikat echt ist:** Suche die Nummer unter Verwalten → Zertifikate und vergleiche Name und Datum. Zertifikate gelöschter Mitglieder stehen ganz unten unter „Gelöschte Mitglieder“. Steht die Nummer unter „Storniert“ oder gar nicht dort, kannst du das Zertifikat nicht bestätigen. Verlangt jemand die Löschung seines Eintrags, tippe dort auf „Eintrag löschen“.
+**Jemand fragt, ob ein Zertifikat echt ist:** Verwalten → Zertifikate → „Echtheit prüfen“, Nummer eintippen. Lass dir den Namen nennen und vergleiche ihn. Antworte nur, ob das Zertifikat echt ist, und gib nichts anderes heraus. Der Nachweis bleibt fünf Jahre ab Ausstellung, auch wenn das Mitglied längst gelöscht ist. Widerspricht jemand, tippe nach dem Prüfen auf „Nachweis löschen“.
 
 ## Bereich „Verein“
 Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
 - Trage nur Vereinsadressen ein, keine privaten.
-- **Telefonnummer:** freiwillig und nur mit Einverständnis der Person, alle Mitglieder sehen sie. Bei Handynummern erscheint daneben „WhatsApp“ und öffnet direkt einen Chat.
-- **Porträtbild:** Ansprechpartner öffnen → „Bild hinzufügen“. Nur mit Einverständnis der Person. Nach dem Auswählen verschiebst und vergrößerst du das Bild, bis der Ausschnitt passt. Die App entfernt den Aufnahmeort. Ohne Bild stehen dort die Initialen.
+- **Telefonnummer und Porträtbild:** freiwillig. Lass dir die Einwilligung schriftlich geben, eine Mail reicht, und heb sie auf. Trage dann beim Ansprechpartner das Datum ein. Ohne Datum sieht kein Mitglied Nummer oder Bild.
+- **Widerruf:** „Einwilligung widerrufen“ löscht Nummer und Bild sofort. Name und Aufgabe bleiben.
+- **Aufgabe beendet:** „Ansprechpartner löschen“ entfernt alles auf einmal, auch die Bilddatei.
+- Beim Porträtbild verschiebst und vergrößerst du nach dem Auswählen den Ausschnitt. Die App entfernt den Aufnahmeort. Ohne Bild stehen dort die Initialen.
 - Neue Fassung eines Dokuments: Dokument öffnen → „Durch neue Fassung ersetzen“. Die alte wird gelöscht.
 
 ## Daten exportieren
 Verwalten → Export: „Mitglieder mit Punkten“ oder „Alle Buchungen“ als Datei für Excel.
 
 **Mach das einmal im Monat** und bewahre die Dateien sicher auf. Der Gratis-Tarif von Supabase legt keine Sicherungskopien an, auf die du zurückgreifen kannst. Bilder, Dokumente und Scans sind im Export nicht enthalten: Hebe die unterschriebenen Zertifikate zusätzlich selbst auf.
+
+**Auch für diese Kopien gelten die Löschfristen.** Lösche alte Exporte, sobald der neue da ist. Vernichte Papier und Dateien zu einem Mitglied spätestens zwölf Monate nach seinem Austritt.
 
 ## Für die Redaktion
 Du ergänzt Events, die der Vorstand angelegt hat. Titel, Termin und Art ändert nur der Vorstand.
@@ -109,7 +132,7 @@ Sobald jemand zugesagt hat, lässt sich das Event nicht mehr in den Entwurf zur�
 **Nach dem Event**
 1. Event öffnen → „Recap, Bilder und Dokumente“.
 2. Kurzen Text schreiben. Im „Zusatztext mit Links“ werden Adressen wie https://… antippbar.
-3. Bis zu 3 Bilder hinzufügen. Nach dem Auswählen legst du den Ausschnitt fest: Bild verschieben, mit dem Regler oder zwei Fingern vergrößern, „Übernehmen“. Die App verkleinert das Bild und entfernt den Aufnahmeort. Für einen anderen Ausschnitt lösche das Bild und füge es neu hinzu.
+3. Bis zu 3 Bilder hinzufügen: nur Bilder vom Event, keine Einzelporträts ohne Einwilligung. Nach dem Auswählen legst du den Ausschnitt fest: Bild verschieben, mit dem Regler oder zwei Fingern vergrößern, „Übernehmen“. Die App verkleinert das Bild und entfernt den Aufnahmeort. Für einen anderen Ausschnitt lösche das Bild und füge es neu hinzu.
 4. Dokumente nur als PDF bis 10 MB, und nur, wenn wir sie weitergeben dürfen. Bei Folien vorher die Referenten fragen.
 
 Mitglieder sehen den Recap, sobald das Event vorbei ist. Leeres wird nicht angezeigt. Beschreibung, Ort und Ansprechpartner sind dann nicht mehr zu sehen, schreib Wichtiges in den Recap.
@@ -123,7 +146,7 @@ Nur zum Ausprobieren, mit erfundenen Namen:
 3. Dieselbe Adresse und ein Passwort mit mindestens 10 Zeichen eintragen, „Auto Confirm User“ angehakt lassen, anlegen.
 4. In der App mit Adresse und Passwort anmelden, am besten in einem privaten Browserfenster. So bleibst du nebenbei als Admin angemeldet.
 
-Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wählen.
+Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wählen. Lade sie erst ein, wenn Brevo eingerichtet ist.
 
 ## Wenn etwas nicht klappt
 | Problem | Lösung |
@@ -134,6 +157,8 @@ Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wäh
 | Aufsteller: „Gerade ist kein Check-in geöffnet“ | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? |
 | Aufsteller: „Bei diesem Event gilt der Aufsteller nicht“ | Event öffnen → „Titel, Art und Termin ändern“ → „Check-in mit“ auf „Aufsteller“ stellen. Oder den QR-Code auf dem Bildschirm zeigen. |
 | „In dieser Zeit ist der Aufsteller schon vergeben“ | Zwei Events mit Aufsteller dürfen sich beim Check-in nicht überschneiden. Zeit ändern oder bei einem den wechselnden QR-Code nehmen. |
+| Ich muss mich ständig neu anmelden | Beim Anmelden „Angemeldet bleiben“ anhaken, nur auf dem eigenen Gerät. |
+| „Das Punktesammeln ist für dich abgeschaltet“ | Mitglied öffnen → „Punktesammeln“ → „Wieder einschalten“. |
 | Kein QR-Code zu sehen | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? Beides steht auf der Seite des Events. |
 | „Dein Scan ist abgelaufen“ | Noch einmal scannen. |
 | Kamera geht in der App nicht | In den Einstellungen des Handys der App oder dem Browser die Kamera erlauben. Oder mit der normalen Handykamera scannen. |
@@ -152,6 +177,6 @@ Warte damit nicht zu lange: Wieder starten lässt sich das Projekt nur eine begr
 ## Übergabe an den nächsten Vorstand
 1. Neue Admins anlegen oder ihre Rolle auf „Admin“ stellen, **bevor** alte gehen.
 2. Zugänge weitergeben: Supabase, GitHub, Domain-Anbieter und Brevo. Am besten laufen sie über eine Vereinsadresse und nicht über eine Person.
-3. Ausgeschiedene Admins auf „Mitglied“ zurückstellen oder deaktivieren.
+3. Ausgeschiedene Admins auf „Mitglied“ zurückstellen. Verlassen sie den Verein, das Austrittsdatum eintragen.
 4. Ansprechpartner, ihre Telefonnummern und Bilder unter „Verein“ anpassen. „Ansprechpartner löschen“ entfernt alles davon.
 5. Diese Anleitung einmal gemeinsam durchgehen, am besten mit einem Test-Event.

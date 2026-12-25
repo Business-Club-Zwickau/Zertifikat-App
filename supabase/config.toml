@@ -18,6 +18,10 @@ otp_length = 6
 # Die Funktion prüft selbst, wer sie aufruft.
 verify_jwt = false
 
+[functions.cleanup]
+# Auch hier: Admins und die Datenbank selbst dürfen sie starten, sonst niemand.
+verify_jwt = false
+
 # Erst einschalten, wenn der eigene Mailserver (SMTP) eingerichtet ist:
 # Ohne ihn lässt Supabase keine eigenen Mail-Texte zu.
 # [auth.email.template.invite]

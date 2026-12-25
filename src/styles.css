@@ -301,6 +301,23 @@ a {
   margin-bottom: 0;
 }
 
+/* Must stand out from the text around it, e.g. the right to object. */
+.callout {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  background: var(--soft);
+  border: 2px solid var(--blue);
+  border-radius: var(--radius);
+}
+
+.callout > :first-child {
+  margin-top: 0;
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- Lists ---------- */
 
 .list {
@@ -656,6 +673,10 @@ button.thumbnail {
   display: flex;
   gap: 1rem;
   align-items: center;
+}
+
+form + .contact {
+  margin: 1.25rem 0 0.75rem;
 }
 
 .portrait {

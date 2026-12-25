@@ -1,9 +1,13 @@
 import { Pending } from '../Pending'
+import { cleanupProblem, loadCleanupRuns } from '../retention'
 import { Badge, List, Page, Row } from '../ui'
 import { useLoad } from '../useLoad'
 import { countOpen, loadCertificates } from './CertificatesPage'
 
-const loadOpen = async () => countOpen(await loadCertificates())
+async function loadOpen() {
+  const [certificates, runs] = await Promise.all([loadCertificates(), loadCleanupRuns(1)])
+  return { certificates: countOpen(certificates), cleanup: cleanupProblem(runs[0]) !== undefined }
+}
 
 /** Overview of everything admins maintain. */
 export function AdminMenu() {
@@ -11,13 +15,13 @@ export function AdminMenu() {
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
   const open = state.data
 
-  const row = (target: string, title: string, detail: string, count = 0) => (
+  const row = (target: string, title: string, detail: string, badge?: string) => (
     <Row
       key={target}
       href={`#${target}`}
       title={title}
       detail={detail}
-      after={count > 0 && <Badge strong>{count} offen</Badge>}
+      after={badge && <Badge strong>{badge}</Badge>}
     />
   )
 
@@ -37,7 +41,12 @@ export function AdminMenu() {
           row('mitglieder', 'Mitglieder', 'Anlegen, einladen, Rollen vergeben'),
           row('mitarbeit', 'Mitarbeit', 'Teams und bestätigte Mitarbeit je Semester'),
           row('sonderbuchungen', 'Sonderbuchungen', 'Zum Beispiel der Börsenführerschein'),
-          row('zertifikate', 'Zertifikate', 'Erstellen, Scan hochladen, stornieren', open),
+          row(
+            'zertifikate',
+            'Zertifikate',
+            'Erstellen, Scan hochladen, stornieren, Echtheit prüfen',
+            open.certificates > 0 ? `${open.certificates} offen` : undefined,
+          ),
         ]}
       </List>
 
@@ -46,6 +55,12 @@ export function AdminMenu() {
         {[
           row('vereinsdaten', 'Bereich „Verein“', 'Ansprechpartner, WhatsApp-Link, Dokumente'),
           row('export', 'Export', 'Mitglieder und Buchungen für Excel'),
+          row(
+            'loeschfristen',
+            'Löschfristen',
+            'Was die App automatisch löscht, letzter Lauf',
+            open.cleanup ? 'Prüfen' : undefined,
+          ),
         ]}
       </List>
     </Page>

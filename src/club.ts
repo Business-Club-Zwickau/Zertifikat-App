@@ -9,8 +9,11 @@ export type Contact = {
   /** Like "+4915123456789", or empty. */
   phone: string
   photo_path: string | null
+  /** Phone and portrait exist only with consent; without a date only admins see them. */
+  consent_on: string | null
   photo?: string
 }
+type Details = Pick<Contact, 'phone' | 'photo_path' | 'consent_on'>
 export type ClubDocument = { id: string; title: string; path: string; updated_at: string }
 export type ClubSettings = { contact_email: string; whatsapp_url: string }
 
@@ -19,9 +22,9 @@ export async function loadClub() {
     supabase.from('club_settings').select('contact_email, whatsapp_url').single<ClubSettings>().throwOnError(),
     supabase
       .from('club_contacts')
-      .select('id, name, task, email, phone, photo_path')
+      .select('id, name, task, email, details:club_contact_details(consent_on, phone, photo_path)')
       .order('created_at')
-      .overrideTypes<Contact[], { merge: false }>()
+      .overrideTypes<(ContactEntry & { id: string; details: Details | null })[], { merge: false }>()
       .throwOnError(),
     supabase
       .from('club_documents')
@@ -30,40 +33,51 @@ export async function loadClub() {
       .overrideTypes<ClubDocument[], { merge: false }>()
       .throwOnError(),
   ])
-  const paths = contacts.data.flatMap(({ photo_path }) => photo_path ?? [])
+  const paths = contacts.data.flatMap(({ details }) => details?.photo_path ?? [])
   // Without the pictures the page is still useful.
   const urls = paths.length > 0 ? await loadImageUrls(paths).catch(() => []) : []
   return {
     settings: settings.data,
-    contacts: contacts.data.map((contact) => ({
+    contacts: contacts.data.map(({ details, ...contact }): Contact => ({
       ...contact,
-      photo: contact.photo_path ? urls[paths.indexOf(contact.photo_path)] : undefined,
+      phone: details?.phone ?? '',
+      photo_path: details?.photo_path ?? null,
+      consent_on: details?.consent_on ?? null,
+      photo: details?.photo_path ? urls[paths.indexOf(details.photo_path)] : undefined,
     })),
     documents: documents.data,
   }
 }
 
-type ContactEntry = Pick<Contact, 'name' | 'task' | 'email' | 'phone'>
+type ContactEntry = Pick<Contact, 'name' | 'task' | 'email'>
 
-export async function addContact(entry: ContactEntry, photo?: Blob) {
-  const save = async (changes: ContactEntry & { photo_path?: string }) => {
-    await supabase.from('club_contacts').insert(changes).throwOnError()
-  }
-  if (!photo) return save(entry)
-  await storeFile('club', photo, (photo_path) => save({ ...entry, photo_path }))
+const updateDetails = async (contact: Contact, changes: Partial<Details>) => {
+  await supabase.from('club_contact_details').update(changes).eq('contact_id', contact.id).throwOnError()
+}
+
+/** The consent to show phone number and portrait, together with the number. */
+export async function saveConsent(contact: Contact, consent_on: string, phone: string) {
+  await supabase
+    .from('club_contact_details')
+    .upsert({ contact_id: contact.id, consent_on, phone }, { onConflict: 'contact_id' })
+    .throwOnError()
+}
+
+/** Deletes phone number and portrait at once, the file first. */
+export async function withdrawConsent(contact: Contact) {
+  if (contact.photo_path) await removeFiles([contact.photo_path])
+  await supabase.from('club_contact_details').delete().eq('contact_id', contact.id).throwOnError()
 }
 
 /** Puts a new portrait in place of the old one, which is deleted. */
 export async function replacePortrait(contact: Contact, photo: Blob) {
-  await storeFile('club', photo, async (photo_path) => {
-    await supabase.from('club_contacts').update({ photo_path }).eq('id', contact.id).throwOnError()
-  })
+  await storeFile('club', photo, (photo_path) => updateDetails(contact, { photo_path }))
   if (contact.photo_path) await removeFiles([contact.photo_path])
 }
 
 export async function deletePortrait(contact: Contact) {
   if (contact.photo_path) await removeFiles([contact.photo_path])
-  await supabase.from('club_contacts').update({ photo_path: null }).eq('id', contact.id).throwOnError()
+  await updateDetails(contact, { photo_path: null })
 }
 
 export async function deleteContact(contact: Contact) {

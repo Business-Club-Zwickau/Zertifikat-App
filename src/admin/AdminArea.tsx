@@ -3,6 +3,7 @@ import { AdminMenu } from './AdminMenu'
 import { CertificatesPage } from './CertificatesPage'
 import { CheckInDisplay } from './CheckInDisplay'
 import { ClubAdminPage } from './ClubAdminPage'
+import { CleanupPage } from './CleanupPage'
 import { ContributionsPage } from './ContributionsPage'
 import { EventAdminPage, EventsAdminPage } from './EventsAdminPage'
 import { ExportPage } from './ExportPage'
@@ -22,6 +23,7 @@ const ADMIN_PAGES = [
   'zertifikate',
   'vereinsdaten',
   'export',
+  'loeschfristen',
 ]
 
 /** Editors only see the events; the database enforces the same. The first page is the entry. */
@@ -52,6 +54,8 @@ export function AdminArea({ ownId, role, hash }: AdminAreaProps) {
       return <ClubAdminPage />
     case 'export':
       return <ExportPage />
+    case 'loeschfristen':
+      return <CleanupPage />
     default:
       return <AdminMenu />
   }

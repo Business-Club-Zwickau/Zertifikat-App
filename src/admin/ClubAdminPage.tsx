@@ -1,20 +1,20 @@
-import { useState } from 'react'
 import { Portrait } from '../ClubPage'
 import {
   addClubDocument,
-  addContact,
   deleteClubDocument,
   deleteContact,
   deletePortrait,
   loadClub,
   replaceClubDocument,
   replacePortrait,
+  saveConsent,
+  withdrawConsent,
   type ClubDocument,
   type Contact,
 } from '../club'
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field } from '../forms'
-import { formatDay } from '../format'
+import { formatDay, today } from '../format'
 import { ImageButton } from '../ImageButton'
 import { Pending } from '../Pending'
 import { formatPhone, normalizePhone } from '../phone'
@@ -75,11 +75,10 @@ export function ClubAdminPage() {
       <h2>Ansprechpartner</h2>
       {contacts.map((contact) => (
         <Fold key={contact.id} title={`${contact.name}, ${contact.task}`}>
-          <PortraitEditor contact={contact} onSaved={reload} />
           <ContactForm contact={contact} onSaved={reload} />
+          <ConsentEditor contact={contact} onSaved={reload} />
           <ActionButton
-            quiet
-            confirm={`${contact.name} als Ansprechpartner löschen?`}
+            confirm={`${contact.name} als Ansprechpartner löschen, mit Telefonnummer und Bild?`}
             onClick={async () => {
               await deleteContact(contact)
               reload()
@@ -114,58 +113,16 @@ export function ClubAdminPage() {
   )
 }
 
-const PORTRAIT_HINT = 'Nur mit Einverständnis der Person. Den Ausschnitt wählst du nach dem Antippen.'
-
-function PortraitEditor({ contact, onSaved }: { contact: Contact; onSaved: () => void }) {
-  return (
-    <>
-      <div className="contact">
-        <Portrait contact={contact} />
-        <div className="row-main">
-          <ImageButton
-            label={contact.photo_path ? 'Bild ersetzen' : 'Bild hinzufügen'}
-            shape="portrait"
-            onImage={async (image) => {
-              await replacePortrait(contact, image)
-              onSaved()
-            }}
-          />
-          {contact.photo_path && (
-            <ActionButton
-              quiet
-              confirm={`Bild von ${contact.name} löschen?`}
-              onClick={async () => {
-                await deletePortrait(contact)
-                onSaved()
-              }}
-            >
-              Bild löschen
-            </ActionButton>
-          )}
-        </div>
-      </div>
-      <p className="hint">{PORTRAIT_HINT}</p>
-    </>
-  )
-}
-
 function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => void }) {
-  // Only for new ones, the others have the PortraitEditor.
-  const [photo, setPhoto] = useState<{ image: Blob; url: string }>()
   return (
     <ActionForm
       submitLabel={contact ? 'Speichern' : 'Hinzufügen'}
       success={contact ? 'Gespeichert.' : 'Hinzugefügt.'}
       resetAfter={!contact}
       onSubmit={async (value) => {
-        const phone = value('phone') && normalizePhone(value('phone'))
-        if (phone === undefined) {
-          throw new InputError('Das ist keine vollständige Telefonnummer. Schreib sie zum Beispiel so: 0151 23456789.')
-        }
-        const entry = { name: value('name'), task: value('task'), email: value('email'), phone }
+        const entry = { name: value('name'), task: value('task'), email: value('email') }
         if (contact) await supabase.from('club_contacts').update(entry).eq('id', contact.id).throwOnError()
-        else await addContact(entry, photo?.image)
-        setPhoto(undefined)
+        else await supabase.from('club_contacts').insert(entry).throwOnError()
         onSaved()
       }}
     >
@@ -180,31 +137,100 @@ function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => v
         autoComplete="off"
         hint="Nur Vereinsadressen, keine privaten."
       />
-      <Field
-        label="Telefonnummer"
-        name="phone"
-        type="tel"
-        required={false}
-        defaultValue={contact && formatPhone(contact.phone)}
-        autoComplete="off"
-        hint="Freiwillig und nur mit Einverständnis der Person. Alle Mitglieder sehen die Nummer und können darüber auf WhatsApp schreiben."
-      />
-      {!contact && (
-        <>
-          <div className="contact">
-            {photo && <Portrait contact={{ name: '', photo: photo.url }} />}
-            <div className="row-main">
-              <ImageButton
-                label={photo ? 'Anderes Porträtbild' : 'Porträtbild auswählen'}
-                shape="portrait"
-                onImage={async (image) => setPhoto({ image, url: URL.createObjectURL(image) })}
-              />
-            </div>
-          </div>
-          <p className="hint">Freiwillig. {PORTRAIT_HINT}</p>
-        </>
-      )}
+      {!contact && <p className="hint">Telefonnummer und Porträtbild ergänzt du danach.</p>}
     </ActionForm>
+  )
+}
+
+/** Phone number and portrait: voluntary, only with a date of consent. */
+function ConsentEditor({ contact, onSaved }: { contact: Contact; onSaved: () => void }) {
+  const hasDetails = contact.consent_on !== null || contact.phone !== '' || contact.photo_path !== null
+  return (
+    <>
+      <h3>Telefonnummer und Porträtbild</h3>
+      {hasDetails && !contact.consent_on && (
+        <p role="alert">
+          Hier fehlt das Datum der Einwilligung. Mitglieder sehen Telefonnummer und Bild erst, wenn du es einträgst. Hat{' '}
+          {contact.name} nicht zugestimmt, tippe auf „Einwilligung widerrufen“.
+        </p>
+      )}
+      {/* The key empties the fields after a withdrawal, so that saving cannot bring the number back. */}
+      <ActionForm
+        key={String(hasDetails)}
+        submitLabel="Speichern"
+        success="Gespeichert."
+        onSubmit={async (value) => {
+          const phone = value('phone') && normalizePhone(value('phone'))
+          if (phone === undefined) {
+            throw new InputError(
+              'Das ist keine vollständige Telefonnummer. Schreib sie zum Beispiel so: 0151 23456789.',
+            )
+          }
+          await saveConsent(contact, value('consent'), phone)
+          onSaved()
+        }}
+      >
+        <Field
+          label="Einwilligung erteilt am"
+          name="consent"
+          type="date"
+          max={today()}
+          defaultValue={contact.consent_on ?? ''}
+          hint="Freiwillig. Lass dir die Einwilligung schriftlich geben, eine Mail reicht."
+        />
+        <Field
+          label="Telefonnummer"
+          name="phone"
+          type="tel"
+          required={false}
+          defaultValue={formatPhone(contact.phone)}
+          autoComplete="off"
+          hint="Alle Mitglieder sehen die Nummer und können darüber auf WhatsApp schreiben."
+        />
+      </ActionForm>
+      {contact.consent_on ? (
+        <div className="contact">
+          <Portrait contact={contact} />
+          <div className="row-main">
+            <ImageButton
+              label={contact.photo_path ? 'Bild ersetzen' : 'Bild hinzufügen'}
+              shape="portrait"
+              onImage={async (image) => {
+                await replacePortrait(contact, image)
+                onSaved()
+              }}
+            />
+            {contact.photo_path && (
+              <ActionButton
+                quiet
+                confirm={`Bild von ${contact.name} löschen?`}
+                onClick={async () => {
+                  await deletePortrait(contact)
+                  onSaved()
+                }}
+              >
+                Bild löschen
+              </ActionButton>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="hint">Ein Bild kannst du hinzufügen, sobald das Datum gespeichert ist.</p>
+      )}
+      {hasDetails && (
+        <ActionButton
+          quiet
+          confirm={`Einwilligung von ${contact.name} widerrufen? Telefonnummer und Bild werden sofort gelöscht.`}
+          onClick={async () => {
+            await withdrawConsent(contact)
+            onSaved()
+          }}
+        >
+          Einwilligung widerrufen
+        </ActionButton>
+      )}
+      <h3>Aufgabe beendet?</h3>
+    </>
   )
 }
 

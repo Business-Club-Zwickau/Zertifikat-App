@@ -2,8 +2,10 @@ import { deleteScansOfMember } from '../certificateScans'
 import { useState } from 'react'
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
+import { formatDate, today } from '../format'
 import { MemberView } from '../MemberView'
 import { Pending } from '../Pending'
+import { endOfPeriod, formatPeriod, loadPeriods } from '../retention'
 import { ROLE_LABELS, type Role } from '../roles'
 import { appAddress, supabase } from '../supabase'
 import { Badge, Fold, Page, Panel } from '../ui'
@@ -16,16 +18,22 @@ type Member = {
   role: Role
   active: boolean
   auth_user_id: string | null
+  /** The last day as a member. */
+  left_on: string | null
+  collects_points: boolean
 }
 
 async function loadMember(id: string) {
-  const { data } = await supabase
-    .from('members')
-    .select('id, name, email, role, active, auth_user_id')
-    .eq('id', id)
-    .maybeSingle<Member>()
-    .throwOnError()
-  return data
+  const [{ data: member }, periods] = await Promise.all([
+    supabase
+      .from('members')
+      .select('id, name, email, role, active, auth_user_id, left_on, collects_points')
+      .eq('id', id)
+      .maybeSingle<Member>()
+      .throwOnError(),
+    loadPeriods(),
+  ])
+  return { member, keptFor: periods.get('former_members')!, proofFor: periods.get('certificate_records')! }
 }
 
 async function deleteMember(id: string) {
@@ -35,6 +43,7 @@ async function deleteMember(id: string) {
     .select('id', { count: 'exact', head: true })
     .eq('role', 'admin')
     .eq('active', true)
+    .is('left_on', null)
     .neq('id', id)
     .throwOnError()
   if (!count) throw new InputError('Das ist der letzte aktive Admin. Ernenne zuerst jemand anderen zum Admin.')
@@ -66,7 +75,7 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
   const [sent, setSent] = useState('')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
-  const member = state.data
+  const { member, keptFor, proofFor } = state.data
   if (!member) {
     return (
       <Page title="Mitglied nicht gefunden" back={BACK}>
@@ -75,17 +84,33 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
     )
   }
   const isSelf = member.id === ownId
+  const hasLeft = member.left_on !== null && member.left_on < today()
 
   return (
     <Page title={member.name} lead={member.email} back={BACK}>
       <Panel>
         <p className="badges">
-          <Badge strong={member.active}>{member.active ? 'Aktiv' : 'Deaktiviert'}</Badge>
+          {!(member.active && hasLeft) && (
+            <Badge strong={member.active}>{member.active ? 'Aktiv' : 'Deaktiviert'}</Badge>
+          )}
           <Badge>{ROLE_LABELS[member.role]}</Badge>
-          {member.active && <Badge>{member.auth_user_id ? 'Eingeladen' : 'Noch nicht eingeladen'}</Badge>}
+          {member.left_on && (
+            <Badge strong={hasLeft}>
+              {hasLeft ? 'Ausgetreten' : 'Austritt'} am {formatDate(member.left_on)}
+            </Badge>
+          )}
+          {!member.collects_points && <Badge>Sammelt keine Punkte</Badge>}
+          {member.active && !hasLeft && <Badge>{member.auth_user_id ? 'Eingeladen' : 'Noch nicht eingeladen'}</Badge>}
         </p>
+        {member.left_on && (
+          <p>
+            {hasLeft ? 'Hat keinen Zugang mehr.' : 'Der Zugang endet nach diesem Tag.'} Alle Daten werden spätestens am{' '}
+            {formatDate(endOfPeriod(member.left_on, keptFor))} automatisch gelöscht. Ein verdientes Zertifikat kannst du
+            bis dahin noch ausstellen und per Mail schicken.
+          </p>
+        )}
         {!member.active && <p>Kann sich nicht anmelden, die Punkte bleiben gespeichert.</p>}
-        {member.active && !isSelf && (
+        {member.active && !hasLeft && !isSelf && (
           <>
             <ActionButton
               primary={!member.auth_user_id}
@@ -152,10 +177,65 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
         </ActionForm>
       </Fold>
 
+      <Fold title="Punktesammeln">
+        <p>
+          Das Punkteprogramm ist freiwillig. Ist es abgeschaltet, entstehen keine neuen Punkte und die App speichert
+          keinen Check-in. Schon gesammelte Punkte bleiben.
+        </p>
+        <ActionButton
+          onClick={async () => {
+            await supabase
+              .from('members')
+              .update({ collects_points: !member.collects_points })
+              .eq('id', member.id)
+              .throwOnError()
+            reload()
+          }}
+        >
+          {member.collects_points ? 'Abschalten' : 'Wieder einschalten'}
+        </ActionButton>
+      </Fold>
+
+      <Fold title="Austritt">
+        <ActionForm
+          submitLabel="Speichern"
+          success=""
+          onSubmit={async (value) => {
+            const day = value('left_on')
+            if (
+              day &&
+              !window.confirm(
+                `${member.name} tritt am ${formatDate(day)} aus? Danach endet der Zugang, und spätestens am ` +
+                  `${formatDate(endOfPeriod(day, keptFor))} löscht die App alle Daten endgültig.` +
+                  (endOfPeriod(day, keptFor) <= today() ? ' Das passiert schon in der nächsten Nacht.' : ''),
+              )
+            ) {
+              throw new InputError('Nicht gespeichert.')
+            }
+            await supabase
+              .from('members')
+              .update({ left_on: day || null })
+              .eq('id', member.id)
+              .throwOnError()
+            reload()
+          }}
+        >
+          <Field
+            label="Letzter Tag als Mitglied"
+            name="left_on"
+            type="date"
+            required={false}
+            defaultValue={member.left_on ?? ''}
+            hint={`Danach endet der Zugang. ${formatPeriod(keptFor)} später löscht die App alles von selbst. Leer lassen, wenn der Austritt nicht stimmt.`}
+          />
+        </ActionForm>
+      </Fold>
+
       <Fold title="Deaktivieren oder löschen">
         <p>
           Deaktivieren sperrt nur den Zugang. Löschen entfernt alle Daten und lässt sich nicht rückgängig machen. Nur
-          Nummer, Name und Datum ausgestellter Zertifikate bleiben, damit ihr sie bestätigen könnt.
+          Nummer, Name und Datum ausgestellter Zertifikate bleiben{' '}
+          {formatPeriod(proofFor).replace('Jahre', 'Jahre lang')}, damit ihr die Echtheit bestätigen könnt.
         </p>
         <ActionButton
           confirm={

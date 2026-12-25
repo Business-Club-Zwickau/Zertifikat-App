@@ -3,6 +3,7 @@
 // Hochladen: npx supabase functions deploy invite-member --use-api
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { calledByAdmin, stillThere } from '../_shared/admin.ts'
 import { inviteMember } from './invite.ts'
 
 const HEADERS = {
@@ -21,23 +22,15 @@ Deno.serve(async (request) => {
     const redirectTo = typeof redirect_to === 'string' ? redirect_to : undefined
 
     const { status, body } = await inviteMember(member_id, {
-      async isAdmin() {
-        const token = request.headers.get('authorization')?.replace(/^Bearer /i, '')
-        if (!token) return false
-        const { data } = await supabase.auth.getUser(token)
-        if (!data.user) return false
-        const { data: admin } = await supabase
-          .from('members')
-          .select('id')
-          .eq('auth_user_id', data.user.id)
-          .eq('role', 'admin')
-          .eq('active', true)
-          .maybeSingle()
-          .throwOnError()
-        return admin !== null
-      },
+      isAdmin: () => calledByAdmin(supabase, request),
       async findActiveEmail(memberId) {
-        const { data } = await supabase.from('members').select('email').eq('id', memberId).eq('active', true).maybeSingle()
+        const { data } = await supabase
+          .from('members')
+          .select('email')
+          .eq('id', memberId)
+          .eq('active', true)
+          .or(stillThere())
+          .maybeSingle()
         return data?.email ?? null
       },
       invite: async (email) => (await supabase.auth.admin.inviteUserByEmail(email, { redirectTo })).error,
@@ -46,6 +39,9 @@ Deno.serve(async (request) => {
     return Response.json(body, { status, headers: HEADERS })
   } catch (error) {
     console.error(error)
-    return Response.json({ error: 'Die Einladung ist an einem Fehler im Server gescheitert.' }, { status: 500, headers: HEADERS })
+    return Response.json(
+      { error: 'Die Einladung ist an einem Fehler im Server gescheitert.' },
+      { status: 500, headers: HEADERS },
+    )
   }
 })

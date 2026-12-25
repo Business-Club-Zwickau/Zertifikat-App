@@ -54,6 +54,7 @@ export function RecapEditor({ event, save, reload }: RecapEditorProps) {
           }}
         />
       )}
+      <p>Nur Bilder vom Event, keine Einzelporträts ohne Einwilligung.</p>
       <p className="hint">Du wählst den Ausschnitt. Die App verkleinert das Bild und entfernt den Aufnahmeort.</p>
 
       <h3>Dokumente</h3>

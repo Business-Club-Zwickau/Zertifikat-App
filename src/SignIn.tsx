@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ActionForm, Field } from './forms'
+import { staySignedIn } from './session'
+import { StaySignedIn, wantsToStay } from './StaySignedIn'
 import { Page, Panel } from './ui'
 import { appAddress, linkFailed, supabase, type MailLink } from './supabase'
 
@@ -85,6 +87,7 @@ export function SignIn({ link, onLeaveLink, onPasswordDue }: SignInProps) {
           submitLabel="Anmelden"
           success=""
           onSubmit={async (value, raw) => {
+            staySignedIn(wantsToStay(raw))
             const { error } = await supabase.auth.signInWithPassword({
               email: value('email').toLowerCase(),
               password: raw('password'),
@@ -94,6 +97,7 @@ export function SignIn({ link, onLeaveLink, onPasswordDue }: SignInProps) {
         >
           <Field label="E-Mail-Adresse" name="email" type="email" autoComplete="username" defaultValue={email} />
           <Field label="Passwort" name="password" type="password" autoComplete="current-password" />
+          <StaySignedIn />
         </ActionForm>
         <button type="button" className="quiet" onClick={() => setView('forgot')}>
           Passwort vergessen?

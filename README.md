@@ -8,6 +8,7 @@ Für die Person, die sich um die Technik kümmert. Die Bedienung steht in [BETRI
 - **App:** React und TypeScript in `src/`, gebaut mit Vite, ausgeliefert von GitHub Pages.
 - **Datenbank, Anmeldung, Dateien:** Supabase, Region EU. Alle Regeln und Rechte stehen als Migrationen in `supabase/migrations`.
 - **Einladungen:** Supabase-Funktion `invite-member`. `send-emails` ist vorbereitet, aber noch aus.
+- **Löschfristen:** Die Datenbank ruft jede Nacht die Supabase-Funktion `cleanup` auf (Erweiterungen `pg_cron` und `pg_net`). Den Zugangsschlüssel dafür erzeugt die Datenbank selbst, er steht nur in `private.cleanup_access`.
 
 Oft gesucht:
 | Was | Wo |
@@ -15,9 +16,10 @@ Oft gesucht:
 | Name von Verein und App | `supabase/functions/_shared/club.ts` (auch in `supabase/templates`, ein Test meldet Abweichungen) |
 | Text und Layout des Zertifikats | `src/certificateTemplate.ts`, Wortlaut der Einzelposten in `src/certificateItems.ts` |
 | Rahmen, Wellen und Logo des Zertifikats | `certificate-background/`, siehe unten |
-| Datenschutztext | `src/Privacy.tsx` |
+| Datenschutztext | `src/Privacy.tsx`, Stand-Datum in `supabase/functions/_shared/club.ts` |
+| Löschfristen | Tabelle `retention_periods`, nur mit neuer Migration ändern, zusammen mit dem Datenschutztext |
 | Impressum (noch leer) | `src/Imprint.tsx` |
-| Anschrift und E-Mail des Vereins im Datenschutztext | `supabase/functions/_shared/club.ts` |
+| Name, Anschrift und E-Mail des Vereins im Datenschutztext | `supabase/functions/_shared/club.ts` |
 | Texte der Benachrichtigungen | `supabase/functions/_shared/notifications.ts` |
 | Punktwerte | Tabelle `point_values` in der Datenbank, nur mit neuer Migration ändern |
 | Logo in der Kopfzeile | `src/logo.svg` (Fassung „Logo WR“, ohne leeren Rand) |
@@ -69,7 +71,10 @@ Supabase lehnt aus der App jedes `update` und `delete` ohne `where` ab, auch in 
 npx supabase config diff
 npx supabase config push
 npx supabase functions deploy invite-member --use-api
+npx supabase functions deploy cleanup --use-api
 ```
+Nach dem ersten Hochladen von `cleanup` einmal in der App unter Verwalten → „Löschfristen“ auf „Jetzt ausführen“ tippen. Dabei merkt sich die Datenbank die Adresse der Funktion, ab dann läuft es jede Nacht.
+
 `config push` liest `supabase/config.toml` und die Adresse der App (`APP_URL`) aus `.env`. Lies vorher die Vorschau von `config diff`. Offene Registrierung (`enable_signup`) muss aus bleiben.
 
 ## Hintergrund des Zertifikats ändern
@@ -86,8 +91,9 @@ Einmalig nötig (Settings im Repository):
 
 ## In ein neues Supabase-Projekt umziehen
 1. Projekt in der EU anlegen, `link` und `db push` wie oben. Damit sind Tabellen, Rechte und Speicher da.
-2. `.env` und die Variablen bei GitHub anpassen, dann `config push` und die Funktion hochladen.
+2. `.env` und die Variablen bei GitHub anpassen, dann `config push` und beide Funktionen hochladen (siehe oben).
 3. Ersten Admin im SQL-Editor anlegen: `insert into members (name, email, role) values ('Name', 'adresse', 'admin');`
 4. Unter Authentication → Users → „Add user“ mit derselben Adresse ein Konto anlegen und danach in der App über „Passwort vergessen“ ein eigenes Passwort wählen.
+5. Nach der ersten Anmeldung unter „Löschfristen“ einmal „Jetzt ausführen“.
 
 Vorhandene Daten ziehen dabei nicht mit um.

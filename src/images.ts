@@ -44,6 +44,25 @@ const open = (file: File) =>
     throw new InputError('Dieses Bild lässt sich nicht öffnen. Bitte nimm ein JPG oder PNG.')
   })
 
+const SCAN_SIDE = 2480 // A4 with about 210 dots per inch, sharp enough to print
+
+/** A photographed page, drawn anew for the same reason as in "cutImage" below. */
+export async function withoutDetails(file: File): Promise<Blob> {
+  const image = await open(file)
+  const canvas = document.createElement('canvas')
+  Object.assign(canvas, fitInto(image.width, image.height, SCAN_SIDE))
+  const context = canvas.getContext('2d')
+  if (context) {
+    context.fillStyle = '#fff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  }
+  image.close()
+  const blob = context && (await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.9)))
+  if (!blob) throw new InputError('Dein Browser kann das Bild nicht verarbeiten. Nimm eine PDF.')
+  return blob
+}
+
 export async function imageSize(file: File): Promise<Size> {
   const image = await open(file)
   const { width, height } = image

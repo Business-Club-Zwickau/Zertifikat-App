@@ -11,8 +11,14 @@ import { useLoad } from './useLoad'
 
 // Admins may read all rows, so every query asks for this member explicitly.
 async function loadMemberData(memberId: string) {
-  const [balance, contributions, attendances, certificates] = await Promise.all([
+  const [balance, member, contributions, attendances, certificates] = await Promise.all([
     loadBalance(memberId),
+    supabase
+      .from('members')
+      .select('collects_points')
+      .eq('id', memberId)
+      .single<{ collects_points: boolean }>()
+      .throwOnError(),
     supabase
       .from('contributions')
       .select('id, points, created_at, type:point_values(label), semester:semesters(id, label), team:teams(name)')
@@ -35,6 +41,7 @@ async function loadMemberData(memberId: string) {
   ])
   return {
     balance,
+    collects: member.data.collects_points,
     history: buildHistory(contributions.data, attendances.data),
     certificates: certificates.data,
   }
@@ -50,11 +57,13 @@ export const PointsPage = ({ memberId }: { memberId: string }) => (
 export function MemberView({ memberId, own }: { memberId: string; own?: boolean }) {
   const { state, reload } = useLoad(loadMemberData, memberId)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
-  const { balance, history, certificates } = state.data
+  const { balance, collects, history, certificates } = state.data
 
   return (
     <>
       <Score balance={balance} />
+      {own && <p className="hint">Das Punkteprogramm ist freiwillig. Möchtest du nicht mitmachen, sag uns Bescheid.</p>}
+      {own && !collects && <p role="status">Das Punktesammeln ist für dich abgeschaltet.</p>}
 
       <h2>So setzt sich das zusammen</h2>
       <Panel>

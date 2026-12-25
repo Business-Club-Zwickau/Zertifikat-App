@@ -25,16 +25,17 @@ Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung:
 ## Rollen
 - **Mitglied:** liest veröffentlichte Events und den Bereich „Verein“, sagt zu und ab, checkt ein, sieht nur die eigenen Punkte, lädt eigene ausgestellte Zertifikate herunter. Kann kein Zertifikat selbst ausstellen.
 - **Redaktion (Marketing-Team):** zusätzlich Event-Texte (Kurzinfo, Beschreibung, Ort, Ansprechpartner), Recaps, Bilder und Dokumente pflegen, Events veröffentlichen. Sieht keine Punkte, Zertifikate oder Zusagelisten anderer.
-- **Admin (Vorstand):** alles. Nur Admins legen Events an und bestimmen Titel, Art (Punktwert), Termin und Check-in-Fenster. Nur Admins vergeben Rollen, tragen Mitarbeit und Sonderfälle ein, erstellen und stornieren Zertifikate, laden Scans hoch, exportieren Daten und pflegen den Bereich „Verein“.
+- **Admin (Vorstand):** alles. Nur Admins legen Events an und bestimmen Titel, Art (Punktwert), Termin und Check-in-Fenster. Nur Admins vergeben Rollen, tragen Mitarbeit und Sonderfälle ein, erstellen und stornieren Zertifikate, laden Scans hoch, exportieren Daten, tragen Austritte ein und pflegen den Bereich „Verein“.
 - Diese Grenzen gelten in der Datenbank, nicht nur in der Oberfläche. Redaktionelle Inhalte (`event_details`) und punkterelevante Felder (`events`) sind deshalb getrennte Tabellen.
 
 ## Anmeldung
 1. Ein Admin legt das Mitglied an und lädt es ein. Die Mail enthält einen Link und einen 6-stelligen Code.
 2. Beim ersten Öffnen vergibt das Mitglied selbst ein Passwort (mindestens 10 Zeichen). Admins können es in der App weder sehen noch festlegen.
-3. Danach Anmeldung mit E-Mail und Passwort. Das Gerät bleibt angemeldet, bis man sich abmeldet.
+3. Danach Anmeldung mit E-Mail und Passwort. „Angemeldet bleiben“ ist nicht vorausgewählt: Mit Haken gilt die Anmeldung bis zum Abmelden, ohne Haken nur, bis die App geschlossen wird (`src/session.ts`).
 4. „Passwort vergessen“ schickt Link und Code, danach neues Passwort.
 
 - Der Link führt auf eine Seite mit dem Knopf „Weiter“, erst dieser löst ihn ein, weil manche Mailserver Links vorab aufrufen.
+- Echte Mitglieder werden erst eingeladen, wenn Brevo eingerichtet ist.
 - Keine offene Registrierung, auch nicht über die Supabase-Schnittstelle (`enable_signup = false` in `supabase/config.toml`).
 - Eigene Mailtexte und der Code gehen erst mit eigenem Mailserver (Brevo). Bis dahin verschickt Supabase seine Standardmail.
 - „QR-Code scannen“ gibt es auch in der App, weil Browser und Startbildschirm-App auf dem iPhone getrennt angemeldet sind.
@@ -62,6 +63,7 @@ Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung:
 5. Beim Erstellen eines Zertifikats werden verbraucht: Teilnahme t = min(verfügbare Teilnahme, 50), Mitarbeit m = 100 − t. Möglich nur, wenn m ≤ verfügbare Mitarbeit. Der Rest bleibt stehen, weitere Zertifikate sind möglich. Bei einer Stornierung werden die Punkte zurückgebucht.
 6. Je Mitglied und Veranstaltung höchstens ein Check-in.
 7. Die Punktwerte liegen in einer Tabelle, nicht fest im Code.
+8. Das Punkteprogramm ist freiwillig. Admins können das Sammeln je Mitglied abschalten: Dann entstehen keine neuen Punkte und kein Check-in, vorhandene Punkte bleiben.
 
 Prüffälle für die Tests:
 - Vorstand, ein Jahr: je Semester 50 Mitarbeit und 50 Teilnahme ergeben 2 Zertifikate, Rest 0.
@@ -78,6 +80,7 @@ Prüffälle für die Tests:
 - Admins können ein Zertifikat stornieren. Die Punkte werden zurückgebucht, der Scan wird gelöscht, die Nummer wird nicht neu vergeben.
 - Scans liegen in einem privaten Speicher (Supabase Storage), lesbar nur für das Mitglied und Admins.
 - Nummern zählen je Jahr: `2028-001`.
+- **Echtheitsnachweis:** Bei jeder Ausstellung speichert die Datenbank Nummer, Name und Datum in `certificate_records`, nur für Admins lesbar. Der Eintrag bleibt fünf Jahre, auch wenn das Mitglied gelöscht wird. Beim Stornieren verschwindet er. Admins prüfen eine Nummer unter „Zertifikate“.
 - Das Zertifikat führt Mitarbeit und Teilnahme einzeln auf, die ältesten zuerst, bis die verbrauchten Punkte gedeckt sind. Jeder Eintrag steht auf höchstens einem gültigen Zertifikat. Die Liste wird beim Erstellen gespeichert und ändert sich danach nicht mehr. Passt sie nicht auf die Seite, werden gleiche Arten zusammengefasst.
 - Text und Layout des Zertifikats stehen nur in `src/certificateTemplate.ts` (Wortlaut der Einträge in `src/certificateItems.ts`).
 - Benachrichtigungen erscheinen vorerst nur in der App. E-Mails sind vorbereitet und werden später mit Brevo eingeschaltet (`supabase/functions/send-emails`). Alle Texte dazu stehen in `supabase/functions/_shared/notifications.ts`.
@@ -96,6 +99,7 @@ Prüffälle für die Tests:
 - Status: Entwurf (nur Admin und Redaktion) → Veröffentlicht. „Kommend“, „läuft“ und „vergangen“ ergeben sich aus dem Termin.
 - **Vorher:** Infos, „Ich bin dabei“ (bis zum Beginn widerrufbar, gibt keine Punkte), „In Kalender speichern“ (.ics, Europe/Berlin). Alle sehen die Anzahl der Zusagen, die Namen nur Admins. Hinweis, dass fotografiert wird.
 - **Danach:** Recap mit kurzem Text, bis zu 3 Bildern (klein nebeneinander, Antippen vergrößert), Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Die Infos von vorher entfallen dann. Leeres wird nicht angezeigt.
+- Beim Hochladen steht: „Nur Bilder vom Event, keine Einzelporträts ohne Einwilligung.“
 - Bilder und Dokumente liegen im privaten Speicher. Beim Hinzufügen wählt man den Ausschnitt (Events 4:3, Porträts quadratisch). Bilder verkleinert der Browser vorher (längste Seite 1600 px, unter 400 KB, ohne Metadaten). Dokumente nur PDF bis 10 MB, vorher bestätigen, dass wir sie weitergeben dürfen.
 - Löschen entfernt Dateien auch aus dem Speicher.
 
@@ -103,16 +107,21 @@ Prüffälle für die Tests:
 - Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events (vergangene nach Jahren) · Punkte · Verein (Ansprechpartner mit Porträtbild und Telefonnummer, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“. Am PC steht die Leiste oben im Kopf.
 - Jede Seite ist gleich aufgebaut: Zurück-Link, Titel, ein Satz, weiße Flächen und Listen. Die Bausteine dafür stehen in `src/ui.tsx`, die Gestaltung in `src/styles.css`.
 - **Mitglied:** Punktestand (Mitarbeit, Teilnahme, Summe, noch fehlend bis zum Zertifikat; die Grenze für Teilnahme rechnet die App still mit), kurze Erklärung zum Zertifikat (Voraussetzung, 5 ECTS), Verlauf aller Buchungen, Benachrichtigungen (auf der Startseite), Zertifikate mit Status und Download des unterschriebenen Scans.
-- **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Aufsteller drucken · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
+- **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Aufsteller drucken · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Löschfristen mit letztem Lauf und Fehlern · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
 - Nicht bauen: Chat, Mitgliederverzeichnis, Beiträge und Zahlungen, Kommentare, Push-Nachrichten.
 
 ## Datenschutz
-- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild und Telefonnummer (beides freiwillig).
+- Der Datenschutztext (`src/Privacy.tsx`) kommt vom Verein und wird nicht eigenmächtig geändert. Trifft eine Aussage nicht mehr zu, sag es. Vereinsname, Anschrift, Mail und Stand-Datum stehen in `club.ts`. Solange das Stand-Datum leer ist, zeigt die Seite „Entwurf“.
+- Gespeichert werden nur Name, E-Mail, Austrittsdatum, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild und Telefonnummer.
+- Telefonnummer und Porträtbild liegen in `club_contact_details` und sind nur mit Datum der Einwilligung sichtbar. Ein Widerruf löscht beides sofort.
+- Fotos verlieren vor dem Hochladen alle Metadaten, auch fotografierte Scans.
 - Jedes Mitglied sieht ausschließlich die eigenen persönlichen Daten. Teste die Zugriffsregeln ausdrücklich.
-- Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans. Ausnahme: Von ausgestellten, nicht stornierten Zertifikaten bleiben Nummer, Name und Datum (`former_certificates`), damit der Vorstand die Echtheit bestätigen kann. Nur Admins sehen diese Liste und können Einträge löschen.
+- Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen, Scans und das Anmeldekonto. Nur der Echtheitsnachweis bleibt bis zu seiner Frist.
 - Eine Seite „Datenschutz“, die der Vorstand prüft. Eine Seite „Impressum“, deren Inhalt später kommt. Beide sind ohne Anmeldung lesbar.
-- Konten werden spätestens zwei Semester nach dem Austritt gelöscht. Event-Bilder haben keine feste Löschfrist.
+- **Löschfristen** stehen nur in der Tabelle `retention_periods` und müssen zum Datenschutztext passen: Zusagen 4 Wochen nach dem Event, Event-Bilder 3 Jahre nach dem Event, ausgetretene Mitglieder 12 Monate nach dem Austrittsdatum, Echtheitsnachweise 5 Jahre ab Ausstellung.
+- Gelöscht wird jede Nacht: Die Datenbank (`pg_cron`) ruft die Funktion `supabase/functions/cleanup` auf. Sie löscht erst die Datei über die Speicher-Schnittstelle, dann den Eintrag. Die Datenbank prüft die Frist dabei selbst. Außer beim Nachweis läuft das drei Tage vor Fristende, falls eine Nacht ausfällt.
+- Der Zugang endet nach dem Austrittstag.
 
 ## Gestaltung
 - Schrift Arial. Blau #1B3A5C für Überschriften und Schaltflächen, Text #14171A, Flächen und Linien #C6CED6.
