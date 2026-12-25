@@ -11,8 +11,10 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
 - **Überarbeitung von Aufbau und Layout:** alle Seiten einheitlich aufgebaut, Leiste am PC oben, Übersicht unter „Verwalten“, Punktestand auch auf „Meine Punkte“, Porträtbilder für Ansprechpartner.
 - **Logo:** in der Kopfzeile und als App-Symbol.
+- **Aufsteller:** ein fester QR-Code für alle Events, zum Ausdrucken und Austauschen. Je Event lässt sich stattdessen der wechselnde QR-Code wählen.
 
 ## Offen
+- Aufsteller endgültig erst nach dem Umzug auf die Domain drucken, die Adresse steckt im QR-Code
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
 - Datenschutztext: vollständig, die Prüfung durch den Vorstand fehlt
 - Impressum: Seite und Link stehen, der Inhalt fehlt

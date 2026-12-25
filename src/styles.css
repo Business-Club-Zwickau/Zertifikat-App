@@ -973,3 +973,75 @@ form > label:first-child {
   background: var(--text);
   border-radius: var(--radius);
 }
+
+/* ---------- Printed stand ---------- */
+
+/* All sizes inside follow the width, so that the preview equals the print. */
+.stand {
+  width: min(100%, 22rem);
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.stand-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  aspect-ratio: 210 / 297;
+  padding: 8cqw;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.stand-content > img {
+  width: 52cqw;
+}
+
+.stand-title {
+  margin: 0;
+  color: var(--blue);
+  font-size: 9cqw;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.stand-content > .qr {
+  width: 60cqw;
+}
+
+.stand-content ol {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 4.2cqw;
+  line-height: 1.5;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-sheet) {
+    background: #fff;
+  }
+
+  body:has(> .print-sheet) > #root {
+    display: none;
+  }
+
+  .print-sheet {
+    display: block;
+  }
+
+  .print-sheet .stand {
+    width: var(--sheet-width);
+    margin: 0;
+  }
+
+  /* Nothing to cut, and printers would lose a part of the line. */
+  .print-sheet[data-size='A4'] .stand-content {
+    border-color: transparent;
+  }
+}

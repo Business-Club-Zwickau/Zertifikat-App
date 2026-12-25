@@ -9,11 +9,13 @@ import { ExportPage } from './ExportPage'
 import { MemberPage } from './MemberPage'
 import { MembersPage } from './MembersPage'
 import { SpecialBookingsPage } from './SpecialBookingsPage'
+import { StandPage } from './StandPage'
 
 const EVENTS = 'veranstaltungen'
 const ADMIN_PAGES = [
   'verwalten',
   EVENTS,
+  'aufsteller',
   'mitglieder',
   'mitarbeit',
   'sonderbuchungen',
@@ -36,6 +38,8 @@ export function AdminArea({ ownId, role, hash }: AdminAreaProps) {
     return id ? <EventAdminPage key={id} eventId={id} isAdmin={isAdmin} /> : <EventsAdminPage isAdmin={isAdmin} />
   }
   switch (page) {
+    case 'aufsteller':
+      return <StandPage />
     case 'mitglieder':
       return id ? <MemberPage key={id} memberId={id} ownId={ownId} /> : <MembersPage />
     case 'mitarbeit':

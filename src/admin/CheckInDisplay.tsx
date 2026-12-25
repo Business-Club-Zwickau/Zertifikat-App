@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatDay, formatTime } from '../format'
 import { Pending } from '../Pending'
-import { QrCode } from '../QrCode'
+import { CheckInQr, LocalAddressHint } from '../QrCode'
 import { supabase } from '../supabase'
 import { Page } from '../ui'
 import { useLoad } from '../useLoad'
@@ -79,7 +79,6 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
   const event = state.data
-  const address = window.location.origin + window.location.pathname
 
   return (
     <Page title={event.title} back={{ href: `#veranstaltungen/${eventId}`, label: 'Zurück zum Event' }}>
@@ -90,7 +89,7 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
         {display?.code ? (
           <>
             <p>Scanne den Code mit der Kamera deines Handys.</p>
-            <QrCode text={`${address}?c=${display.code}`} label="QR-Code für den Check-in" />
+            <CheckInQr code={display.code} label="QR-Code für den Check-in" />
           </>
         ) : (
           display && (
@@ -111,11 +110,7 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
             Der Code ändert sich alle 30 Sekunden. Check-in bis {formatTime(event.checkin_until)} Uhr.
           </p>
         )}
-        {window.location.hostname === 'localhost' && (
-          <p className="hint">
-            Zum Testen mit dem Handy öffne die App über ihre öffentliche Adresse. Diese hier kennt nur dieser Rechner.
-          </p>
-        )}
+        <LocalAddressHint />
       </div>
     </Page>
   )

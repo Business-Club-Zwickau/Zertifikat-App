@@ -24,7 +24,12 @@ export function AdminMenu() {
   return (
     <Page title="Verwalten">
       <h2>Events</h2>
-      <List>{[row('veranstaltungen', 'Events', 'Anlegen, veröffentlichen, QR-Code zeigen, Recap')]}</List>
+      <List>
+        {[
+          row('veranstaltungen', 'Events', 'Anlegen, veröffentlichen, Check-ins, Recap'),
+          row('aufsteller', 'Aufsteller', 'Fester QR-Code zum Ausdrucken'),
+        ]}
+      </List>
 
       <h2>Mitglieder und Punkte</h2>
       <List>

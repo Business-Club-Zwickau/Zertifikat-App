@@ -88,6 +88,7 @@ Einmal komplett mit zwei Handys, möglichst iPhone und Android:
 - [ ] Punkte erscheinen unter „Meine Punkte“
 - [ ] Nach dem Ende ein Recap mit Bild: Das Mitglied sieht ihn
 - [ ] Auf GitHub sind unter **Actions** beide Abläufe grün
+- [ ] Aufsteller ist mit der **neuen** Adresse gedruckt (Verwalten → „Aufsteller“) und ein Scan damit klappt. Die Adresse der App steckt im QR-Code, alte Ausdrucke wegwerfen.
 
 Danach das Test-Event löschen (vorher die Check-ins) und die Mitglieder einladen.
 

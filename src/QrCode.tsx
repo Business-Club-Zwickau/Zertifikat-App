@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator'
 
 const MARGIN = 4 // empty border in modules, required by the QR standard
 
-export function QrCode({ text, label }: { text: string; label: string }) {
+function QrCode({ text, label }: { text: string; label: string }) {
   const qr = qrcode(0, 'M')
   qr.addData(text)
   qr.make()
@@ -23,3 +23,15 @@ export function QrCode({ text, label }: { text: string; label: string }) {
     </svg>
   )
 }
+
+/** Opens the app under its present address and checks in there. */
+export const CheckInQr = ({ code, label }: { code: string; label: string }) => (
+  <QrCode text={`${window.location.origin}${window.location.pathname}?c=${code}`} label={label} />
+)
+
+export const LocalAddressHint = () =>
+  window.location.hostname === 'localhost' ? (
+    <p className="hint">
+      Zum Testen mit dem Handy öffne die App über ihre öffentliche Adresse. Diese hier kennt nur dieser Rechner.
+    </p>
+  ) : null

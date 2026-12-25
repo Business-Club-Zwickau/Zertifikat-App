@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DateSheet } from '../EventParts'
 import { deleteFilesOfEvent, type EventFile } from '../content'
 import { CONTENT_COLUMNS, hasRecap, phaseOf, sortEvents, type EventDetails } from '../events'
@@ -29,13 +29,15 @@ type AdminEvent = {
   ends_at: string
   checkin_from: string
   checkin_until: string
+  /** The printed code counts too, not only the changing one. */
+  stand_checkin: boolean
   type: { label: string }
   details: EventDetails
   files: EventFile[]
 }
 
 const COLUMNS =
-  `id, title, point_key, starts_at, ends_at, checkin_from, checkin_until, type:point_values(label), ${CONTENT_COLUMNS}` as const
+  `id, title, point_key, starts_at, ends_at, checkin_from, checkin_until, stand_checkin, type:point_values(label), ${CONTENT_COLUMNS}` as const
 
 async function loadEvents() {
   const [events, types] = await Promise.all([
@@ -51,6 +53,11 @@ async function loadEvents() {
 }
 
 const MINUTE = 60_000
+
+const CHECK_IN_WAYS = [
+  { value: 'stand', label: 'Aufsteller' },
+  { value: 'changing', label: 'Wechselnder QR-Code auf dem Bildschirm' },
+]
 
 /** For new events the first date fills in the other times as a suggestion. */
 function EventFields({ event, types }: { event?: AdminEvent; types: PointValue[] }) {
@@ -77,6 +84,13 @@ function EventFields({ event, types }: { event?: AdminEvent; types: PointValue[]
       <SelectField label="Art (Punkte)" name="type" options={pointOptions(types)} defaultValue={event?.point_key} />
       {time('Beginn', 'starts')}
       {time('Ende', 'ends')}
+      <SelectField
+        label="Check-in mit"
+        name="way"
+        options={CHECK_IN_WAYS}
+        defaultValue={event && !event.stand_checkin ? 'changing' : 'stand'}
+      />
+      <p className="hint">Der wechselnde QR-Code ist sicherer. Nimm ihn bei Events mit vielen Punkten.</p>
       {time('Check-in ab', 'from')}
       {time('Check-in bis', 'until', 'Nur in dieser Zeit können Mitglieder einchecken.')}
     </>
@@ -89,7 +103,15 @@ function readEvent(value: (name: string) => string) {
   )
   if (ends_at <= starts_at) throw new InputError('Das Ende muss nach dem Beginn liegen.')
   if (checkin_until <= checkin_from) throw new InputError('Das Ende des Check-ins muss nach dem Beginn liegen.')
-  return { title: value('title'), point_key: value('type'), starts_at, ends_at, checkin_from, checkin_until }
+  return {
+    title: value('title'),
+    point_key: value('type'),
+    starts_at,
+    ends_at,
+    checkin_from,
+    checkin_until,
+    stand_checkin: value('way') === 'stand',
+  }
 }
 
 export function EventsAdminPage({ isAdmin }: { isAdmin: boolean }) {
@@ -276,15 +298,37 @@ async function loadPeople(eventId: string) {
   return {
     members,
     types,
-    people: [...people.values()].sort((a, b) => byName(a.member, b.member)),
+    people: [...people.values()].sort(
+      (a, b) => Number(!a.checkInId) - Number(!b.checkInId) || byName(a.member, b.member),
+    ),
     rsvps: rsvps.data.length,
     checkIns: checkIns.data.length,
   }
 }
 
+const REFRESH_MS = 5000
+
+/** While the check-in is open, new check-ins appear by themselves. */
+function useLiveCheckIns(event: AdminEvent, shown: number | undefined, reload: () => void) {
+  const { id, checkin_from, checkin_until } = event
+  useEffect(() => {
+    const timer = window.setInterval(async () => {
+      const now = Date.now()
+      if (document.hidden || now < Date.parse(checkin_from) || now > Date.parse(checkin_until) + MINUTE) return
+      const { count, error } = await supabase
+        .from('attendances')
+        .select('id', { count: 'exact', head: true })
+        .eq('event_id', id)
+      if (!error && shown !== undefined && count !== shown) reload()
+    }, REFRESH_MS)
+    return () => window.clearInterval(timer)
+  }, [id, checkin_from, checkin_until, shown, reload])
+}
+
 /** What decides about points, and who comes: not for editors. */
 function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: () => void }) {
   const { state, reload } = useLoad(loadPeople, event.id)
+  useLiveCheckIns(event, state.status === 'ready' ? state.data.checkIns : undefined, reload)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
   const { members, types, people, rsvps, checkIns } = state.data
   const present = new Set(people.filter((person) => person.checkInId).map((person) => person.member.id))
@@ -303,9 +347,17 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
           <p className="hint">QR-Code und Check-ins gibt es, sobald das Event veröffentlicht ist.</p>
         )}
         {event.details.published && Date.parse(event.checkin_until) > Date.now() && (
-          <a className="button" href={`#veranstaltungen/${event.id}/qr`}>
-            QR-Code anzeigen
-          </a>
+          <>
+            <p>
+              Check-in {event.stand_checkin ? 'mit dem Aufsteller' : 'mit dem wechselnden QR-Code'}:{' '}
+              {formatSpan(event.checkin_from, event.checkin_until)}. Vergleiche die Zahl mit den Leuten im Raum, neue
+              Check-ins erscheinen von selbst.
+            </p>
+            {event.stand_checkin && <p className="hint">Aufsteller vergessen? Dann zeig stattdessen diesen QR-Code:</p>}
+            <a className={event.stand_checkin ? 'button secondary' : 'button'} href={`#veranstaltungen/${event.id}/qr`}>
+              QR-Code anzeigen
+            </a>
+          </>
         )}
       </Panel>
       {event.details.published && (

@@ -40,13 +40,20 @@ Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladunge
 **Anlegen (nur Admins)**
 1. Verwalten → Events → „Event anlegen“.
 2. Titel, Art und Beginn eintragen. Ende und Check-in-Zeit schlägt die App vor, du kannst sie ändern. Die Art bestimmt die Punkte.
+   Bei „Check-in mit“ bleibt normalerweise „Aufsteller“. Bei Events mit vielen Punkten, z. B. Exkursionen, nimm den wechselnden QR-Code.
 3. Das Event ist jetzt ein **Entwurf**, Mitglieder sehen es noch nicht. Texte ergänzt du oder die Redaktion.
 4. „Veröffentlichen“ antippen.
 
-**Am Abend**
-1. Verwalten → Events → Event öffnen → „QR-Code anzeigen“, am besten auf Beamer oder Laptop.
-2. Mitglieder scannen mit der Handykamera oder in der App über „QR-Code scannen“.
-3. Vergleiche die Zahl der Check-ins mit den Leuten im Raum. Der Code wechselt alle 30 Sekunden, ein weitergeschicktes Foto hilft deshalb kaum.
+**Aufsteller drucken (einmalig):** Verwalten → „Aufsteller“ → Größe wählen → „Drucken“, am besten am PC. Es ist immer derselbe QR-Code. Er gilt nur, solange der Check-in eines Events offen ist, und die App weiß selbst, für welches.
+
+**Am Abend mit dem Aufsteller**
+1. Aufsteller hinstellen. Mitglieder scannen mit der Handykamera oder in der App über „QR-Code scannen“.
+2. Verwalten → Events → Event öffnen. Unter „Zusagen und Check-ins“ erscheinen neue Check-ins von selbst, mit Namen.
+3. **Wichtig:** Vergleiche die Zahl mit den Leuten im Raum. Wer ein Foto des Codes hat, könnte sich auch von zu Hause einchecken. Falsche Check-ins löschst du in der Liste.
+
+Halte die Check-in-Zeit kurz, z. B. bis zum Ende der Getränkepause. Macht ein Foto die Runde: Verwalten → „Aufsteller“ → „Code austauschen“ und neu drucken.
+
+**Am Abend mit dem wechselnden QR-Code:** Event öffnen → „QR-Code anzeigen“, am besten auf Beamer oder Laptop. Er ändert sich alle 30 Sekunden, ein weitergeschicktes Foto hilft deshalb kaum. Das geht auch als Ersatz, wenn der Aufsteller vergessen wurde.
 
 **Danach:** Auf der Seite des Events siehst du Zusagen und Check-ins nebeneinander. Dort kannst du Check-ins nachtragen oder löschen.
 
@@ -118,6 +125,9 @@ Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wäh
 | Einladung kommt nicht an | Spam-Ordner prüfen, Adresse prüfen, „Neuen Link schicken“. Ohne eigenen Mailserver kommen nur Mails an das Supabase-Team an. |
 | Plötzlich kommen gar keine Mails mehr an | Der SMTP-Schlüssel von Brevo verfällt nach 90 Tagen ohne eine einzige Mail. Neuen Schlüssel erstellen und in Supabase eintragen (`UMZUG_DOMAIN.md`, Schritt 4). |
 | „Link abgelaufen“ | Links und Codes gelten nur einmal und nur kurz. Neuen Link schicken. |
+| Aufsteller: „Gerade ist kein Check-in geöffnet“ | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? |
+| Aufsteller: „Bei diesem Event gilt der Aufsteller nicht“ | Event öffnen → „Titel, Art und Termin ändern“ → „Check-in mit“ auf „Aufsteller“ stellen. Oder den QR-Code auf dem Bildschirm zeigen. |
+| „In dieser Zeit ist der Aufsteller schon vergeben“ | Zwei Events mit Aufsteller dürfen sich beim Check-in nicht überschneiden. Zeit ändern oder bei einem den wechselnden QR-Code nehmen. |
 | Kein QR-Code zu sehen | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? Beides steht auf der Seite des Events. |
 | „Dein Scan ist abgelaufen“ | Noch einmal scannen. |
 | Kamera geht in der App nicht | In den Einstellungen des Handys der App oder dem Browser die Kamera erlauben. Oder mit der normalen Handykamera scannen. |
