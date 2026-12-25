@@ -33,7 +33,7 @@ async function issue(person: Person) {
   const path = `${person.id}/${certificate.id}.pdf`
   await upload(path)
   await attach(certificate.id, path)
-  return { id: certificate.id as string, number: certificate.number as number, path }
+  return { id: certificate.id as string, number: certificate.number as string, path }
 }
 
 beforeEach(async () => {
@@ -111,7 +111,7 @@ describe('Stornieren', () => {
     expect(await notifications(anna)).toContain('certificate_cancelled')
     await expect(cancel(id)).rejects.toThrow('schon storniert')
     await expect(attach(id, path)).rejects.toThrow('storniert')
-    expect((await create(anna)).number).toBe(number + 1)
+    expect((await create(anna)).number).toBe(t.nextNumber(number))
   })
 
   it('geht auch, bevor ein Scan hinterlegt ist', async () => {

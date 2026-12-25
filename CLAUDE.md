@@ -77,7 +77,9 @@ Prüffälle für die Tests:
 - Kein Admin darf sein eigenes Zertifikat erstellen. Das prüft die Datenbank.
 - Admins können ein Zertifikat stornieren. Die Punkte werden zurückgebucht, der Scan wird gelöscht, die Nummer wird nicht neu vergeben.
 - Scans liegen in einem privaten Speicher (Supabase Storage), lesbar nur für das Mitglied und Admins.
-- Text und Layout des Zertifikats stehen nur in `src/certificateTemplate.ts`, sie ändern sich noch.
+- Nummern zählen je Jahr: `2028-001`.
+- Das Zertifikat führt Mitarbeit und Teilnahme einzeln auf, die ältesten zuerst, bis die verbrauchten Punkte gedeckt sind. Jeder Eintrag steht auf höchstens einem gültigen Zertifikat. Die Liste wird beim Erstellen gespeichert und ändert sich danach nicht mehr. Passt sie nicht auf die Seite, werden gleiche Arten zusammengefasst.
+- Text und Layout des Zertifikats stehen nur in `src/certificateTemplate.ts` (Wortlaut der Einträge in `src/certificateItems.ts`).
 - Benachrichtigungen erscheinen vorerst nur in der App. E-Mails sind vorbereitet und werden später mit Brevo eingeschaltet (`supabase/functions/send-emails`). Alle Texte dazu stehen in `supabase/functions/_shared/notifications.ts`.
 
 ## QR-Check-in

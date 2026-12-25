@@ -11,6 +11,7 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
 - **Überarbeitung von Aufbau und Layout:** alle Seiten einheitlich aufgebaut, Leiste am PC oben, Übersicht unter „Verwalten“, Punktestand auch auf „Meine Punkte“, Porträtbilder für Ansprechpartner.
 - **Logo:** in der Kopfzeile und als App-Symbol.
+- **Zertifikat:** endgültige Gestaltung mit Rahmen und Logo, Mitarbeit und Teilnahme einzeln aufgeführt, Nummern je Jahr wie „2028-001“.
 - **Aufsteller:** ein fester QR-Code für alle Events, zum Ausdrucken und Austauschen. Je Event lässt sich stattdessen der wechselnde QR-Code wählen.
 
 ## Offen
@@ -18,7 +19,8 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
 - Datenschutztext: vollständig, die Prüfung durch den Vorstand fehlt
 - Impressum: Seite und Link stehen, der Inhalt fehlt
-- Zertifikat: endgültiger Text und Logo, zweiter Admin
+- Zertifikat: Freigabe durch den Vorstand. Klären, wie sich die Echtheit prüfen lässt, wenn das Mitglied schon gelöscht ist.
+- Zweiter Admin
 
 ## Später
 - Fortschrittsbalken, Rangliste (nur mit Einwilligung), Abgleich mit VereinOnline

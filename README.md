@@ -13,7 +13,8 @@ Oft gesucht:
 | Was | Wo |
 |---|---|
 | Name von Verein und App | `supabase/functions/_shared/club.ts` (auch in `supabase/templates`, ein Test meldet Abweichungen) |
-| Text und Layout des Zertifikats | `src/certificateTemplate.ts` |
+| Text und Layout des Zertifikats | `src/certificateTemplate.ts`, Wortlaut der Einzelposten in `src/certificateItems.ts` |
+| Rahmen, Wellen und Logo des Zertifikats | `certificate-background/`, siehe unten |
 | Datenschutztext | `src/Privacy.tsx` |
 | Impressum (noch leer) | `src/Imprint.tsx` |
 | Anschrift und E-Mail des Vereins im Datenschutztext | `supabase/functions/_shared/club.ts` |
@@ -70,6 +71,9 @@ npx supabase config push
 npx supabase functions deploy invite-member --use-api
 ```
 `config push` liest `supabase/config.toml` und die Adresse der App (`APP_URL`) aus `.env`. Lies vorher die Vorschau von `config diff`. Offene Registrierung (`enable_signup`) muss aus bleiben.
+
+## Hintergrund des Zertifikats ändern
+Rahmen, Wellen und Logo liegen fertig in `src/certificateBackground.pdf`. Nach einer Änderung an `certificate-background/background.svg` oder `src/logo-name.svg` diese Datei neu erzeugen: `certificate-background/background.html` in Edge oder Chrome öffnen, als PDF drucken (A4, ohne Ränder, ohne Kopf- und Fußzeilen, mit Hintergrundgrafiken) und unter dem alten Namen speichern.
 
 ## Veröffentlichen
 Jeder Push auf `main` startet auf GitHub „App veröffentlichen“: Tests, Bauen, Ausliefern. Schlägt ein Test fehl, bleibt die alte Fassung online. Den Lauf siehst du unter **Actions**.

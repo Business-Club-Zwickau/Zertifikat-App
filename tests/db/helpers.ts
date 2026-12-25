@@ -81,7 +81,10 @@ export async function createTestDb() {
     return row
   }
 
-  return { db, run, runAs, addMember, addSemester, addEvent, publish, addContribution, addAttendances, balance }
+  /** "2026-007" becomes "2026-008". */
+  const nextNumber = (number: string) => `${number.slice(0, 5)}${String(Number(number.slice(5)) + 1).padStart(3, '0')}`
+
+  return { db, run, runAs, nextNumber, addMember, addSemester, addEvent, publish, addContribution, addAttendances, balance }
 }
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>

@@ -1,16 +1,21 @@
+import type { CertificateItem } from './certificateItems'
+
 export type Certificate = {
   id: string
   member_id: string
-  number: number
+  /** Like "2028-001". */
+  number: string
   created_on: string
   attendance_used: number
   contribution_used: number
+  /** What is printed on it. */
+  items: CertificateItem[]
   scan_path: string | null
   cancelled_at: string | null
 }
 
 export const CERTIFICATE_COLUMNS =
-  'id, member_id, number, created_on, attendance_used, contribution_used, scan_path, cancelled_at'
+  'id, member_id, number, created_on, attendance_used, contribution_used, items, scan_path, cancelled_at'
 
 export type CertificateStatus = 'waiting' | 'issued' | 'cancelled'
 

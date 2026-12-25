@@ -4,7 +4,7 @@ import { APP_NAME } from './club.ts'
 
 export type NotificationKind = 'certificate_created' | 'certificate_issued' | 'certificate_cancelled'
 
-export function describeNotification(kind: NotificationKind, number: number): { subject: string; text: string } {
+export function describeNotification(kind: NotificationKind, number: string): { subject: string; text: string } {
   switch (kind) {
     case 'certificate_created':
       return {

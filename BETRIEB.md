@@ -76,7 +76,13 @@ Verwalten → Zertifikate. In der Übersicht steht daneben, wie viele offen sind
 2. PDF ausdrucken und unterschreiben lassen, dann einscannen.
 3. **Wartet auf Unterschrift:** „Unterschriebenen Scan hochladen“ (PDF, JPG oder PNG bis 10 MB). Erst jetzt kann das Mitglied das Zertifikat herunterladen.
 
-Fehler gemacht? „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben.
+**Was darauf steht:** jede Mitarbeit mit Semester und jede Teilnahme mit Monat, die ältesten zuerst, bis die 100 Punkte erreicht sind. Bei mehreren Zertifikaten steht jeder Eintrag nur auf einem. Passen nicht alle Termine auf die Seite, fasst die App gleiche zusammen, z. B. „Vortrag, 9 Termine“. Namen von Events und Teams erscheinen genau so, wie du sie angelegt hast: Prüfe sie vor dem Erstellen. Spätere Änderungen wirken nicht mehr auf das Zertifikat. Bei Sonderbuchungen zählt der Monat, in dem du sie einträgst.
+
+**Nummern:** „2028-001“ ist das erste Zertifikat des Jahres 2028.
+
+**Fehler gemacht?** „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben. Einträge, die auf einem Zertifikat stehen, lassen sich erst nach dem Stornieren löschen.
+
+**Jemand fragt, ob ein Zertifikat echt ist:** Suche die Nummer unter Verwalten → Zertifikate und vergleiche Name und Datum. Sobald ein Mitglied gelöscht ist, findest du seine Zertifikate dort nicht mehr.
 
 ## Bereich „Verein“
 Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.

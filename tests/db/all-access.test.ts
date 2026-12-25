@@ -74,5 +74,5 @@ it('vor dem Start: Testdaten löschen lässt nur Admins und den Bereich Verein �
   await t.addContribution(other.id, await t.addSemester(), 'board')
   await t.addAttendances(other.id, 'stock_exchange_license', 'stock_exchange_license', 'stock_exchange_license')
   const [created] = await t.runAs(admin.auth, 'select number from create_certificate($1)', [other.id])
-  expect(created.number).toBe(1)
+  expect(created.number).toMatch(/^\d{4}-001$/)
 })

@@ -3,7 +3,7 @@ import { bookingRows, memberRows, type ExportData } from '../src/admin/exportDat
 import { toCsv } from '../src/csv'
 
 const certificate = {
-  id: 'z1', member_id: 'm1', number: 7, created_on: '2026-03-01', attendance_used: 40, contribution_used: 60,
+  id: 'z1', member_id: 'm1', number: '2026-007', items: [], created_on: '2026-03-01', attendance_used: 40, contribution_used: 60,
   scan_path: 'm1/z1.pdf', cancelled_at: null,
 }
 const data: ExportData = {
@@ -22,7 +22,7 @@ const data: ExportData = {
   attendances: [
     { id: 'a1', member_id: 'm1', points: 20, booked_on: '2026-01-01', note: null, type: { label: 'Börsenführerschein' }, event: null },
   ],
-  certificates: [certificate, { ...certificate, id: 'z2', number: 8, scan_path: null, cancelled_at: '2026-04-01T10:00:00Z' }],
+  certificates: [certificate, { ...certificate, id: 'z2', number: '2026-008', scan_path: null, cancelled_at: '2026-04-01T10:00:00Z' }],
 }
 
 it('Mitglieder mit Punkten: nur ausgestellte Zertifikate werden gezählt', () => {
@@ -37,10 +37,10 @@ it('Alle Buchungen: der Reihe nach, mit dem Vermerk, was zählt', () => {
     ['01.01.2026', 'Teilnahme', 'Börsenführerschein', 'Sonderbuchung', 20, 'ja'],
     ['02.01.2026', 'Mitarbeit', 'Teammitglied', 'WS, Events', 25, 'nein'],
     ['03.01.2026', 'Mitarbeit', 'Vorstandsamt', 'WS', 50, 'ja'],
-    ['01.03.2026', 'Mitarbeit', 'Zertifikat', 'Nr. 7', -60, 'ja'],
-    ['01.03.2026', 'Teilnahme', 'Zertifikat', 'Nr. 7', -40, 'ja'],
-    ['01.03.2026', 'Mitarbeit', 'Zertifikat', 'Nr. 8', -60, 'nein'],
-    ['01.03.2026', 'Teilnahme', 'Zertifikat', 'Nr. 8', -40, 'nein'],
+    ['01.03.2026', 'Mitarbeit', 'Zertifikat', 'Nr. 2026-007', -60, 'ja'],
+    ['01.03.2026', 'Teilnahme', 'Zertifikat', 'Nr. 2026-007', -40, 'ja'],
+    ['01.03.2026', 'Mitarbeit', 'Zertifikat', 'Nr. 2026-008', -60, 'nein'],
+    ['01.03.2026', 'Teilnahme', 'Zertifikat', 'Nr. 2026-008', -40, 'nein'],
   ])
 })
 

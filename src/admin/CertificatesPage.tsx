@@ -42,8 +42,7 @@ const createPdf = (certificate: Certificate, name: string) =>
     name,
     number: certificate.number,
     createdOn: certificate.created_on,
-    contributionUsed: certificate.contribution_used,
-    attendanceUsed: certificate.attendance_used,
+    items: certificate.items,
   })
 
 export function CertificatesPage({ ownId }: { ownId: string }) {

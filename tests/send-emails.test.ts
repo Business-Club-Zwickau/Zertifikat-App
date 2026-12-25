@@ -5,7 +5,7 @@ const settings = { apiKey: 'test', senderEmail: 'verein@example.org', appUrl: 'h
 const pending = ['a', 'b', 'c'].map((id, index) => ({
   id,
   kind: 'certificate_issued' as const,
-  certificate_number: index + 1,
+  certificate_number: `2026-00${index + 1}`,
   member: { name: `Mitglied ${id}`, email: `${id}@example.org` },
 }))
 
@@ -22,6 +22,6 @@ it('verschickt jede Mail an die richtige Person, Fehlschläge bleiben offen', as
 
   const body = JSON.parse(String(request.mock.calls[0][1]?.body))
   expect(body.to).toEqual([{ email: 'a@example.org', name: 'Mitglied a' }])
-  expect(body.subject).toBe('Dein Zertifikat Nr. 1 ist da')
+  expect(body.subject).toBe('Dein Zertifikat Nr. 2026-001 ist da')
   expect(body.textContent).toContain(settings.appUrl)
 })

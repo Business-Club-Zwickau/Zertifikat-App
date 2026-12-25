@@ -4,7 +4,7 @@ import { describeNotification, type NotificationKind } from '../_shared/notifica
 export type PendingNotification = {
   id: string
   kind: NotificationKind
-  certificate_number: number
+  certificate_number: string
   member: { name: string; email: string }
 }
 

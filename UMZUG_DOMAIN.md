@@ -68,14 +68,14 @@ Mit einem erfundenen Mitglied und einer eigenen zweiten Adresse:
 3. In Supabase unter **Storage** im Speicher `certificates` alle Ordner löschen und im Speicher `content` den Ordner `events`. Den Ordner `club` behalten.
 4. Unter **SQL Editor** den Inhalt der Datei `supabase/testdaten_loeschen.sql` einfügen und ausführen. Liegen noch Dateien im Speicher, bricht das Skript mit einem Hinweis ab und ändert nichts.
 
-Das nächste Zertifikat bekommt danach die Nummer 1.
+Die Nummern der Zertifikate beginnen danach wieder bei 001.
 
 ## 8. Vor dem Start
 - [ ] Datenschutztext in `src/Privacy.tsx` ist geprüft: Brevo statt Supabase für den Mailversand eingetragen, Hinweis „Entwurf“ entfernt, Stand angepasst
 - [ ] Impressum steht in `src/Imprint.tsx`
 - [ ] E-Mail-Adresse des Vereins in `supabase/functions/_shared/club.ts` stimmt noch
 - [ ] Verträge zur Auftragsverarbeitung mit Supabase und Brevo liegen vor
-- [ ] Zertifikatstext in `src/certificateTemplate.ts` ist freigegeben
+- [ ] Zertifikat ist freigegeben (Text in `src/certificateTemplate.ts`, dort steht auch die E-Mail-Adresse für die Echtheitsprüfung aus `club.ts`)
 - [ ] Mindestens zwei Admins können sich anmelden
 - [ ] Zugänge zu Domain, GitHub, Supabase und Brevo kennen mindestens zwei Personen
 - [ ] Unter „Verein“ stehen Vereinsadresse, WhatsApp-Link, Ansprechpartner und Satzung

@@ -6,7 +6,7 @@ import { ActionButton } from './forms'
 import { supabase } from './supabase'
 import { useLoad } from './useLoad'
 
-type Notification = { id: string; kind: NotificationKind; certificate_number: number }
+type Notification = { id: string; kind: NotificationKind; certificate_number: string }
 
 async function loadUnread(memberId: string) {
   const { data } = await supabase

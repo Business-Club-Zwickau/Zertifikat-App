@@ -142,6 +142,6 @@ describe('Zertifikate und Löschen', () => {
     for (const table of ['contributions', 'attendances', 'certificates', 'team_members']) {
       expect(await t.run(`select * from ${table} where member_id = $1`, [first.id])).toEqual([])
     }
-    expect((await issue((await setup()).id)).number).toBe(number + 1)
+    expect((await issue((await setup()).id)).number).toBe(t.nextNumber(number))
   })
 })
