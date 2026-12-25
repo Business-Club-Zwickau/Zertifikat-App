@@ -11,6 +11,7 @@ Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung:
 - Datenbankänderungen nur als neue Migrationen, ohne vorhandene Daten zu löschen.
 - Code und Variablennamen Englisch, Oberfläche und Dokumentation Deutsch.
 - Frag nach, bevor du neue Dienste, Bibliotheken mit Kosten oder Konten einführst.
+- Aufbau des Codes, Datenbank und typische Änderungen stehen in `ARCHITEKTUR.md`. Lies sie vor der ersten Änderung und zieh sie mit. Ein Test meldet fehlende Tabellen, Funktionen und Ordner.
 
 ## Technik
 - Web-App (PWA), statisch auslieferbar, tauglich für GitHub Pages. Kein App-Store.
@@ -31,7 +32,7 @@ Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung:
 ## Anmeldung
 1. Ein Admin legt das Mitglied an und lädt es ein. Die Mail enthält einen Link und einen 6-stelligen Code.
 2. Beim ersten Öffnen vergibt das Mitglied selbst ein Passwort (mindestens 10 Zeichen). Admins können es in der App weder sehen noch festlegen.
-3. Danach Anmeldung mit E-Mail und Passwort. „Angemeldet bleiben“ ist nicht vorausgewählt: Mit Haken gilt die Anmeldung bis zum Abmelden, ohne Haken nur, bis die App geschlossen wird (`src/session.ts`).
+3. Danach Anmeldung mit E-Mail und Passwort. „Angemeldet bleiben“ ist nicht vorausgewählt: Mit Haken gilt die Anmeldung bis zum Abmelden, ohne Haken nur, bis die App geschlossen wird (`src/account/session.ts`).
 4. „Passwort vergessen“ schickt Link und Code, danach neues Passwort.
 
 - Der Link führt auf eine Seite mit dem Knopf „Weiter“, erst dieser löst ihn ein, weil manche Mailserver Links vorab aufrufen.
@@ -82,7 +83,7 @@ Prüffälle für die Tests:
 - Nummern zählen je Jahr: `2028-001`.
 - **Echtheitsnachweis:** Bei jeder Ausstellung speichert die Datenbank Nummer, Name und Datum in `certificate_records`, nur für Admins lesbar. Der Eintrag bleibt fünf Jahre, auch wenn das Mitglied gelöscht wird. Beim Stornieren verschwindet er. Admins prüfen eine Nummer unter „Zertifikate“.
 - Das Zertifikat führt Mitarbeit und Teilnahme einzeln auf, die ältesten zuerst, bis die verbrauchten Punkte gedeckt sind. Jeder Eintrag steht auf höchstens einem gültigen Zertifikat. Die Liste wird beim Erstellen gespeichert und ändert sich danach nicht mehr. Passt sie nicht auf die Seite, werden gleiche Arten zusammengefasst.
-- Text und Layout des Zertifikats stehen nur in `src/certificateTemplate.ts` (Wortlaut der Einträge in `src/certificateItems.ts`).
+- Text und Layout des Zertifikats stehen nur in `src/certificates/certificateTemplate.ts` (Wortlaut der Einträge in `src/certificates/certificateItems.ts`).
 - Benachrichtigungen erscheinen vorerst nur in der App. E-Mails sind vorbereitet und werden später mit Brevo eingeschaltet (`supabase/functions/send-emails`). Alle Texte dazu stehen in `supabase/functions/_shared/notifications.ts`.
 
 ## QR-Check-in
@@ -105,14 +106,14 @@ Prüffälle für die Tests:
 
 ## Ansichten
 - Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events (vergangene nach Jahren) · Punkte · Verein (Ansprechpartner mit Porträtbild und Telefonnummer, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“. Am PC steht die Leiste oben im Kopf.
-- Jede Seite ist gleich aufgebaut: Zurück-Link, Titel, ein Satz, weiße Flächen und Listen. Die Bausteine dafür stehen in `src/ui.tsx`, die Gestaltung in `src/styles.css`.
+- Jede Seite ist gleich aufgebaut: Zurück-Link, Titel, ein Satz, weiße Flächen und Listen. Die Bausteine dafür stehen in `src/shared/ui.tsx`, die Gestaltung in `src/styles.css`.
 - **Mitglied:** Punktestand (Mitarbeit, Teilnahme, Summe, noch fehlend bis zum Zertifikat; die Grenze für Teilnahme rechnet die App still mit), kurze Erklärung zum Zertifikat (Voraussetzung, 5 ECTS), Verlauf aller Buchungen, Benachrichtigungen (auf der Startseite), Zertifikate mit Status und Download des unterschriebenen Scans.
 - **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Aufsteller drucken · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Löschfristen mit letztem Lauf und Fehlern · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
 - Nicht bauen: Chat, Mitgliederverzeichnis, Beiträge und Zahlungen, Kommentare, Push-Nachrichten.
 
 ## Datenschutz
-- Der Datenschutztext (`src/Privacy.tsx`) kommt vom Verein und wird nicht eigenmächtig geändert. Trifft eine Aussage nicht mehr zu, sag es. Vereinsname, Anschrift, Mail und Stand-Datum stehen in `club.ts`. Solange das Stand-Datum leer ist, zeigt die Seite „Entwurf“.
+- Der Datenschutztext (`src/legal/Privacy.tsx`) kommt vom Verein und wird nicht eigenmächtig geändert. Trifft eine Aussage nicht mehr zu, sag es. Vereinsname, Anschrift, Mail und Stand-Datum stehen in `club.ts`. Solange das Stand-Datum leer ist, zeigt die Seite „Entwurf“.
 - Gespeichert werden nur Name, E-Mail, Austrittsdatum, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins mit Porträtbild und Telefonnummer.
 - Telefonnummer und Porträtbild liegen in `club_contact_details` und sind nur mit Datum der Einwilligung sichtbar. Ein Widerruf löscht beides sofort.
 - Fotos verlieren vor dem Hochladen alle Metadaten, auch fotografierte Scans.
@@ -130,7 +131,9 @@ Prüffälle für die Tests:
 - Name: Business Club Zwickau. Logo: weißer Schwan mit rotem Schnabel auf Blau (`src/logo.svg`).
 
 ## Übergabe
-- `README.md`: einrichten, lokal starten, Migrationen einspielen, veröffentlichen.
+- `README.md`: Einstieg, einrichten, lokal starten, Migrationen einspielen, veröffentlichen.
+- `ARCHITEKTUR.md`: Aufbau für Entwickler und KI. `LERNSKRIPT.md`: dasselbe für Laien.
+- `supabase/vorfuehrdaten.sql`: erfundene Daten für Vorführungen und Testprojekte. `supabase/testdaten_loeschen.sql` entfernt alles wieder.
 - `UMZUG_DOMAIN.md`: Umstellung auf Vereinsdomain und Brevo.
 - `BETRIEB.md` (mit Abschnitt „Für die Redaktion“) für Admins ohne Programmierkenntnisse: Mitglied anlegen, Veranstaltung anlegen und QR zeigen, Mitarbeit eintragen, Zertifikat ausstellen, Daten exportieren, Supabase-Projekt nach Pause wieder starten, was tun bei Fehlern.
 - GitHub Actions: Veröffentlichung auf GitHub Pages und ein Aufruf alle 3 Tage, damit das Supabase-Gratisprojekt nicht pausiert.

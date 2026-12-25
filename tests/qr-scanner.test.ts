@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { checkInCode } from '../src/QrScanner'
+import { checkInCode } from '../src/checkin/QrScanner'
 
 it('erkennt nur Check-in-Codes', () => {
   const code = '0123456789abcdef0123'

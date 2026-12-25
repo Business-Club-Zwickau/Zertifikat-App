@@ -1,4 +1,4 @@
-import { Icon, type IconName } from './ui'
+import { Icon, type IconName } from './shared/ui'
 
 type Tab = { target: string; label: string; icon: IconName }
 

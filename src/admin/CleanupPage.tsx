@@ -1,12 +1,11 @@
-import { InputError } from '../errors'
-import { ActionButton } from '../forms'
-import { formatDay, formatTime } from '../format'
-import { Pending } from '../Pending'
-import { cleanupProblem, formatPeriod, loadCleanupRuns, loadPeriods, type CleanupRun } from '../retention'
-import { supabase } from '../supabase'
-import { Badge, List, Page, Panel, Row } from '../ui'
-import { useLoad } from '../useLoad'
+import { callFunction } from '../shared/callFunction'
+import { formatDay, formatTime } from '../shared/format'
+import { ActionButton } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { Badge, List, Page, Panel, Row } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import { BACK_TO_MENU } from './data'
+import { cleanupProblem, formatPeriod, loadCleanupRuns, loadPeriods, type CleanupRun } from './retention'
 
 async function loadPage() {
   const [periods, runs] = await Promise.all([loadPeriods(), loadCleanupRuns(14)])
@@ -30,15 +29,6 @@ const describe = ({ rsvps, event_images, members, certificate_records }: Cleanup
     .filter(Boolean)
     .join(' · ') || 'Nichts zu löschen'
 
-async function runNow() {
-  const { error } = await supabase.functions.invoke('cleanup', { body: {} })
-  if (!error) return
-  const answer: { error?: string } | undefined = await (error.context as Response | undefined)
-    ?.json?.()
-    .catch(() => undefined)
-  throw answer?.error ? new InputError(answer.error) : error
-}
-
 export function CleanupPage() {
   const { state, reload } = useLoad(loadPage, '')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
@@ -60,7 +50,7 @@ export function CleanupPage() {
         <ActionButton
           onClick={async () => {
             try {
-              await runNow()
+              await callFunction('cleanup')
             } finally {
               reload()
             }

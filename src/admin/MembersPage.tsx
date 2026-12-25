@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { ActionForm, Field } from '../forms'
-import { formatDate, formatPoints } from '../format'
-import { Pending } from '../Pending'
-import { ROLE_LABELS, type Role } from '../roles'
-import { supabase } from '../supabase'
-import { Badge, Fold, List, Page, Panel, Row } from '../ui'
-import { useLoad } from '../useLoad'
+import { ROLE_LABELS, type Role } from '../account/roles'
+import { formatDate, formatPoints } from '../shared/format'
+import { ActionForm, Field } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Badge, Fold, List, Page, Panel, Row } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import { BACK_TO_MENU, byName } from './data'
 
 type Member = { id: string; name: string; email: string; role: Role; active: boolean; left_on: string | null }

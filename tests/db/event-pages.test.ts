@@ -76,8 +76,16 @@ describe('Redaktion', () => {
   })
 
   it('ändert weder Titel, Art, Termin noch Check-in-Fenster', async () => {
-    for (const change of [`title = 'x'`, `point_key = 'workshop'`, 'starts_at = now()', `checkin_until = now() + interval '9 days'`]) {
-      expect(await t.runAs(editor.auth, `update events set ${change} where id = $1 returning id`, [event]), change).toEqual([])
+    for (const change of [
+      `title = 'x'`,
+      `point_key = 'workshop'`,
+      'starts_at = now()',
+      `checkin_until = now() + interval '9 days'`,
+    ]) {
+      expect(
+        await t.runAs(editor.auth, `update events set ${change} where id = $1 returning id`, [event]),
+        change,
+      ).toEqual([])
     }
     await expect(
       t.runAs(
@@ -86,7 +94,9 @@ describe('Redaktion', () => {
       ),
     ).rejects.toThrow('row-level security')
     expect(await t.runAs(editor.auth, 'delete from events where id = $1 returning id', [event])).toEqual([])
-    await expect(t.runAs(editor.auth, 'update event_details set event_id = $1', [draft])).rejects.toThrow('permission denied')
+    await expect(t.runAs(editor.auth, 'update event_details set event_id = $1', [draft])).rejects.toThrow(
+      'permission denied',
+    )
   })
 
   it('sieht keine Punkte, Zertifikate, Zusagen oder Mitglieder außer sich selbst', async () => {
@@ -102,7 +112,9 @@ describe('Redaktion', () => {
     expect(await t.runAs(editor.auth, 'select member_id from member_balances')).toEqual([{ member_id: editor.id }])
     await expect(t.runAs(editor.auth, 'select create_certificate($1)', [anna.id])).rejects.toThrow('Nur der Vorstand')
     await expect(t.runAs(editor.auth, 'select * from checkin_display($1)', [event])).rejects.toThrow('Nur der Vorstand')
-    await expect(t.runAs(editor.auth, `insert into members (name, email) values ('x', 'x@example.org')`)).rejects.toThrow('row-level')
+    await expect(
+      t.runAs(editor.auth, `insert into members (name, email) values ('x', 'x@example.org')`),
+    ).rejects.toThrow('row-level')
   })
 
   it('kann sich nicht selbst zum Admin machen', async () => {

@@ -1,4 +1,4 @@
-import { supabase } from '../supabase'
+import { supabase } from '../shared/supabase'
 
 export const BACK_TO_MENU = { href: '#verwalten', label: 'Verwalten' }
 

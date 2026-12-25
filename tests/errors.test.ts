@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest'
-import { describeError, InputError } from '../src/errors'
+import { describeError, InputError } from '../src/shared/errors'
 
-it.each(['TypeError: Failed to fetch', 'TypeError: NetworkError when attempting to fetch resource.', 'TypeError: Load failed'])(
-  'ohne Verbindung: %s',
-  (message) => expect(describeError({ code: '', message })).toContain('Internetverbindung'),
-)
+it.each([
+  'TypeError: Failed to fetch',
+  'TypeError: NetworkError when attempting to fetch resource.',
+  'TypeError: Load failed',
+])('ohne Verbindung: %s', (message) => expect(describeError({ code: '', message })).toContain('Internetverbindung'))
 
 it('andere Fehler schieben es nicht auf die Verbindung und nennen die Ursache', () => {
   const text = describeError({ code: '21000', message: 'UPDATE requires a WHERE clause' })

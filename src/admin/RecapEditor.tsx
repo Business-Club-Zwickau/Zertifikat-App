@@ -1,9 +1,9 @@
-import { MAX_IMAGES, addDocument, addImage, deleteEventFile, type EventFile } from '../content'
-import type { EventDetails } from '../events'
-import { ActionButton, ActionForm, TextField } from '../forms'
-import { ImageButton } from '../ImageButton'
-import { Images } from '../Recap'
-import { List, Row } from '../ui'
+import type { EventDetails } from '../events/events'
+import { Images } from '../events/Recap'
+import { MAX_IMAGES, addDocument, addImage, deleteEventFile, type EventFile } from '../shared/content'
+import { ActionButton, ActionForm, TextField } from '../shared/forms'
+import { ImageButton } from '../shared/ImageButton'
+import { List, Row } from '../shared/ui'
 import { DocumentFields } from './DocumentFields'
 
 type RecapEditorProps = {

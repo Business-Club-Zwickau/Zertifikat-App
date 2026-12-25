@@ -1,10 +1,20 @@
 # Mitglieder-App des Business Club Zwickau
 
-Für die Person, die sich um die Technik kümmert. Die Bedienung steht in [BETRIEB.md](BETRIEB.md), der Wechsel auf die Vereinsdomain in [UMZUG_DOMAIN.md](UMZUG_DOMAIN.md), die Regeln in [CLAUDE.md](CLAUDE.md), der Stand in [STAND.md](STAND.md).
+Hier fängst du an, wenn du dich um die Technik kümmerst.
+
+| Du willst … | Lies |
+|---|---|
+| die App einrichten, starten, veröffentlichen | diese Datei |
+| den Code verstehen und ändern | [ARCHITEKTUR.md](ARCHITEKTUR.md) |
+| verstehen, wie alles zusammenhängt, ohne Informatiker zu sein | [LERNSKRIPT.md](LERNSKRIPT.md) |
+| wissen, welche Regeln gelten (Punkte, Rechte, Datenschutz, Gestaltung) | [CLAUDE.md](CLAUDE.md), verbindlich für Menschen und KI |
+| wissen, was fertig und was offen ist | [STAND.md](STAND.md) |
+| die App bedienen (Vorstand, Redaktion) | [BETRIEB.md](BETRIEB.md) |
+| auf die Vereinsdomain umziehen, Mails einrichten | [UMZUG_DOMAIN.md](UMZUG_DOMAIN.md) |
 
 **Dieses Repository ist öffentlich.** Namen, Adressen, WhatsApp-Link, Bilder, Dokumente und Passwörter gehören nie hierher. Ausnahme: Anschrift und E-Mail des Vereins, sie sind Pflicht im Datenschutztext.
 
-## Wie es zusammenhängt
+## In Kürze
 - **App:** React und TypeScript in `src/`, gebaut mit Vite, ausgeliefert von GitHub Pages.
 - **Datenbank, Anmeldung, Dateien:** Supabase, Region EU. Alle Regeln und Rechte stehen als Migrationen in `supabase/migrations`.
 - **Einladungen:** Supabase-Funktion `invite-member`. `send-emails` ist vorbereitet, aber noch aus.
@@ -14,11 +24,11 @@ Oft gesucht:
 | Was | Wo |
 |---|---|
 | Name von Verein und App | `supabase/functions/_shared/club.ts` (auch in `supabase/templates`, ein Test meldet Abweichungen) |
-| Text und Layout des Zertifikats | `src/certificateTemplate.ts`, Wortlaut der Einzelposten in `src/certificateItems.ts` |
+| Text und Layout des Zertifikats | `src/certificates/certificateTemplate.ts`, Wortlaut der Einzelposten in `src/certificates/certificateItems.ts` |
 | Rahmen, Wellen und Logo des Zertifikats | `certificate-background/`, siehe unten |
-| Datenschutztext | `src/Privacy.tsx`, Stand-Datum in `supabase/functions/_shared/club.ts` |
+| Datenschutztext | `src/legal/Privacy.tsx`, Stand-Datum in `supabase/functions/_shared/club.ts` |
 | Löschfristen | Tabelle `retention_periods`, nur mit neuer Migration ändern, zusammen mit dem Datenschutztext |
-| Impressum (noch leer) | `src/Imprint.tsx` |
+| Impressum (noch leer) | `src/legal/Imprint.tsx` |
 | Name, Anschrift und E-Mail des Vereins im Datenschutztext | `supabase/functions/_shared/club.ts` |
 | Texte der Benachrichtigungen | `supabase/functions/_shared/notifications.ts` |
 | Punktwerte | Tabelle `point_values` in der Datenbank, nur mit neuer Migration ändern |
@@ -40,7 +50,17 @@ Danach `.env.example` als `.env` kopieren und die Werte aus Supabase eintragen (
 ```
 npm run dev
 ```
-Die App läuft dann unter http://localhost:5173. Sie nutzt die echte Datenbank: Was du dort änderst, gilt auch für alle anderen.
+Die App läuft dann unter http://localhost:5173.
+
+**Vorsicht:** Mit den Werten der echten Datenbank in `.env` gilt alles, was du dort änderst, auch für die Mitglieder. Zum Entwickeln nimm ein eigenes Testprojekt.
+
+## Testprojekt anlegen (empfohlen)
+Der Gratis-Tarif von Supabase erlaubt zwei Projekte. So probierst du gefahrlos aus:
+1. Zweites Projekt anlegen, wie unten bei „In ein neues Supabase-Projekt umziehen“, Schritte 1 bis 4.
+2. Dessen Adresse und öffentlichen Schlüssel in die lokale `.env` eintragen, nicht bei GitHub.
+3. Erfundene Daten einspielen: `npx supabase db query --remote --file supabase/vorfuehrdaten.sql`
+
+Prüfe vor jedem `db push`, mit welchem Projekt du verbunden bist: `npx supabase projects list` zeigt es an. Mit `npx supabase link --project-ref <Projekt-ID>` wechselst du.
 
 ## Prüfen
 ```
@@ -48,6 +68,11 @@ npm test
 npm run build
 ```
 Die Tests spielen alle Migrationen in eine Datenbank im Arbeitsspeicher ein und prüfen Punkteregeln und Zugriffsrechte je Rolle. Sie berühren die echte Datenbank nicht.
+
+Einheitliche Schreibweise (Einstellungen in `.prettierrc.json`):
+```
+npx prettier@3 --write src tests supabase/functions
+```
 
 ## Datenbank ändern
 Bestehende Migrationen nie ändern, immer eine neue Datei in `supabase/migrations` anlegen (Name mit Datum und Uhrzeit vorn). Einmalig verbinden, die Projekt-ID steht in der Adresse des Dashboards:
@@ -78,7 +103,7 @@ Nach dem ersten Hochladen von `cleanup` einmal in der App unter Verwalten → �
 `config push` liest `supabase/config.toml` und die Adresse der App (`APP_URL`) aus `.env`. Lies vorher die Vorschau von `config diff`. Offene Registrierung (`enable_signup`) muss aus bleiben.
 
 ## Hintergrund des Zertifikats ändern
-Rahmen, Wellen und Logo liegen fertig in `src/certificateBackground.pdf`. Nach einer Änderung an `certificate-background/background.svg` oder `src/logo-name.svg` diese Datei neu erzeugen: `certificate-background/background.html` in Edge oder Chrome öffnen, als PDF drucken (A4, ohne Ränder, ohne Kopf- und Fußzeilen, mit Hintergrundgrafiken) und unter dem alten Namen speichern.
+Rahmen, Wellen und Logo liegen fertig in `src/certificates/certificateBackground.pdf`. Nach einer Änderung an `certificate-background/background.svg` oder `src/logo-name.svg` diese Datei neu erzeugen: `certificate-background/background.html` in Edge oder Chrome öffnen, als PDF drucken (A4, ohne Ränder, ohne Kopf- und Fußzeilen, mit Hintergrundgrafiken) und unter dem alten Namen speichern.
 
 ## Veröffentlichen
 Jeder Push auf `main` startet auf GitHub „App veröffentlichen“: Tests, Bauen, Ausliefern. Schlägt ein Test fehl, bleibt die alte Fassung online. Den Lauf siehst du unter **Actions**.

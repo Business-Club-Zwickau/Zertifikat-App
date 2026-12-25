@@ -1,4 +1,4 @@
-import { Field } from '../forms'
+import { Field } from '../shared/forms'
 
 /** What every upload of a document asks for: "title", "file" and the permission. */
 export function DocumentFields({ title }: { title?: string }) {

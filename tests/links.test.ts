@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { fitInto, startPart, zoomedPart } from '../src/images'
-import { splitLinks } from '../src/links'
+import { fitInto, startPart, zoomedPart } from '../src/shared/images'
+import { splitLinks } from '../src/shared/links'
 
 it('Adressen werden zu Links, Satzzeichen danach nicht', () => {
   expect(splitLinks('Mehr auf https://example.org/a?b=1. Oder (www.example.org)!')).toEqual([

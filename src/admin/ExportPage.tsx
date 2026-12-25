@@ -1,10 +1,10 @@
-import { CERTIFICATE_COLUMNS, type Certificate } from '../certificates'
-import { toCsv, type Cell } from '../csv'
-import { saveFile } from '../files'
-import { ActionButton } from '../forms'
-import { today } from '../format'
-import { supabase } from '../supabase'
-import { Page, Panel } from '../ui'
+import { CERTIFICATE_COLUMNS, type Certificate } from '../certificates/certificates'
+import { saveFile } from '../shared/files'
+import { today } from '../shared/format'
+import { ActionButton } from '../shared/forms'
+import { supabase } from '../shared/supabase'
+import { Page, Panel } from '../shared/ui'
+import { toCsv, type Cell } from './csv'
 import { BACK_TO_MENU, byName } from './data'
 import {
   bookingRows,

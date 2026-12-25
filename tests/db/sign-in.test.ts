@@ -46,9 +46,9 @@ it('nach einer Einladung ist ein eigenes Passwort fällig', async () => {
 it('niemand kann seine Anmeldung auf eine fremde Adresse umstellen', async () => {
   await addMember('cem@example.org')
   const user = await signUp('cem@example.org')
-  await expect(
-    t.run(`update auth.users set email = 'fremd@example.org' where id = $1`, [user.id]),
-  ).rejects.toThrow('keinem aktiven Mitglied')
+  await expect(t.run(`update auth.users set email = 'fremd@example.org' where id = $1`, [user.id])).rejects.toThrow(
+    'keinem aktiven Mitglied',
+  )
 })
 
 it('neue E-Mail-Adresse: alte Anmeldung verliert den Zugang', async () => {

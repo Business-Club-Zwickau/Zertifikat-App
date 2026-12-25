@@ -28,10 +28,11 @@ export async function createTestDb() {
   async function addMember(role: 'member' | 'editor' | 'admin' = 'member') {
     counter += 1
     const email = `person${counter}@example.org`
-    const [member] = await run(
-      'insert into members (name, email, role) values ($1, $2, $3) returning id',
-      [`Person ${counter}`, email, role],
-    )
+    const [member] = await run('insert into members (name, email, role) values ($1, $2, $3) returning id', [
+      `Person ${counter}`,
+      email,
+      role,
+    ])
     // Like the first sign-in; a trigger connects both rows.
     const [user] = await run('insert into auth.users (email) values ($1) returning id', [email])
     return { id: member.id as string, auth: user.id as string }
@@ -46,8 +47,7 @@ export async function createTestDb() {
     return row.id as string
   }
 
-  const publish = (eventId: string) =>
-    run('update event_details set published = true where event_id = $1', [eventId])
+  const publish = (eventId: string) => run('update event_details set published = true where event_id = $1', [eventId])
 
   /** A published event in the past. */
   async function addEvent(pointKey = 'talk') {
@@ -87,7 +87,19 @@ export async function createTestDb() {
   /** "2026-007" becomes "2026-008". */
   const nextNumber = (number: string) => `${number.slice(0, 5)}${String(Number(number.slice(5)) + 1).padStart(3, '0')}`
 
-  return { db, run, runAs, nextNumber, addMember, addSemester, addEvent, publish, addContribution, addAttendances, balance }
+  return {
+    db,
+    run,
+    runAs,
+    nextNumber,
+    addMember,
+    addSemester,
+    addEvent,
+    publish,
+    addContribution,
+    addAttendances,
+    balance,
+  }
 }
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>

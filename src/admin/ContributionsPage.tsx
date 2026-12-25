@@ -1,9 +1,9 @@
-import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field, SelectField } from '../forms'
-import { Pending } from '../Pending'
-import { supabase } from '../supabase'
-import { Fold, List, Page, Panel, Row } from '../ui'
-import { useLoad } from '../useLoad'
+import { InputError } from '../shared/errors'
+import { ActionButton, ActionForm, Field, SelectField } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Fold, List, Page, Panel, Row } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import {
   BACK_TO_MENU,
   byName,

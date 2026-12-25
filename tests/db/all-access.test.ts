@@ -24,7 +24,9 @@ it('ohne Anmeldung ist keine Tabelle erreichbar, auch nicht zum Schreiben', asyn
 
 it('ohne Anmeldung lässt sich nur der QR-Code prüfen', async () => {
   const callable = (schema: string) =>
-    names(`select proname as name from pg_proc where pronamespace = '${schema}'::regnamespace and has_function_privilege('anon', oid, 'execute')`)
+    names(
+      `select proname as name from pg_proc where pronamespace = '${schema}'::regnamespace and has_function_privilege('anon', oid, 'execute')`,
+    )
   expect(await callable('public')).toEqual(['scan_checkin_code'])
   expect(await callable('private')).toEqual([])
 })
@@ -33,7 +35,9 @@ it('niemand leert Tabellen, private Tabellen bleiben privat', async () => {
   expect(await names(`${RELATIONS} and has_table_privilege('authenticated', oid, 'truncate')`)).toEqual([])
   const hidden = `select relname as name from pg_class where relnamespace = 'private'::regnamespace and relkind = 'r'`
   expect((await names(hidden)).length).toBeGreaterThan(0)
-  expect(await names(`${hidden} and has_table_privilege('authenticated', oid, 'select, insert, update, delete')`)).toEqual([])
+  expect(
+    await names(`${hidden} and has_table_privilege('authenticated', oid, 'select, insert, update, delete')`),
+  ).toEqual([])
 })
 
 it('alle Speicher sind privat', async () => {
@@ -65,7 +69,17 @@ it('vor dem Start: Testdaten löschen lässt nur Admins und den Bereich Verein �
 
   await t.run('delete from storage.objects where true')
   await clear()
-  for (const table of ['events', 'event_details', 'rsvps', 'attendances', 'contributions', 'certificates', 'notifications', 'semesters', 'certificate_records']) {
+  for (const table of [
+    'events',
+    'event_details',
+    'rsvps',
+    'attendances',
+    'contributions',
+    'certificates',
+    'notifications',
+    'semesters',
+    'certificate_records',
+  ]) {
     expect(await t.run(`select * from ${table}`), table).toEqual([])
   }
   expect((await t.run('select id from members')).map((row) => row.id).sort()).toEqual([admin.id, other.id].sort())

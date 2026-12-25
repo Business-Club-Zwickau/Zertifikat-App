@@ -39,7 +39,9 @@ it('Admin löscht ein Mitglied mit Zertifikat und Anmeldung, Mitglieder können 
 it('Teams mit Mitarbeit und Veranstaltungen mit Check-ins sind vor dem Löschen geschützt', async () => {
   const admin = await t.addMember('admin')
   const semester = await t.addSemester()
-  const [team] = await t.runAs(admin.auth, `insert into teams (semester_id, name) values ($1, 'IT') returning id`, [semester])
+  const [team] = await t.runAs(admin.auth, `insert into teams (semester_id, name) values ($1, 'IT') returning id`, [
+    semester,
+  ])
   await t.runAs(
     admin.auth,
     `insert into contributions (member_id, semester_id, team_id, point_key, confirmation_note)

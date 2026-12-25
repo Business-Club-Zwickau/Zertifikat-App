@@ -1,8 +1,8 @@
-import { Pending } from '../Pending'
-import { cleanupProblem, loadCleanupRuns } from '../retention'
-import { Badge, List, Page, Row } from '../ui'
-import { useLoad } from '../useLoad'
+import { Pending } from '../shared/Pending'
+import { Badge, List, Page, Row } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import { countOpen, loadCertificates } from './CertificatesPage'
+import { cleanupProblem, loadCleanupRuns } from './retention'
 
 async function loadOpen() {
   const [certificates, runs] = await Promise.all([loadCertificates(), loadCleanupRuns(1)])

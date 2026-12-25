@@ -12,7 +12,10 @@ beforeAll(async () => {
   anna = await t.addMember()
   await store('club/satzung.pdf')
   await t.runAs(admin.auth, `insert into club_documents (title, path) values ('Satzung', 'club/satzung.pdf')`)
-  await t.runAs(admin.auth, `insert into club_contacts (name, task, email) values ('Erika Muster', 'Vorsitz', 'vorsitz@example.org')`)
+  await t.runAs(
+    admin.auth,
+    `insert into club_contacts (name, task, email) values ('Erika Muster', 'Vorsitz', 'vorsitz@example.org')`,
+  )
   await t.runAs(admin.auth, `update club_settings set whatsapp_url = 'https://example.org/gruppe' where only_row`)
 })
 afterAll(() => t.db.close())
@@ -41,9 +44,9 @@ it('deaktivierte Mitglieder lesen nichts mehr', async () => {
 
 it('nur Admins pflegen den Bereich, auch die Redaktion nicht', async () => {
   for (const person of [anna, editor]) {
-    await expect(
-      t.runAs(person.auth, `insert into club_contacts (name, task) values ('x', 'y')`),
-    ).rejects.toThrow('row-level security')
+    await expect(t.runAs(person.auth, `insert into club_contacts (name, task) values ('x', 'y')`)).rejects.toThrow(
+      'row-level security',
+    )
     await expect(store('club/x.pdf', person)).rejects.toThrow('row-level security')
     expect(await t.runAs(person.auth, `update club_contacts set name = 'x' returning id`)).toEqual([])
     expect(await t.runAs(person.auth, `update club_settings set whatsapp_url = '' returning only_row`)).toEqual([])
@@ -53,7 +56,8 @@ it('nur Admins pflegen den Bereich, auch die Redaktion nicht', async () => {
 })
 
 it('ein Dokument bekommt eine neue Fassung, die alte ist dann weg', async () => {
-  const update = () => t.runAs(admin.auth, `update club_documents set path = 'club/neu.pdf' where title = 'Satzung' returning path`)
+  const update = () =>
+    t.runAs(admin.auth, `update club_documents set path = 'club/neu.pdf' where title = 'Satzung' returning path`)
   await expect(update()).rejects.toThrow('nicht angekommen')
   await store('club/neu.pdf')
   expect(await update()).toHaveLength(1)

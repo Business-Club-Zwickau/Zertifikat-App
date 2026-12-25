@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatPhone, normalizePhone, whatsAppLink } from '../src/phone'
+import { formatPhone, normalizePhone, whatsAppLink } from '../src/club/phone'
 
 it('versteht übliche Schreibweisen', () => {
   for (const input of [

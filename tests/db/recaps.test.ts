@@ -20,7 +20,12 @@ beforeEach(async () => {
 const store = (path: string, by = editor) =>
   t.runAs(by.auth, `insert into storage.objects (bucket_id, name) values ('content', $1)`, [path])
 const attach = (path: string, kind = 'image', title = 'Folien', by = editor) =>
-  t.runAs(by.auth, 'insert into event_files (event_id, kind, title, path) values ($1, $2, $3, $4)', [event, kind, title, path])
+  t.runAs(by.auth, 'insert into event_files (event_id, kind, title, path) values ($1, $2, $3, $4)', [
+    event,
+    kind,
+    title,
+    path,
+  ])
 async function addFile(kind: 'image' | 'document' = 'image') {
   const path = `events/${event}/${(counter += 1)}.${kind === 'image' ? 'jpg' : 'pdf'}`
   await store(path)
@@ -28,7 +33,11 @@ async function addFile(kind: 'image' | 'document' = 'image') {
   return path
 }
 const files = async (person: Person | null) =>
-  (await t.runAs(person?.auth ?? null, `select name from storage.objects where name like 'events/' || $1 || '/%'`, [event])).map((f) => f.name)
+  (
+    await t.runAs(person?.auth ?? null, `select name from storage.objects where name like 'events/' || $1 || '/%'`, [
+      event,
+    ])
+  ).map((f) => f.name)
 const removeFile = (path: string, by = editor) =>
   t.runAs(by.auth, 'delete from storage.objects where name = $1 returning name', [path])
 
@@ -91,10 +100,15 @@ it('Löschen lässt keine Dateien zurück', async () => {
 
 it('die Vereinsadresse lesen alle Mitglieder, ändern nur Admins', async () => {
   const change = (person: Person) =>
-    t.runAs(person.auth, `update club_settings set contact_email = 'verein@example.org' where only_row returning contact_email`)
+    t.runAs(
+      person.auth,
+      `update club_settings set contact_email = 'verein@example.org' where only_row returning contact_email`,
+    )
   expect(await change(anna)).toEqual([])
   expect(await change(editor)).toEqual([])
   expect(await change(admin)).toHaveLength(1)
-  expect(await t.runAs(anna.auth, 'select contact_email from club_settings')).toEqual([{ contact_email: 'verein@example.org' }])
+  expect(await t.runAs(anna.auth, 'select contact_email from club_settings')).toEqual([
+    { contact_email: 'verein@example.org' },
+  ])
   await expect(t.runAs(null, 'select * from club_settings')).rejects.toThrow('permission denied')
 })

@@ -85,7 +85,8 @@ describe('Punkteregeln', () => {
   it('Regel 6: nur ein Check-in je Veranstaltung', async () => {
     const m = await t.addMember()
     const event = await t.addEvent('workshop')
-    const checkIn = () => t.run('insert into attendances (member_id, event_id) values ($1, $2) returning *', [m.id, event])
+    const checkIn = () =>
+      t.run('insert into attendances (member_id, event_id) values ($1, $2) returning *', [m.id, event])
     expect((await checkIn())[0]).toMatchObject({ point_key: 'workshop', points: 5 })
     await expect(checkIn()).rejects.toThrow('duplicate key')
   })

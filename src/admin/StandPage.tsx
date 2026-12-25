@@ -1,12 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { ActionButton } from '../forms'
+import { CheckInQr, LocalAddressHint } from '../checkin/QrCode'
 import logo from '../logo-name.svg'
-import { Pending } from '../Pending'
-import { CheckInQr, LocalAddressHint } from '../QrCode'
-import { supabase } from '../supabase'
-import { Fold, Page, Panel } from '../ui'
-import { useLoad } from '../useLoad'
+import { ActionButton } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Fold, Page, Panel } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import { BACK_TO_MENU } from './data'
 
 const SIZES = [

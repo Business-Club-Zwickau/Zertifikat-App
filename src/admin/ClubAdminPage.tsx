@@ -1,4 +1,3 @@
-import { Portrait } from '../ClubPage'
 import {
   addClubDocument,
   deleteClubDocument,
@@ -11,16 +10,17 @@ import {
   withdrawConsent,
   type ClubDocument,
   type Contact,
-} from '../club'
-import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field } from '../forms'
-import { formatDay, today } from '../format'
-import { ImageButton } from '../ImageButton'
-import { Pending } from '../Pending'
-import { formatPhone, normalizePhone } from '../phone'
-import { supabase } from '../supabase'
-import { Fold, Page, Panel } from '../ui'
-import { useLoad } from '../useLoad'
+} from '../club/club'
+import { Portrait } from '../club/ClubPage'
+import { formatPhone, normalizePhone } from '../club/phone'
+import { InputError } from '../shared/errors'
+import { formatDay, today } from '../shared/format'
+import { ActionButton, ActionForm, Field } from '../shared/forms'
+import { ImageButton } from '../shared/ImageButton'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Fold, Page, Panel } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 import { BACK_TO_MENU } from './data'
 import { DocumentFields } from './DocumentFields'
 

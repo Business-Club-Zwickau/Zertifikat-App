@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
-import { NextEvent } from './EventParts'
-import { hasRecap, loadEvents, phaseOf } from './events'
-import { InstallHint } from './InstallHint'
-import { Notifications } from './Notifications'
-import { Pending } from './Pending'
-import { RecapTeaser } from './Recap'
-import { loadBalance, Score } from './Score'
-import { Page, Panel } from './ui'
-import { useLoad } from './useLoad'
+import { InstallHint } from './account/InstallHint'
+import { NextEvent } from './events/EventParts'
+import { hasRecap, loadEvents, phaseOf } from './events/events'
+import { RecapTeaser } from './events/Recap'
+import { Notifications } from './points/Notifications'
+import { loadBalance, Score } from './points/Score'
+import { Pending } from './shared/Pending'
+import { Page, Panel } from './shared/ui'
+import { useLoad } from './shared/useLoad'
 
 async function loadStart(memberId: string) {
   const [events, balance] = await Promise.all([loadEvents(memberId), loadBalance(memberId)])

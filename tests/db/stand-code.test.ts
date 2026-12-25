@@ -54,7 +54,10 @@ it('gilt nicht für Entwürfe und nicht für Events mit wechselndem Code', async
   await expect(checkIn(anna)).rejects.toThrow('kein Check-in geöffnet')
   const strict = await addEvent('Exkursion', { stand: false })
   await expect(checkIn(anna)).rejects.toThrow('gilt der Aufsteller nicht')
-  const [{ ticket }] = await t.run('select scan_checkin_code(private.checkin_code($1, private.checkin_period())) as ticket', [strict])
+  const [{ ticket }] = await t.run(
+    'select scan_checkin_code(private.checkin_code($1, private.checkin_period())) as ticket',
+    [strict],
+  )
   expect((await t.runAs(anna.auth, 'select * from check_in($1)', [ticket]))[0]).toMatchObject({ title: 'Exkursion' })
 })
 
@@ -93,7 +96,9 @@ it('nur der Vorstand sieht und tauscht den Code oder ändert die Auswahl', async
     await expect(t.runAs(person.auth, 'select stand_code()')).rejects.toThrow('Nur der Vorstand')
     await expect(t.runAs(person.auth, 'select renew_stand_code()')).rejects.toThrow('Nur der Vorstand')
     await expect(t.runAs(person.auth, 'select * from private.stand_code')).rejects.toThrow('permission denied')
-    expect(await t.runAs(person.auth, 'update events set stand_checkin = false where id = $1 returning id', [event])).toEqual([])
+    expect(
+      await t.runAs(person.auth, 'update events set stand_checkin = false where id = $1 returning id', [event]),
+    ).toEqual([])
   }
   await expect(t.runAs(null, 'select stand_code()')).rejects.toThrow('permission denied')
   await expect(t.runAs(null, 'select renew_stand_code()')).rejects.toThrow('permission denied')

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { buildHistory, type Attendance, type Contribution } from '../src/history'
+import { buildHistory, type Attendance, type Contribution } from '../src/points/history'
 
 const contribution = (id: string, points: number, semester: string, created: string): Contribution => ({
   id,

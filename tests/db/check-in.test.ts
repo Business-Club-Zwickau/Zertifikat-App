@@ -25,10 +25,10 @@ async function addOpenEvent(from = -10, until = 60) {
 /** Scans the code as it was some periods ago, in one statement with fixed time. */
 const scan = async (eventId: string, periodsAgo = 0) =>
   (
-    await t.run('select scan_checkin_code(private.checkin_code($1, private.checkin_period() - $2::integer)) as ticket', [
-      eventId,
-      periodsAgo,
-    ])
+    await t.run(
+      'select scan_checkin_code(private.checkin_code($1, private.checkin_period() - $2::integer)) as ticket',
+      [eventId, periodsAgo],
+    )
   )[0].ticket as string
 const checkIn = async (person: Person, ticket: string) =>
   (await t.runAs(person.auth, 'select * from check_in($1)', [ticket]))[0]
@@ -41,7 +41,12 @@ beforeEach(async () => {
 it('Scan vor der Anmeldung, danach Check-in mit Punkten', async () => {
   const [{ code }] = await t.runAs(admin.auth, 'select code from checkin_display($1)', [event])
   const [{ ticket }] = await t.runAs(null, 'select scan_checkin_code($1) as ticket', [code])
-  expect(await checkIn(anna, ticket)).toEqual({ event_id: event, title: 'Vortrag', points: 3, already_checked_in: false })
+  expect(await checkIn(anna, ticket)).toEqual({
+    event_id: event,
+    title: 'Vortrag',
+    points: 3,
+    already_checked_in: false,
+  })
   expect((await t.balance(anna.id)).attendance_available).toBe(3)
   expect(await t.runAs(admin.auth, 'select checkins from checkin_display($1)', [event])).toEqual([{ checkins: 1 }])
 })
@@ -77,7 +82,10 @@ it('ein Scan gilt 15 Minuten, auch wenn das Fenster inzwischen zu ist', async ()
   await checkIn(anna, ticket)
 
   const late = await scan(await addOpenEvent())
-  await t.run(`update private.checkin_tickets set expires_at = expires_at - interval '15 minutes 1 second' where id = $1`, [late])
+  await t.run(
+    `update private.checkin_tickets set expires_at = expires_at - interval '15 minutes 1 second' where id = $1`,
+    [late],
+  )
   await expect(checkIn(anna, late)).rejects.toThrow('Scan ist abgelaufen')
 })
 

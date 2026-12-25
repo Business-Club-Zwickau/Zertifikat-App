@@ -25,7 +25,8 @@ const attach = (id: string, path: string, by = admin) =>
 const cancel = (id: string, by = admin) => t.runAs(by.auth, 'select cancel_certificate($1)', [id])
 const removeFile = (path: string, by = admin) =>
   t.runAs(by.auth, 'delete from storage.objects where name = $1 returning name', [path])
-const visibleFiles = async (person: Person) => (await t.runAs(person.auth, 'select name from storage.objects')).map((f) => f.name)
+const visibleFiles = async (person: Person) =>
+  (await t.runAs(person.auth, 'select name from storage.objects')).map((f) => f.name)
 const notifications = async (person: Person) =>
   (await t.runAs(person.auth, 'select kind from notifications order by created_at')).map((n) => n.kind)
 async function issue(person: Person) {
@@ -128,7 +129,9 @@ describe('Benachrichtigungen und Löschen', () => {
     expect(await notifications(admin)).toEqual([])
     expect(await t.runAs(ben.auth, 'update notifications set read_at = now() returning id')).toEqual([])
     expect(await t.runAs(anna.auth, 'update notifications set read_at = now() returning id')).toHaveLength(1)
-    await expect(t.runAs(anna.auth, `update notifications set kind = 'certificate_issued'`)).rejects.toThrow('permission denied')
+    await expect(t.runAs(anna.auth, `update notifications set kind = 'certificate_issued'`)).rejects.toThrow(
+      'permission denied',
+    )
     await expect(t.runAs(null, 'select * from notifications')).rejects.toThrow('permission denied')
   })
 

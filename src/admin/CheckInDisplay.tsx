@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { formatDay, formatTime } from '../format'
-import { Pending } from '../Pending'
-import { CheckInQr, LocalAddressHint } from '../QrCode'
-import { supabase } from '../supabase'
-import { Page } from '../ui'
-import { useLoad } from '../useLoad'
+import { CheckInQr, LocalAddressHint } from '../checkin/QrCode'
+import { formatDay, formatTime } from '../shared/format'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Page } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
 
 type ClubEvent = { title: string; checkin_from: string; checkin_until: string; details: { published: boolean } }
 type Display = { code: string | null; checkins: number; rsvps: number }

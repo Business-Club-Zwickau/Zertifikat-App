@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest'
-import { toCalendar } from '../src/calendar'
-import { formatDayNumber, formatMonth, formatSpan, formatTimes, fromInputTime, groupByYear, toInputTime } from '../src/format'
+import { toCalendar } from '../src/events/calendar'
+import {
+  formatDayNumber,
+  formatMonth,
+  formatSpan,
+  formatTimes,
+  fromInputTime,
+  groupByYear,
+  toInputTime,
+} from '../src/shared/format'
 
 it('Eingaben gelten in deutscher Zeit, im Sommer, im Winter und um die Zeitumstellung', () => {
   for (const [input, utc] of [
@@ -46,7 +54,8 @@ it('Kalenderdatei: deutsche Zeit, maskierte Zeichen, kurze Zeilen', () => {
       title: 'Börse, Bier; Brezeln',
       starts_at: '2026-07-01T16:00:00Z',
       ends_at: '2026-07-01T18:00:00Z',
-      summary: 'Erste Zeile\nZweite Zeile mit einem sehr langen Text über Änderungen, Öffnungszeiten und Überraschungen',
+      summary:
+        'Erste Zeile\nZweite Zeile mit einem sehr langen Text über Änderungen, Öffnungszeiten und Überraschungen',
       location: 'Aula, Zwickau',
     },
     'https://example.org/#events/e1',

@@ -79,10 +79,10 @@ Die Nummern der Zertifikate beginnen danach wieder bei 001.
 - [ ] Öffnungs- und Klickmessung bei Brevo ist aus
 - [ ] Unter Verwalten → „Löschfristen“ steht ein Lauf aus der letzten Nacht ohne Fehler
 - [ ] Bei jedem Ansprechpartner mit Telefonnummer oder Bild ist das Datum der Einwilligung eingetragen
-- [ ] Impressum steht in `src/Imprint.tsx`
+- [ ] Impressum steht in `src/legal/Imprint.tsx`
 - [ ] Name, Anschrift und E-Mail-Adresse des Vereins in `supabase/functions/_shared/club.ts` stimmen noch
 - [ ] Verträge zur Auftragsverarbeitung mit Supabase und Brevo liegen vor
-- [ ] Zertifikat ist freigegeben (Text in `src/certificateTemplate.ts`, dort steht auch die E-Mail-Adresse für die Echtheitsprüfung aus `club.ts`)
+- [ ] Zertifikat ist freigegeben (Text in `src/certificates/certificateTemplate.ts`, dort steht auch die E-Mail-Adresse für die Echtheitsprüfung aus `club.ts`)
 - [ ] Mindestens zwei Admins können sich anmelden
 - [ ] Zugänge zu Domain, GitHub, Supabase und Brevo kennen mindestens zwei Personen
 - [ ] Unter „Verein“ stehen Vereinsadresse, WhatsApp-Link, Ansprechpartner und Satzung

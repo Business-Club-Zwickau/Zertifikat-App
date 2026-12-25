@@ -1,15 +1,16 @@
-import { deleteScansOfMember } from '../certificateScans'
 import { useState } from 'react'
-import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field, SelectField } from '../forms'
-import { formatDate, today } from '../format'
-import { MemberView } from '../MemberView'
-import { Pending } from '../Pending'
-import { endOfPeriod, formatPeriod, loadPeriods } from '../retention'
-import { ROLE_LABELS, type Role } from '../roles'
-import { appAddress, supabase } from '../supabase'
-import { Badge, Fold, Page, Panel } from '../ui'
-import { useLoad } from '../useLoad'
+import { ROLE_LABELS, type Role } from '../account/roles'
+import { deleteScansOfMember } from '../certificates/certificateScans'
+import { MemberView } from '../points/MemberView'
+import { callFunction } from '../shared/callFunction'
+import { InputError } from '../shared/errors'
+import { formatDate, today } from '../shared/format'
+import { ActionButton, ActionForm, Field, SelectField } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { appAddress, supabase } from '../shared/supabase'
+import { Badge, Fold, Page, Panel } from '../shared/ui'
+import { useLoad } from '../shared/useLoad'
+import { endOfPeriod, formatPeriod, loadPeriods } from './retention'
 
 type Member = {
   id: string
@@ -51,20 +52,14 @@ async function deleteMember(id: string) {
   await supabase.from('members').delete().eq('id', id).throwOnError()
 }
 
-type InviteAnswer = { sent?: 'invitation' | 'reset'; error?: string }
-
 /** Sends an invitation, or a link for a new password to members who have an account. */
-async function invite(memberId: string) {
-  const { data, error } = await supabase.functions.invoke<InviteAnswer>('invite-member', {
-    body: { member_id: memberId, redirect_to: appAddress() },
-  })
-  if (!error) return data?.sent
-  // Refusals come with a German explanation in the answer.
-  const answer: InviteAnswer | undefined = await (error.context as Response | undefined)
-    ?.json?.()
-    .catch(() => undefined)
-  throw answer?.error ? new InputError(answer.error) : error
-}
+const invite = async (memberId: string) =>
+  (
+    await callFunction<{ sent: 'invitation' | 'reset' }>('invite-member', {
+      member_id: memberId,
+      redirect_to: appAddress(),
+    })
+  )?.sent
 
 const BACK = { href: '#mitglieder', label: 'Mitglieder' }
 

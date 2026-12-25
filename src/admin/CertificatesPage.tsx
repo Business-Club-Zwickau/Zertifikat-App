@@ -1,15 +1,21 @@
 import { useState } from 'react'
-import { downloadCertificatePdf } from '../certificatePdf'
-import { SCAN_TYPES, cancelCertificate, downloadScan, uploadScan } from '../certificateScans'
-import { CERTIFICATE_COLUMNS, STATUS_LABELS, statusOf, type Certificate, type CertificateStatus } from '../certificates'
-import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field } from '../forms'
-import { formatDate } from '../format'
-import { Pending } from '../Pending'
-import { supabase } from '../supabase'
-import { Badge, Fold, List, Page, Panel, Row } from '../ui'
-import { UploadButton } from '../UploadButton'
-import { useLoad } from '../useLoad'
+import { downloadCertificatePdf } from '../certificates/certificatePdf'
+import {
+  CERTIFICATE_COLUMNS,
+  STATUS_LABELS,
+  statusOf,
+  type Certificate,
+  type CertificateStatus,
+} from '../certificates/certificates'
+import { SCAN_TYPES, cancelCertificate, downloadScan, uploadScan } from '../certificates/certificateScans'
+import { InputError } from '../shared/errors'
+import { formatDate } from '../shared/format'
+import { ActionButton, ActionForm, Field } from '../shared/forms'
+import { Pending } from '../shared/Pending'
+import { supabase } from '../shared/supabase'
+import { Badge, Fold, List, Page, Panel, Row } from '../shared/ui'
+import { UploadButton } from '../shared/UploadButton'
+import { useLoad } from '../shared/useLoad'
 import { BACK_TO_MENU, loadActiveMembers, type Named } from './data'
 
 type CertificateWithMember = Certificate & { member: Named }

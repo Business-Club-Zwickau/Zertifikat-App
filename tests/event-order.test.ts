@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 
-vi.mock('../src/supabase', () => ({ supabase: {} }))
-const { phaseOf, sortEvents } = await import('../src/events')
+vi.mock('../src/shared/supabase', () => ({ supabase: {} }))
+const { phaseOf, sortEvents } = await import('../src/events/events')
 
 const now = Date.parse('2026-06-10T12:00:00Z')
 const event = (id: string, starts: string, ends: string) => ({ id, starts_at: starts, ends_at: ends })

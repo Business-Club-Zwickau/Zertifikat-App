@@ -1,15 +1,15 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import { APP_NAME, CLUB_NAME } from '../supabase/functions/_shared/club'
-import { CheckIn, useScan } from './CheckIn'
+import { concernsThisTab } from './account/session'
+import { SignIn } from './account/SignIn'
+import { CheckIn, useScan } from './checkin/CheckIn'
 import { Home } from './Home'
-import { Imprint } from './Imprint'
+import { Imprint } from './legal/Imprint'
+import { Privacy } from './legal/Privacy'
 import logo from './logo.svg'
-import { Privacy } from './Privacy'
-import { SignIn } from './SignIn'
-import { concernsThisTab } from './session'
-import { cameForPassword, mailLink, supabase } from './supabase'
-import { useHash } from './useHash'
+import { cameForPassword, mailLink, supabase } from './shared/supabase'
+import { useHash } from './shared/useHash'
 
 export function App() {
   // undefined: not known yet, null: signed out

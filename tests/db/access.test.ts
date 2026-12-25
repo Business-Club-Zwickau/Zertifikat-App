@@ -47,7 +47,10 @@ describe('Lesen', () => {
     for (const table of PERSONAL) {
       const rows = await t.runAs(anna.auth, `select member_id from ${table}`)
       expect(rows.length, table).toBeGreaterThan(0)
-      expect(rows.every((row) => row.member_id === anna.id), table).toBe(true)
+      expect(
+        rows.every((row) => row.member_id === anna.id),
+        table,
+      ).toBe(true)
     }
     for (const table of SHARED) {
       expect((await t.runAs(anna.auth, `select * from ${table}`)).length, table).toBeGreaterThan(0)

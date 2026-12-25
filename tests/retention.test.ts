@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
-import { cleanupProblem, endOfPeriod, formatPeriod, type CleanupRun } from '../src/retention'
+import { cleanupProblem, endOfPeriod, formatPeriod, type CleanupRun } from '../src/admin/retention'
 import { certificateNumber } from '../src/admin/CertificatesPage'
 
-vi.mock('../src/supabase', () => ({ supabase: {} }))
+vi.mock('../src/shared/supabase', () => ({ supabase: {} }))
 
 it('rechnet das Ende einer Frist auch am Monatsende richtig aus', () => {
   const months = { key: '', amount: 12, unit: 'months' as const }

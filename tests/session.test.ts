@@ -21,7 +21,7 @@ async function openTab() {
   const sessionStorage = new MemoryStorage()
   vi.stubGlobal('window', { localStorage, sessionStorage })
   vi.resetModules()
-  return { ...(await import('../src/session')), sessionStorage }
+  return { ...(await import('../src/account/session')), sessionStorage }
 }
 beforeEach(() => {
   localStorage = new MemoryStorage()

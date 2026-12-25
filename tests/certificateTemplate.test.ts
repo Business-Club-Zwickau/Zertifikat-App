@@ -2,15 +2,15 @@ import { readFileSync } from 'node:fs'
 import { PDFDocument } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { CertificateItem } from '../src/certificateItems'
-import { drawCertificate, layoutCertificate } from '../src/certificateTemplate'
+import type { CertificateItem } from '../src/certificates/certificateItems'
+import { drawCertificate, layoutCertificate } from '../src/certificates/certificateTemplate'
 
 const file = (path: string) => new Uint8Array(readFileSync(path)).buffer
 const FONTS = 'node_modules/@expo-google-fonts/arimo'
 const files = {
   regular: file(`${FONTS}/400Regular/Arimo_400Regular.ttf`),
   bold: file(`${FONTS}/700Bold/Arimo_700Bold.ttf`),
-  background: file('src/certificateBackground.pdf'),
+  background: file('src/certificates/certificateBackground.pdf'),
 }
 
 const team = (semester: string): CertificateItem => ({
