@@ -92,12 +92,12 @@ Prüffälle für die Tests:
 ## Event-Seite
 - Status: Entwurf (nur Admin und Redaktion) → Veröffentlicht. „Kommend“, „läuft“ und „vergangen“ ergeben sich aus dem Termin.
 - **Vorher:** Infos, „Ich bin dabei“ (bis zum Beginn widerrufbar, gibt keine Punkte), „In Kalender speichern“ (.ics, Europe/Berlin). Alle sehen die Anzahl der Zusagen, die Namen nur Admins. Hinweis, dass fotografiert wird.
-- **Danach:** Recap mit kurzem Text, bis zu 3 Bildern, Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Leeres wird nicht angezeigt.
+- **Danach:** Recap mit kurzem Text, bis zu 3 Bildern (klein nebeneinander, Antippen vergrößert), Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Leeres wird nicht angezeigt.
 - Bilder und Dokumente liegen im privaten Speicher. Bilder verkleinert der Browser vorher (längste Seite 1600 px, unter 400 KB, ohne Metadaten). Dokumente nur PDF bis 10 MB, vorher bestätigen, dass wir sie weitergeben dürfen.
 - Löschen entfernt Dateien auch aus dem Speicher.
 
 ## Ansichten
-- Leiste unten: Start (nächstes Event, Punktestand, letzter Recap) · Events · Meine Punkte · Verein (Ansprechpartner, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“.
+- Leiste unten: Start (oben Punktzahl, dann laufendes und nächstes Event, letzter Recap) · Events · Meine Punkte · Verein (Ansprechpartner, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“.
 - **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen, Zertifikate mit Status und Download des unterschriebenen Scans.
 - **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
@@ -111,7 +111,7 @@ Prüffälle für die Tests:
 
 ## Gestaltung
 - Schrift Arial. Blau #1B3A5C für Überschriften und Schaltflächen, Text #14171A, Flächen und Linien #C6CED6.
-- Rot #A8232F nur für Struktur (Nummern, schmale Balken), nie für Text oder Flächen.
+- Rot #A8232F nur für Struktur (Nummern, schmale Balken, feiner Rahmen um Bilder), nie für Text oder Flächen.
 - Ansprache per Du, kurz und klar. Optimiert für das Handy.
 - Name: Business Club Zwickau. Das Logo liefere ich als SVG nach.
 

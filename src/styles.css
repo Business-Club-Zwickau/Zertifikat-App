@@ -382,9 +382,27 @@ summary {
   margin: 0;
 }
 
+.score {
+  margin: 1rem 0;
+}
+
+.score h2,
+.score p {
+  margin: 0.25rem 0;
+}
+
+.score-number {
+  color: var(--blue);
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+/* Side by side; a single image stays small as well. */
 .gallery {
   display: grid;
-  gap: 1rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 12rem);
+  gap: 0.75rem;
   margin: 1rem 0;
 }
 
@@ -392,11 +410,39 @@ summary {
   margin: 0;
 }
 
-.gallery img {
+/* A fine red line around the image, with some white in between. */
+.thumbnail {
+  min-height: 0;
+  margin: 0;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid var(--red);
+}
+
+.thumbnail img {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.large-image {
+  max-width: min(60rem, calc(100vw - 1rem));
+  padding: 0.5rem;
+  border: 1px solid var(--red);
   border-radius: 4px;
+}
+
+.large-image::backdrop {
+  background: rgb(20 23 26 / 80%);
+}
+
+.large-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
 }
 
 /* The beginning of a longer text */

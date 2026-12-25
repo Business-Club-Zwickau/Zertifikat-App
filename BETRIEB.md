@@ -99,7 +99,7 @@ Sobald jemand zugesagt hat, lässt sich das Event nicht mehr in den Entwurf zur�
 
 Mitglieder sehen den Recap, sobald das Event vorbei ist. Leeres wird nicht angezeigt.
 
-**Jemand möchte nicht auf einem Bild sein:** Event öffnen → „Bild löschen“. Das Bild ist sofort weg, auch aus dem Speicher.
+**Jemand möchte nicht auf einem Bild sein:** Event öffnen → „Löschen“ unter dem Bild. Das Bild ist sofort weg, auch aus dem Speicher.
 
 ## Testkonten, bis der Mailversand läuft
 Nur zum Ausprobieren, mit erfundenen Namen:

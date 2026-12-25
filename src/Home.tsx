@@ -4,7 +4,6 @@ import { AdminArea, managedPages } from './admin/AdminArea'
 import { ClubPage } from './ClubPage'
 import { EventPage } from './EventPage'
 import { EventsPage } from './EventsPage'
-import { InstallHint } from './InstallHint'
 import { MemberView } from './MemberView'
 import { Pending } from './Pending'
 import { QrScanner } from './QrScanner'
@@ -83,12 +82,7 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
       case 'verein':
         return <ClubPage canEdit={role === 'admin'} />
       default:
-        return (
-          <>
-            <InstallHint />
-            <StartPage memberId={id} name={name} scanButton={scanButton} />
-          </>
-        )
+        return <StartPage memberId={id} name={name} scanButton={scanButton} />
     }
   }
 

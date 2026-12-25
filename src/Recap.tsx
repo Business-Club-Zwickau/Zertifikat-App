@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { downloadDocument, loadImageUrls, type EventFile } from './content'
 import type { ClubEvent } from './events'
 import { ActionButton } from './forms'
@@ -27,22 +28,41 @@ const loadUrls = (paths: string) => loadImageUrls(paths.split(' '))
 
 type ImagesProps = { files: EventFile[]; label: string; onDelete?: (file: EventFile) => Promise<void> }
 
-/** Use the paths as "key". */
+/** Small images, a tap shows one of them large. Use the paths as "key". */
 export function Images({ files, label, onDelete }: ImagesProps) {
   const { state, reload } = useLoad(loadUrls, files.map((file) => file.path).join(' '))
+  const [large, setLarge] = useState<number>()
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
+  const describe = (index: number) => `${label}, Bild ${index + 1}`
   return (
     <div className="gallery">
       {files.map((file, index) => (
         <figure key={file.id}>
-          <img src={state.data[index]} alt={`${label}, Bild ${index + 1}`} />
+          <button type="button" className="thumbnail" aria-label={`${describe(index)} vergrößern`} onClick={() => setLarge(index)}>
+            <img src={state.data[index]} alt={describe(index)} />
+          </button>
           {onDelete && (
             <ActionButton small onClick={() => onDelete(file)}>
-              Bild löschen
+              Löschen
             </ActionButton>
           )}
         </figure>
       ))}
+      {large !== undefined && (
+        <dialog
+          className="large-image"
+          ref={(dialog) => {
+            if (dialog && !dialog.open) dialog.showModal()
+          }}
+          onClose={() => setLarge(undefined)}
+          onClick={() => setLarge(undefined)}
+        >
+          <img src={state.data[large]} alt={describe(large)} />
+          <button type="button" className="secondary">
+            Schließen
+          </button>
+        </dialog>
+      )}
     </div>
   )
 }
