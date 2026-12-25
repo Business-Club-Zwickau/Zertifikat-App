@@ -3,8 +3,8 @@
 project_id = "zertifikat-app"
 
 [auth]
-# Adresse der App. Vor der Veröffentlichung durch die echte Adresse ersetzen.
-site_url = "http://localhost:5173"
+# Adresse der App, kommt aus der Datei .env.
+site_url = "env(APP_URL)"
 additional_redirect_urls = ["http://localhost:5173/**"]
 
 # Erst einschalten, wenn der eigene Mailserver (SMTP) eingerichtet ist:
