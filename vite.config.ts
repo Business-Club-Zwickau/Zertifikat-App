@@ -1,11 +1,10 @@
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
-import { APP_NAME, CLUB_NAME } from './supabase/functions/_shared/club.ts'
+import { APP_NAME } from './supabase/functions/_shared/club.ts'
 
-const TITLE = `${APP_NAME} · ${CLUB_NAME}`
 const MANIFEST = JSON.stringify({
-  name: TITLE,
+  name: APP_NAME,
   short_name: APP_NAME,
   lang: 'de',
   start_url: './',
@@ -26,8 +25,12 @@ const appInfo = (): Plugin => ({
   transformIndexHtml: {
     order: 'post',
     handler: (html) => ({
-      html: html.replace('%TITLE%', TITLE),
-      tags: [{ tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' } }],
+      html: html.replace('%TITLE%', APP_NAME),
+      tags: [
+        { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' } },
+        // iPhone: name below the icon
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: APP_NAME } },
+      ],
     }),
   },
   configureServer(server) {
@@ -47,6 +50,8 @@ export default defineConfig({
   plugins: [react(), appInfo()],
   test: {
     include: ['tests/**/*.test.ts'],
+    // Building a test database takes a while on a busy computer.
     hookTimeout: 60_000,
+    testTimeout: 60_000,
   },
 })

@@ -1,16 +1,10 @@
-import {
-  APP_NAME,
-  CLUB_ADDRESS,
-  CLUB_EMAIL,
-  CLUB_LEGAL_NAME,
-  PRIVACY_DATE,
-} from '../../supabase/functions/_shared/club'
+import { CLUB_ADDRESS, CLUB_EMAIL, CLUB_LEGAL_NAME, PRIVACY_DATE } from '../../supabase/functions/_shared/club'
 import { Page, Panel } from '../shared/ui'
 
 /** The periods named here are the ones in the table "retention_periods". Change both together. */
 export function Privacy() {
   return (
-    <Page title={`Datenschutzerklärung der ${APP_NAME}`} back={{ href: '#', label: 'Zurück zur App' }}>
+    <Page title="Datenschutzerklärung der Mitglieder-App" back={{ href: '#', label: 'Zurück zur App' }}>
       {!PRIVACY_DATE && (
         <p role="note">
           <strong>Entwurf:</strong> Der Vorstand prüft diesen Text vor dem Start.

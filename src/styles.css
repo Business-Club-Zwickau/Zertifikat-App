@@ -53,18 +53,8 @@ body {
   height: 2.875rem;
 }
 
-.brand strong,
-.brand small {
-  display: block;
-}
-
 .brand strong {
-  font-size: 1.0625rem;
-}
-
-.brand small {
-  font-size: 0.8125rem;
-  opacity: 0.85;
+  font-size: 1.125rem;
 }
 
 main {

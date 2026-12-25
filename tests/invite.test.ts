@@ -44,7 +44,7 @@ it('Fehler beim Versand werden erklärt', async () => {
 it.each(['invite', 'recovery'])('Mailvorlage %s: richtiger Name, Link mit Zwischenschritt und Code', (type) => {
   const html = readFileSync(`supabase/templates/${type}.html`, 'utf8')
   expect(html).toContain(CLUB_NAME)
-  expect(html).toContain(APP_NAME)
+  expect(html).toContain(`App „${APP_NAME}“`)
   expect(html).toContain(`{{ .RedirectTo }}#token_hash={{ .TokenHash }}&type=${type}`)
   expect(html).toContain('{{ .Token }}')
   // This link would be used up by mail servers that open it in advance.

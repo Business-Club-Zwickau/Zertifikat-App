@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
-import { APP_NAME, CLUB_NAME } from '../supabase/functions/_shared/club'
+import { CLUB_NAME } from '../supabase/functions/_shared/club'
 import { concernsThisTab } from './account/session'
 import { SignIn } from './account/SignIn'
 import { CheckIn, useScan } from './checkin/CheckIn'
@@ -41,10 +41,7 @@ export function App() {
       <header className="bar">
         <a className="brand" href="#">
           <img src={logo} alt="" />
-          <span>
-            <strong>{CLUB_NAME}</strong>
-            <small>{APP_NAME}</small>
-          </span>
+          <strong>{CLUB_NAME}</strong>
         </a>
       </header>
       <main className={signedOut && !legalPage ? 'narrow' : undefined}>

@@ -128,7 +128,7 @@ Prüffälle für die Tests:
 - Schrift Arial. Blau #1B3A5C für Überschriften und Schaltflächen, Text #14171A, Flächen und Linien #C6CED6.
 - Rot #A8232F nur für Struktur (Nummern, schmale Balken, feiner Rahmen um Bilder), nie für Text oder Flächen.
 - Ansprache per Du, kurz und klar. Optimiert für das Handy.
-- Name: Business Club Zwickau. Logo: weißer Schwan mit rotem Schnabel auf Blau (`src/logo.svg`).
+- Verein: Business Club Zwickau. Die App heißt „Business Club“ (Startbildschirm, Browser-Tab, Mails), die Kopfzeile zeigt den Vereinsnamen. Logo: weißer Schwan mit rotem Schnabel auf Blau (`src/logo.svg`).
 
 ## Übergabe
 - `README.md`: Einstieg, einrichten, lokal starten, Migrationen einspielen, veröffentlichen.

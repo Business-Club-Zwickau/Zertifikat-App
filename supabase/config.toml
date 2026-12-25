@@ -25,8 +25,8 @@ verify_jwt = false
 # Erst einschalten, wenn der eigene Mailserver (SMTP) eingerichtet ist:
 # Ohne ihn lässt Supabase keine eigenen Mail-Texte zu.
 # [auth.email.template.invite]
-# subject = "Deine Einladung zur Mitglieder-App"
+# subject = "Deine Einladung zur App „Business Club“"
 # content_path = "./supabase/templates/invite.html"
 # [auth.email.template.recovery]
-# subject = "Neues Passwort für die Mitglieder-App"
+# subject = "Neues Passwort für die App „Business Club“"
 # content_path = "./supabase/templates/recovery.html"
