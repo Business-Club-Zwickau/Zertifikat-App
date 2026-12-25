@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { describeError } from './errors'
 import { formatPoints } from './format'
 import { supabase } from './supabase'
@@ -6,7 +6,8 @@ import { supabase } from './supabase'
 /*
  * The QR code opens the app with "?c=<code>". The code is exchanged at once
  * for a ticket "?t=<ticket>", which stays in the address during sign-in, so
- * that the link in the mail leads back to it.
+ * that a link in a mail leads back to it. The scanner inside the app hands
+ * over the code directly.
  */
 const params = new URLSearchParams(window.location.search)
 const code = params.get('c')
@@ -20,7 +21,9 @@ function keepInAddress(ticket?: string) {
   window.history.replaceState(null, '', url)
 }
 
-async function exchange(scannedCode: string) {
+export type Scan = { ticket?: string; error?: string }
+
+async function exchange(scannedCode: string): Promise<Scan> {
   try {
     const { data } = await supabase.rpc('scan_checkin_code', { p_code: scannedCode }).throwOnError()
     keepInAddress(data as string)
@@ -31,18 +34,20 @@ async function exchange(scannedCode: string) {
   }
 }
 
-export type Scan = { ticket?: string; error?: string }
-
 // Once per page load, not per rendering.
-const firstScan: Promise<Scan> = code ? exchange(code) : Promise.resolve({ ticket: ticketFromAddress ?? undefined })
+const firstScan = code ? exchange(code) : undefined
 
-/** undefined while a scanned code is being checked. */
+/** "scan" is undefined while a scanned code is being checked. */
 export function useScan() {
   const [scan, setScan] = useState<Scan | undefined>(code ? undefined : { ticket: ticketFromAddress ?? undefined })
   useEffect(() => {
-    if (code) firstScan.then(setScan)
+    firstScan?.then(setScan)
   }, [])
-  return { scan, finishScan: () => setScan({}) }
+  const startScan = useCallback((scannedCode: string) => {
+    setScan(undefined)
+    exchange(scannedCode).then(setScan)
+  }, [])
+  return { scan, startScan }
 }
 
 type Result = { title: string; points: number; already_checked_in: boolean }
@@ -63,8 +68,8 @@ function redeem(ticket: string) {
 
 type Outcome = { text: string; failed: boolean; canRetry?: boolean }
 
-/** Checks the signed-in member in, then shows the rest of the app. */
-export function CheckIn({ scan, onFinished, children }: { scan: Scan; onFinished: () => void; children: ReactNode }) {
+/** Checks the signed-in member in and says how it went. Use the ticket as "key". */
+export function CheckIn({ scan, onCheckedIn }: { scan: Scan; onCheckedIn: () => void }) {
   const { ticket, error } = scan
   const [outcome, setOutcome] = useState<Outcome | undefined>(error ? { text: error, failed: true } : undefined)
   const [attempt, setAttempt] = useState(0)
@@ -75,16 +80,15 @@ export function CheckIn({ scan, onFinished, children }: { scan: Scan; onFinished
     const finish = (next: Outcome) => {
       if (!current) return
       setOutcome(next)
-      if (next.canRetry) return
-      keepInAddress()
-      onFinished()
+      if (!next.canRetry) keepInAddress()
+      if (!next.failed) onCheckedIn()
     }
     redeem(ticket).then(
       ({ title, points, already_checked_in }) =>
         finish({
           text: already_checked_in
             ? `Du bist bei „${title}“ schon eingecheckt.`
-            : `Eingecheckt bei „${title}“. Du bekommst ${formatPoints(points)}.`,
+            : `Du bist bei „${title}“ eingecheckt, +${formatPoints(points)}.`,
           failed: false,
         }),
       (reason) => {
@@ -97,13 +101,14 @@ export function CheckIn({ scan, onFinished, children }: { scan: Scan; onFinished
     return () => {
       current = false
     }
-  }, [ticket, attempt])
+  }, [ticket, attempt, onCheckedIn])
 
   if (ticket && !outcome) return <p>Dein Check-in wird eingetragen …</p>
+  if (!outcome) return null
   return (
     <>
-      {outcome && <p role={outcome.failed ? 'alert' : 'status'}>{outcome.text}</p>}
-      {outcome?.canRetry && (
+      <p role={outcome.failed ? 'alert' : 'status'}>{outcome.text}</p>
+      {outcome.canRetry && (
         <button
           onClick={() => {
             setOutcome(undefined)
@@ -113,7 +118,6 @@ export function CheckIn({ scan, onFinished, children }: { scan: Scan; onFinished
           Check-in noch einmal versuchen
         </button>
       )}
-      {children}
     </>
   )
 }

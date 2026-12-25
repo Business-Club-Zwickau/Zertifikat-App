@@ -43,8 +43,8 @@ export function SelectField({ label, name, options, placeholder = 'Bitte wählen
 
 type ActionFormProps = {
   submitLabel: string
-  /** Receives a reader for the trimmed field values. */
-  onSubmit: (value: (name: string) => string) => Promise<void>
+  /** Receives a reader for the trimmed values and one for exactly what was typed. */
+  onSubmit: (value: (name: string) => string, raw: (name: string) => string) => Promise<void>
   success: string
   /** Empty the form after success, for forms that create something. */
   resetAfter?: boolean
@@ -62,9 +62,10 @@ export function ActionForm({ submitLabel, onSubmit, success, resetAfter, childre
     setBusy(true)
     setMessage(undefined)
     try {
-      await onSubmit((name) => String(data.get(name) ?? '').trim())
+      const raw = (name: string) => String(data.get(name) ?? '')
+      await onSubmit((name) => raw(name).trim(), raw)
       if (resetAfter) form.reset()
-      setMessage({ text: success, failed: false })
+      if (success) setMessage({ text: success, failed: false })
     } catch (error) {
       setMessage({ text: describeError(error), failed: true })
     }

@@ -1,33 +1,41 @@
 import type { Session } from '@supabase/supabase-js'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { APP_NAME, CLUB_NAME } from '../supabase/functions/_shared/club'
 import { CheckIn, useScan } from './CheckIn'
 import { Home } from './Home'
 import { Privacy } from './Privacy'
 import { SignIn } from './SignIn'
-import { supabase } from './supabase'
+import { cameForPassword, mailLink, supabase } from './supabase'
 import { useHash } from './useHash'
 
 export function App() {
   // undefined: not known yet, null: signed out
   const [session, setSession] = useState<Session | null>()
+  const [passwordDue, setPasswordDue] = useState(cameForPassword)
+  const [link, setLink] = useState(mailLink)
+  const [checkIns, setCheckIns] = useState(0)
   const hash = useHash()
-  const { scan, finishScan } = useScan()
+  const { scan, startScan } = useScan()
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
     return () => data.subscription.unsubscribe()
   }, [])
+  const countCheckIn = useCallback(() => setCheckIns((count) => count + 1), [])
+
+  // A mail link is redeemed first, even if someone is still signed in here.
+  const signedOut = session === null || (session !== undefined && link !== undefined)
 
   return (
     <main>
-      <p className="club">Business Club Zwickau</p>
-      <h1>Punkte-App</h1>
+      <p className="club">{CLUB_NAME}</p>
+      <h1>{APP_NAME}</h1>
       {hash === 'datenschutz' ? (
         <Privacy />
       ) : (
         <>
           {(session === undefined || !scan) && <p>Einen Moment …</p>}
-          {session === null && scan && (
+          {signedOut && scan && (
             <>
               {scan.error && <p role="alert">{scan.error}</p>}
               {scan.ticket && (
@@ -35,13 +43,29 @@ export function App() {
                   Scan erkannt. Melde dich innerhalb von 15 Minuten an, dann wird dein Check-in eingetragen.
                 </p>
               )}
-              <SignIn />
+              <SignIn
+                link={link}
+                onLeaveLink={() => setLink(undefined)}
+                onPasswordDue={() => {
+                  setPasswordDue(true)
+                  setLink(undefined)
+                }}
+              />
             </>
           )}
-          {session && scan && (
-            <CheckIn key={session.user.id} scan={scan} onFinished={finishScan}>
-              <Home userId={session.user.id} hash={hash} />
-            </CheckIn>
+          {session && !signedOut && (
+            <>
+              {scan && <CheckIn key={`${session.user.id} ${scan.ticket ?? scan.error}`} scan={scan} onCheckedIn={countCheckIn} />}
+              <Home
+                key={session.user.id}
+                user={session.user}
+                hash={hash}
+                passwordDue={passwordDue}
+                onPasswordSet={() => setPasswordDue(false)}
+                checkIns={checkIns}
+                onScan={startScan}
+              />
+            </>
           )}
           <footer>
             <a href="#datenschutz">Datenschutz</a>

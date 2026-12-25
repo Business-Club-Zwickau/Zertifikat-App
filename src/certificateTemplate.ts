@@ -1,5 +1,6 @@
 import fontkit from '@pdf-lib/fontkit'
 import { PDFDocument, rgb, type PDFFont } from 'pdf-lib'
+import { CLUB_NAME } from '../supabase/functions/_shared/club'
 import { formatDate } from './format'
 
 export type CertificateData = {
@@ -26,11 +27,11 @@ const LINE = rgb(0xc6 / 255, 0xce / 255, 0xd6 / 255)
 type Line = { text: string; y: number; size: number; bold?: boolean; color?: typeof TEXT }
 
 const lines = (data: CertificateData): Line[] => [
-  { text: 'Business Club Zwickau', y: 35, size: 16, bold: true, color: BLUE },
+  { text: CLUB_NAME, y: 35, size: 16, bold: true, color: BLUE },
   { text: 'Zertifikat', y: 85, size: 44, bold: true, color: BLUE },
   { text: 'Mitglied mit besonderem Engagement', y: 100, size: 18, color: BLUE },
   { text: data.name, y: 135, size: 28, bold: true },
-  { text: 'hat sich im Business Club Zwickau besonders engagiert', y: 151, size: 13 },
+  { text: `hat sich im ${CLUB_NAME} besonders engagiert`, y: 151, size: 13 },
   { text: 'und dafür 100 Punkte gesammelt:', y: 158, size: 13 },
   { text: `${data.contributionUsed} Punkte aus Mitarbeit im Verein`, y: 171, size: 13, bold: true },
   { text: `${data.attendanceUsed} Punkte aus der Teilnahme an Veranstaltungen`, y: 178, size: 13, bold: true },
@@ -64,7 +65,7 @@ export async function drawCertificate(data: CertificateData, fonts: { regular: A
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(fontkit)
   pdf.setTitle(`Zertifikat Nr. ${data.number}`)
-  pdf.setAuthor('Business Club Zwickau')
+  pdf.setAuthor(CLUB_NAME)
   // Whole fonts: pdf-lib's subsetting drops letters from this font.
   const regular = await pdf.embedFont(fonts.regular)
   const bold = await pdf.embedFont(fonts.bold)

@@ -1,9 +1,10 @@
 import { deleteScansOfMember } from '../certificateScans'
+import { useState } from 'react'
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { MemberView } from '../MemberView'
 import { Pending } from '../Pending'
-import { supabase } from '../supabase'
+import { appAddress, supabase } from '../supabase'
 import { useLoad } from '../useLoad'
 
 type Member = {
@@ -39,10 +40,24 @@ async function deleteMember(id: string) {
   await supabase.from('members').delete().eq('id', id).throwOnError()
 }
 
+type InviteAnswer = { sent?: 'invitation' | 'reset'; error?: string }
+
+/** Sends an invitation, or a link for a new password to members who have an account. */
+async function invite(memberId: string) {
+  const { data, error } = await supabase.functions.invoke<InviteAnswer>('invite-member', {
+    body: { member_id: memberId, redirect_to: appAddress() },
+  })
+  if (!error) return data?.sent
+  // Refusals come with a German explanation in the answer.
+  const answer: InviteAnswer | undefined = await (error.context as Response | undefined)?.json?.().catch(() => undefined)
+  throw answer?.error ? new InputError(answer.error) : error
+}
+
 const signOut = () => supabase.auth.signOut({ scope: 'local' })
 
 export function MemberPage({ memberId, ownId }: { memberId: string; ownId: string }) {
   const { state, reload } = useLoad(loadMember, memberId)
+  const [sent, setSent] = useState('')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
   const back = <a href="#mitglieder">Zurück zu allen Mitgliedern</a>
@@ -58,23 +73,27 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
         {!member.active
           ? 'Deaktiviert: kann sich nicht anmelden, die Punkte bleiben gespeichert.'
           : member.auth_user_id
-            ? 'Aktiv, war schon angemeldet oder eingeladen.'
+            ? 'Aktiv und eingeladen.'
             : 'Aktiv, noch nicht eingeladen.'}
       </p>
       {member.active && !isSelf && (
-        <ActionButton
-          success={`Der Anmeldelink ist unterwegs an ${member.email}.`}
-          onClick={async () => {
-            const { error } = await supabase.auth.signInWithOtp({
-              email: member.email,
-              options: { emailRedirectTo: window.location.origin + window.location.pathname },
-            })
-            if (error) throw error
-            reload()
-          }}
-        >
-          Anmeldelink schicken
-        </ActionButton>
+        <>
+          <ActionButton
+            onClick={async () => {
+              setSent('')
+              const kind = await invite(member.id)
+              setSent(
+                kind === 'reset'
+                  ? `Ein Link für ein neues Passwort ist unterwegs an ${member.email}.`
+                  : `Die Einladung ist unterwegs an ${member.email}.`,
+              )
+              reload()
+            }}
+          >
+            {member.auth_user_id ? 'Neuen Link schicken' : 'Einladen'}
+          </ActionButton>
+          {sent && <p role="status">{sent}</p>}
+        </>
       )}
 
       <MemberView memberId={member.id} own={false} />

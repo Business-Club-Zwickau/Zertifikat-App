@@ -6,12 +6,23 @@ project_id = "zertifikat-app"
 # Adresse der App, kommt aus der Datei .env.
 site_url = "env(APP_URL)"
 additional_redirect_urls = ["http://localhost:5173/**"]
+# Konten entstehen nur durch eine Einladung. Nie einschalten: Sonst könnte jemand
+# die Adresse eines Mitglieds mit einem eigenen Passwort belegen.
+enable_signup = false
+minimum_password_length = 10
+
+[auth.email]
+otp_length = 6
+
+[functions.invite-member]
+# Die Funktion prüft selbst, wer sie aufruft.
+verify_jwt = false
 
 # Erst einschalten, wenn der eigene Mailserver (SMTP) eingerichtet ist:
 # Ohne ihn lässt Supabase keine eigenen Mail-Texte zu.
-# [auth.email.template.confirmation]
-# subject = "Deine Anmeldung bei der Punkte-App"
-# content_path = "./supabase/templates/sign_in.html"
-# [auth.email.template.magic_link]
-# subject = "Deine Anmeldung bei der Punkte-App"
-# content_path = "./supabase/templates/sign_in.html"
+# [auth.email.template.invite]
+# subject = "Deine Einladung zur Mitglieder-App"
+# content_path = "./supabase/templates/invite.html"
+# [auth.email.template.recovery]
+# subject = "Neues Passwort für die Mitglieder-App"
+# content_path = "./supabase/templates/recovery.html"

@@ -1,3 +1,4 @@
+import { CLUB_NAME } from '../_shared/club.ts'
 import { describeNotification, type NotificationKind } from '../_shared/notifications.ts'
 
 export type PendingNotification = {
@@ -24,10 +25,10 @@ export async function sendNotifications(
       method: 'POST',
       headers: { 'api-key': settings.apiKey, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
-        sender: { name: 'Business Club Zwickau', email: settings.senderEmail },
+        sender: { name: CLUB_NAME, email: settings.senderEmail },
         to: [{ email: member.email, name: member.name }],
         subject,
-        textContent: `Hallo ${member.name},\n\n${text}\n\n${settings.appUrl}\n\nBusiness Club Zwickau`,
+        textContent: `Hallo ${member.name},\n\n${text}\n\n${settings.appUrl}\n\n${CLUB_NAME}`,
       }),
     }).catch(() => null)
     if (response?.ok) {

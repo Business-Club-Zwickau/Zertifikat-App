@@ -1,28 +1,43 @@
-# Bauplan: Punkte-App Business Club Zwickau
+# Bauplan: Mitglieder-App Business Club Zwickau
 
 ## Ziel
-Eine Web-App, in der Mitglieder Punkte für das Zertifikat „Mitglied mit besonderem Engagement“ sammeln und ihren Punktestand sehen. Teilnahmen erfassen sie selbst per QR-Code bei Veranstaltungen. Mitarbeit und Sonderfälle trägt der Vorstand ein. Die App muss von einem Nachfolger nach kurzer Einweisung allein betrieben werden können.
+Die kleine Mitglieder-App des Business Club Zwickau. Kern ist die Veranstaltung: Info, Zusage, Check-in, Recap, Bilder und Dokumente hängen an einer Event-Seite. Dazu sammeln Mitglieder Punkte für das Zertifikat „Mitglied mit besonderem Engagement“ und sehen ihren Punktestand. Teilnahmen erfassen sie selbst per QR-Code, Mitarbeit und Sonderfälle trägt der Vorstand ein. Die App muss von einem Nachfolger nach kurzer Einweisung allein betrieben werden können.
 
 ## Arbeitsweise für Claude Code
 - Lies diese Datei vollständig. Schlag zuerst einen Plan in Schritten vor und warte auf meine Freigabe.
 - Baue in kleinen Schritten. Nach jedem Schritt: Git-Commit mit deutscher Nachricht, kurze Zusammenfassung, was ich testen kann.
-- Reihenfolge: 1. Datenmodell und Punkteregeln mit Tests · 2. Anmeldung · 3. Mitgliederansicht · 4. Verwaltung · 5. QR-Check-in · 6. Zertifikat und Export · 7. Dokumentation.
+- Stufen: 1. Anmeldung · 2. Struktur und Events · 3. Recap · 4. Verein · 5. Abschluss (Rechte, Texte, Anleitungen). Punkte, Check-in und Zertifikat waren vorher fertig.
+- Nach jeder Stufe: Tests, Commit, hochladen, `STAND.md` aktualisieren. Neue Ideen nur in `STAND.md` unter „Später“ notieren.
+- Datenbankänderungen nur als neue Migrationen, ohne vorhandene Daten zu löschen.
 - Code und Variablennamen Englisch, Oberfläche und Dokumentation Deutsch.
 - Frag nach, bevor du neue Dienste, Bibliotheken mit Kosten oder Konten einführst.
 
 ## Technik
 - Web-App (PWA), statisch auslieferbar, tauglich für GitHub Pages. Kein App-Store.
 - Vite, React, TypeScript. Möglichst wenige Abhängigkeiten.
-- Supabase: Postgres-Datenbank, Anmeldung nur per E-Mail-Link (Magic Link), keine Passwörter, Row Level Security auf allen Tabellen. Region EU.
+- Supabase: Postgres-Datenbank, Anmeldung mit E-Mail und Passwort (siehe Anmeldung), Row Level Security auf allen Tabellen. Region EU.
 - Datenbankschema ausschließlich als Migrationen im Ordner `supabase/migrations`, damit es sich später in ein neues Projekt einspielen lässt.
 - Kein Docker. Entwickelt wird direkt gegen das Supabase-Projekt in der Cloud (Free-Tarif, vor dem Start nur Testdaten). Migrationen spielst du mit der Supabase CLI über `npx` ein; falls das nicht geht, gib mir das SQL zum Einfügen im Supabase-SQL-Editor.
-- Webadresse, Supabase-URL und öffentlicher Schlüssel nur als Umgebungsvariablen (`.env`, Vorlage `.env.example`). Keine Geheimnisse im Repository. Die Domain kommt später.
+- Webadresse, Supabase-URL und öffentlicher Schlüssel nur als Umgebungsvariablen (`.env`, Vorlage `.env.example`). Keine Geheimnisse im Repository. Die Domain kommt später (`UMZUG_DOMAIN.md`). Name von Verein und App stehen nur in `supabase/functions/_shared/club.ts`.
+- Das Repository ist öffentlich: WhatsApp-Link, Namen, Adressen, Bilder und Dokumente stehen nur in der Datenbank bzw. im Speicher, nie im Code, in Testdaten oder in Commits.
 - Kein Tracking, keine Analyse-Dienste, keine extern geladenen Schriften.
 
 ## Rollen
-- **Mitglied:** sieht nur die eigenen Daten, checkt bei Veranstaltungen ein, lädt eigene ausgestellte Zertifikate herunter. Kann kein Zertifikat selbst ausstellen.
-- **Admin (Vorstand):** legt Mitglieder und Veranstaltungen an, zeigt den QR-Code, trägt Mitarbeit und Sonderfälle ein, erstellt und storniert Zertifikate, lädt die unterschriebenen Scans hoch, exportiert Daten.
-- Mitglieder registrieren sich nicht selbst. Ein Admin legt sie mit Name und E-Mail an, sie bekommen einen Anmeldelink.
+- **Mitglied:** liest veröffentlichte Events und den Bereich „Verein“, sagt zu und ab, checkt ein, sieht nur die eigenen Punkte, lädt eigene ausgestellte Zertifikate herunter. Kann kein Zertifikat selbst ausstellen.
+- **Redaktion (Marketing-Team):** zusätzlich Event-Texte (Kurzinfo, Beschreibung, Ort, Ansprechpartner), Recaps, Bilder und Dokumente pflegen, Events veröffentlichen. Sieht keine Punkte, Zertifikate oder Zusagelisten anderer.
+- **Admin (Vorstand):** alles. Nur Admins legen Events an und bestimmen Titel, Art (Punktwert), Termin und Check-in-Fenster. Nur Admins vergeben Rollen, tragen Mitarbeit und Sonderfälle ein, erstellen und stornieren Zertifikate, laden Scans hoch, exportieren Daten und pflegen den Bereich „Verein“.
+- Diese Grenzen gelten in der Datenbank, nicht nur in der Oberfläche. Redaktionelle Inhalte (`event_details`) und punkterelevante Felder (`events`) sind deshalb getrennte Tabellen.
+
+## Anmeldung
+1. Ein Admin legt das Mitglied an und lädt es ein. Die Mail enthält einen Link und einen 6-stelligen Code.
+2. Beim ersten Öffnen vergibt das Mitglied selbst ein Passwort (mindestens 10 Zeichen). Admins können es in der App weder sehen noch festlegen.
+3. Danach Anmeldung mit E-Mail und Passwort. Das Gerät bleibt angemeldet, bis man sich abmeldet.
+4. „Passwort vergessen“ schickt Link und Code, danach neues Passwort.
+
+- Der Link führt auf eine Seite mit dem Knopf „Weiter“, erst dieser löst ihn ein, weil manche Mailserver Links vorab aufrufen.
+- Keine offene Registrierung, auch nicht über die Supabase-Schnittstelle (`enable_signup = false` in `supabase/config.toml`).
+- Eigene Mailtexte und der Code gehen erst mit eigenem Mailserver (Brevo). Bis dahin verschickt Supabase seine Standardmail.
+- „QR-Code scannen“ gibt es auch in der App, weil Browser und Startbildschirm-App auf dem iPhone getrennt angemeldet sind.
 
 ## Punkteregeln (verbindlich)
 | Mitarbeit je Semester | Punkte |
@@ -66,22 +81,32 @@ Prüffälle für die Tests:
 - Benachrichtigungen erscheinen vorerst nur in der App. E-Mails sind vorbereitet und werden später mit Brevo eingeschaltet (`supabase/functions/send-emails`). Alle Texte dazu stehen in `supabase/functions/_shared/notifications.ts`.
 
 ## QR-Check-in
-- Der Admin legt eine Veranstaltung an: Titel, Art (aus der Punktetabelle), Datum, Check-in-Fenster von–bis.
+- Der Admin legt eine Veranstaltung an: Titel, Art (aus der Punktetabelle), Beginn und Ende, Check-in-Fenster von–bis.
 - Während des Fensters zeigt die Admin-Ansicht einen QR-Code, der sich alle 30 Sekunden ändert.
-- Das Mitglied scannt mit der Handykamera, landet in der App (bei Bedarf erst Anmeldung per Link, danach zurück) und erhält die Punkte.
+- Der QR-Code funktioniert erst, wenn das Event veröffentlicht ist.
+- Das Mitglied scannt mit der Handykamera oder in der App (bei Bedarf erst Anmeldung, danach zurück), landet auf der Event-Seite und erhält die Punkte: „Du bist eingecheckt, +X Punkte“.
 - Die Prüfung von Fenster, Code und Doppel-Check-in passiert in der Datenbank (Funktion), nicht im Browser.
 - Die Admin-Ansicht zeigt live die Zahl der Check-ins, damit das Event-Team sie mit den Anwesenden vergleichen kann.
 - Der Admin kann Check-ins nachtragen und löschen, z. B. nach einer Papierliste.
 
+## Event-Seite
+- Status: Entwurf (nur Admin und Redaktion) → Veröffentlicht. „Kommend“, „läuft“ und „vergangen“ ergeben sich aus dem Termin.
+- **Vorher:** Infos, „Ich bin dabei“ (bis zum Beginn widerrufbar, gibt keine Punkte), „In Kalender speichern“ (.ics, Europe/Berlin). Alle sehen die Anzahl der Zusagen, die Namen nur Admins. Hinweis, dass fotografiert wird.
+- **Danach:** Recap mit kurzem Text, bis zu 3 Bildern, Dokumenten und optionalem Zusatztext mit Links, darunter das nächste kommende Event. Leeres wird nicht angezeigt.
+- Bilder und Dokumente liegen im privaten Speicher. Bilder verkleinert der Browser vorher (längste Seite 1600 px, unter 400 KB, ohne Metadaten). Dokumente nur PDF bis 10 MB, vorher bestätigen, dass wir sie weitergeben dürfen.
+- Löschen entfernt Dateien auch aus dem Speicher.
+
 ## Ansichten
+- Leiste unten: Start (nächstes Event, Punktestand, letzter Recap) · Events · Meine Punkte · Verein (Ansprechpartner, WhatsApp-Link, Dokumente). Admin und Redaktion zusätzlich „Verwalten“.
 - **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen, Zertifikate mit Status und Download des unterschriebenen Scans.
 - **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
+- Nicht bauen: Chat, Mitgliederverzeichnis, Beiträge und Zahlungen, Kommentare, Push-Nachrichten.
 
 ## Datenschutz
-- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu.
-- Jedes Mitglied sieht ausschließlich die eigenen Daten. Teste die Zugriffsregeln ausdrücklich.
-- Löschen eines Mitglieds entfernt alle seine Daten, auch die Scans.
+- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu, Zusagen, Event-Bilder und Dokumente, Ansprechpartner des Vereins.
+- Jedes Mitglied sieht ausschließlich die eigenen persönlichen Daten. Teste die Zugriffsregeln ausdrücklich.
+- Löschen eines Mitglieds entfernt alle seine Daten, auch Zusagen und Scans.
 - Eine Seite „Datenschutz“ mit Platzhaltertext, den der Vorstand ersetzt.
 
 ## Gestaltung
@@ -92,5 +117,6 @@ Prüffälle für die Tests:
 
 ## Übergabe
 - `README.md`: einrichten, lokal starten, Migrationen einspielen, veröffentlichen.
-- `BETRIEB.md` für Admins ohne Programmierkenntnisse: Mitglied anlegen, Veranstaltung anlegen und QR zeigen, Mitarbeit eintragen, Zertifikat ausstellen, Daten exportieren, Supabase-Projekt nach Pause wieder starten, was tun bei Fehlern.
-- Später als GitHub Action: Veröffentlichung auf GitHub Pages und ein Aufruf alle 3 Tage, damit das Supabase-Gratisprojekt nicht pausiert.
+- `UMZUG_DOMAIN.md`: Umstellung auf Vereinsdomain und Brevo.
+- `BETRIEB.md` (mit Abschnitt „Für die Redaktion“) für Admins ohne Programmierkenntnisse: Mitglied anlegen, Veranstaltung anlegen und QR zeigen, Mitarbeit eintragen, Zertifikat ausstellen, Daten exportieren, Supabase-Projekt nach Pause wieder starten, was tun bei Fehlern.
+- GitHub Actions: Veröffentlichung auf GitHub Pages und ein Aufruf alle 3 Tage, damit das Supabase-Gratisprojekt nicht pausiert.

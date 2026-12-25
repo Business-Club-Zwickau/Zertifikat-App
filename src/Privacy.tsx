@@ -1,3 +1,5 @@
+import { CLUB_NAME } from '../supabase/functions/_shared/club'
+
 export function Privacy() {
   return (
     <>
@@ -7,7 +9,7 @@ export function Privacy() {
         Datenschutzerklärung.
       </p>
       <h3>Verantwortlich</h3>
-      <p>Business Club Zwickau, [Anschrift], [E-Mail-Adresse]</p>
+      <p>{CLUB_NAME}, [Anschrift], [E-Mail-Adresse]</p>
       <h3>Welche Daten wir speichern</h3>
       <p>
         Deinen Namen, deine E-Mail-Adresse, deine Punkte und Buchungen sowie deine Zertifikate mit dem unterschriebenen

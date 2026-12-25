@@ -27,13 +27,20 @@ it('unbekannte und deaktivierte Adressen bekommen keine Anmeldung', async () => 
   await expect(signUp('inaktiv@example.org')).rejects.toThrow('keinem aktiven Mitglied')
 })
 
-it('erste Anmeldung wird mit dem Mitglied verknüpft, ohne Passwort', async () => {
+it('erste Anmeldung wird mit dem Mitglied verknüpft', async () => {
   await addMember('anna@example.org')
   const user = await signUp('Anna@example.org')
   expect((await member('anna@example.org')).auth_user_id).toBe(user.id)
-  expect(user.encrypted_password).toBe('')
-  const [changed] = await t.run(`update auth.users set encrypted_password = 'x' where id = $1 returning *`, [user.id])
-  expect(changed.encrypted_password).toBe('')
+  expect(user.encrypted_password).toBe('geheim')
+})
+
+it('nach einer Einladung ist ein eigenes Passwort fällig', async () => {
+  const { auth } = await t.addMember()
+  const due = async () => (await t.runAs(auth, 'select needs_password()'))[0].needs_password
+  expect(await due()).toBe(true)
+  await t.run(`update auth.users set encrypted_password = 'geheim' where id = $1`, [auth])
+  expect(await due()).toBe(false)
+  await expect(t.runAs(null, 'select needs_password()')).rejects.toThrow('permission denied')
 })
 
 it('niemand kann seine Anmeldung auf eine fremde Adresse umstellen', async () => {
