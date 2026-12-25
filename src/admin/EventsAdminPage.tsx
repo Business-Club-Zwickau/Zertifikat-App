@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { countRsvps } from '../EventParts'
-import { DETAIL_COLUMNS, sortEvents, type EventDetails } from '../events'
+import { deleteFilesOfEvent, type EventFile } from '../content'
+import { CONTENT_COLUMNS, hasRecap, phaseOf, sortEvents, type EventDetails } from '../events'
 import { InputError } from '../errors'
-import { ActionButton, ActionForm, Field, SelectField, TextField } from '../forms'
+import { ActionButton, ActionForm, Field, Fold, SelectField, TextField } from '../forms'
 import { formatDay, formatSpan, fromInputTime, toInputTime } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
 import { useLoad } from '../useLoad'
 import { byName, loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named, type PointValue } from './data'
+import { RecapEditor } from './RecapEditor'
 
 type AdminEvent = {
   id: string
@@ -19,10 +21,11 @@ type AdminEvent = {
   checkin_until: string
   type: { label: string }
   details: EventDetails
+  files: EventFile[]
 }
 
 const COLUMNS =
-  `id, title, point_key, starts_at, ends_at, checkin_from, checkin_until, type:point_values(label), details:event_details(${DETAIL_COLUMNS})` as const
+  `id, title, point_key, starts_at, ends_at, checkin_from, checkin_until, type:point_values(label), ${CONTENT_COLUMNS}` as const
 
 async function loadEvents() {
   const [events, types] = await Promise.all([
@@ -136,7 +139,7 @@ export function EventsAdminPage({ isAdmin }: { isAdmin: boolean }) {
 }
 
 async function loadEvent(id: string) {
-  const { data } = await supabase.from('events').select(COLUMNS).eq('id', id).maybeSingle<AdminEvent>().throwOnError()
+  const { data } = await supabase.from('events').select(COLUMNS).eq('id', id).order('created_at', { referencedTable: 'files' }).maybeSingle<AdminEvent>().throwOnError()
   return data
 }
 
@@ -172,8 +175,7 @@ export function EventAdminPage({ eventId, isAdmin }: { eventId: string; isAdmin:
         {details.published ? 'Zurück in den Entwurf' : 'Veröffentlichen'}
       </ActionButton>
 
-      <details open={!details.summary}>
-        <summary>Infos zum Event</summary>
+      <Fold title="Infos zum Event" startOpen={!details.summary}>
         <ActionForm
           submitLabel="Speichern"
           success="Gespeichert."
@@ -206,7 +208,11 @@ export function EventAdminPage({ eventId, isAdmin }: { eventId: string; isAdmin:
             hint="Name und Vereinsadresse, keine privaten Kontaktdaten."
           />
         </ActionForm>
-      </details>
+      </Fold>
+
+      <Fold title="Recap, Bilder und Dokumente" startOpen={phaseOf(event) === 'past' && !hasRecap(event)}>
+        <RecapEditor event={event} save={save} reload={reload} />
+      </Fold>
 
       {isAdmin && <AdminOnly event={event} reload={reload} />}
     </>
@@ -335,11 +341,18 @@ function AdminOnly({ event, reload: reloadEvent }: { event: AdminEvent; reload: 
 
       <details>
         <summary>Event löschen</summary>
-        <p>Das geht nur, solange es keine Check-ins gibt. Texte und Zusagen gehen dabei verloren.</p>
+        <p>Das geht nur, solange es keine Check-ins gibt. Texte, Bilder, Dokumente und Zusagen gehen dabei verloren.</p>
         <ActionButton
-          confirm={`„${event.title}“ mit allen Texten und Zusagen löschen?`}
+          confirm={`„${event.title}“ mit allen Texten, Bildern, Dokumenten und Zusagen löschen?`}
           onClick={async () => {
-            if (checkIns > 0) throw new InputError('Es gibt schon Check-ins. Lösche zuerst diese.')
+            // Asked anew, because the files are gone before the database can refuse.
+            const { count } = await supabase
+              .from('attendances')
+              .select('id', { count: 'exact', head: true })
+              .eq('event_id', event.id)
+              .throwOnError()
+            if (count) throw new InputError('Es gibt schon Check-ins. Lösche zuerst diese.')
+            await deleteFilesOfEvent(event.id)
             await supabase.from('events').delete().eq('id', event.id).throwOnError()
             window.location.hash = 'veranstaltungen'
           }}

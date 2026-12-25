@@ -1,11 +1,12 @@
 import { useCallback } from 'react'
 import { toCalendar } from './calendar'
-import { Rsvp } from './EventParts'
-import { loadEvent, phaseOf } from './events'
+import { NextEvent, Rsvp } from './EventParts'
+import { hasRecap, loadEvent, phaseOf } from './events'
 import { saveFile } from './files'
-import { ActionButton } from './forms'
+import { ActionButton, Fold } from './forms'
 import { formatPoints, formatSpan } from './format'
 import { Pending } from './Pending'
+import { LinkedText, Recap } from './Recap'
 import { useLoad } from './useLoad'
 
 type EventPageProps = { eventId: string; memberId: string; canEdit: boolean }
@@ -16,17 +17,15 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
   const back = <a href="#events">Zu allen Events</a>
-  const { event, checkIn, attending } = state.data
+  const { event, checkIn, attending, coming } = state.data
   if (!event) return <p>Dieses Event gibt es nicht oder es ist noch nicht veröffentlicht. {back}</p>
   const { details, type } = event
   const phase = phaseOf(event)
+  const showsRecap = phase === 'past' && hasRecap(event)
+  const next = phase === 'past' && coming.find((other) => phaseOf(other) === 'upcoming')
 
-  return (
+  const infos = (
     <>
-      <p>{back}</p>
-      {!details.published && <p role="note">Entwurf: Mitglieder sehen diese Seite noch nicht.</p>}
-      {checkIn && <p role="status">Du bist eingecheckt, +{formatPoints(checkIn.points)}.</p>}
-      <h2>{event.title}</h2>
       {details.summary && <p className="headline">{details.summary}</p>}
       <dl className="facts">
         <dt>Wann</dt>
@@ -51,7 +50,25 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
           </>
         )}
       </dl>
-      {details.description && <p className="text">{details.description}</p>}
+      {details.description && <LinkedText>{details.description}</LinkedText>}
+    </>
+  )
+
+  return (
+    <>
+      <p>{back}</p>
+      {!details.published && <p role="note">Entwurf: Mitglieder sehen diese Seite noch nicht.</p>}
+      {checkIn && <p role="status">Du bist eingecheckt, +{formatPoints(checkIn.points)}.</p>}
+      <h2>{event.title}</h2>
+      {showsRecap ? (
+        <>
+          <p className="hint">Rückblick · {formatSpan(event.starts_at, event.ends_at)}</p>
+          <Recap event={event} />
+          <Fold title="Infos zum Event">{infos}</Fold>
+        </>
+      ) : (
+        infos
+      )}
 
       {details.published && phase !== 'past' && (
         <>
@@ -72,6 +89,7 @@ export function EventPage({ eventId, memberId, canEdit }: EventPageProps) {
           </p>
         </>
       )}
+      {next && <NextEvent event={next} attending={attending.has(next.id)} onChange={reload} />}
       {canEdit && (
         <p>
           <a href={`#veranstaltungen/${event.id}`}>Bearbeiten</a>

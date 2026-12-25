@@ -1,3 +1,4 @@
+import type { EventFile } from './content'
 import { supabase } from './supabase'
 
 export type EventDetails = {
@@ -6,6 +7,8 @@ export type EventDetails = {
   description: string
   location: string
   contact: string
+  recap: string
+  recap_links: string
 }
 
 export type ClubEvent = {
@@ -16,12 +19,14 @@ export type ClubEvent = {
   rsvp_count: number
   type: { label: string; points: number }
   details: EventDetails
+  files: EventFile[]
 }
 
-export const DETAIL_COLUMNS = 'published, summary, description, location, contact'
+export const CONTENT_COLUMNS =
+  'details:event_details(published, summary, description, location, contact, recap, recap_links), files:event_files(id, kind, title, path, created_at)'
 
 const COLUMNS =
-  `id, title, starts_at, ends_at, rsvp_count, type:point_values(label, points), details:event_details(${DETAIL_COLUMNS})` as const
+  `id, title, starts_at, ends_at, rsvp_count, type:point_values(label, points), ${CONTENT_COLUMNS}` as const
 
 export type Phase = 'upcoming' | 'running' | 'past'
 
@@ -29,6 +34,9 @@ export function phaseOf(event: { starts_at: string; ends_at: string }, now = Dat
   if (Date.parse(event.ends_at) <= now) return 'past'
   return Date.parse(event.starts_at) <= now ? 'running' : 'upcoming'
 }
+
+export const hasRecap = ({ details, files }: Pick<ClubEvent, 'details' | 'files'>) =>
+  Boolean(details.recap || details.recap_links || files.length)
 
 /** Next event first, then the past ones, the latest first. */
 export function sortEvents<T extends { starts_at: string; ends_at: string }>(events: T[], now = Date.now()) {
@@ -46,6 +54,7 @@ export async function loadEvents(memberId: string) {
       .from('events')
       .select(COLUMNS)
       .order('starts_at', { ascending: false })
+      .order('created_at', { referencedTable: 'files' })
       .overrideTypes<ClubEvent[], { merge: false }>()
       .throwOnError(),
     loadOwnRsvps(memberId),
@@ -67,7 +76,13 @@ async function loadOwnRsvps(memberId: string) {
 
 export async function loadEvent(eventId: string, memberId: string) {
   const [event, checkIn, all] = await Promise.all([
-    supabase.from('events').select(COLUMNS).eq('id', eventId).maybeSingle<ClubEvent>().throwOnError(),
+    supabase
+      .from('events')
+      .select(COLUMNS)
+      .eq('id', eventId)
+      .order('created_at', { referencedTable: 'files' })
+      .maybeSingle<ClubEvent>()
+      .throwOnError(),
     supabase
       .from('attendances')
       .select('points')

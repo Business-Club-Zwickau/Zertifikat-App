@@ -95,7 +95,7 @@ describe('Unterschriebener Scan', () => {
   })
 
   it('der Speicher ist privat', async () => {
-    expect(await t.run('select public from storage.buckets')).toEqual([{ public: false }])
+    expect(await t.run("select public from storage.buckets where id = 'certificates'")).toEqual([{ public: false }])
   })
 })
 

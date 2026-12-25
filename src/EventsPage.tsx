@@ -1,5 +1,5 @@
 import { countRsvps } from './EventParts'
-import { loadEvents, phaseOf, type ClubEvent } from './events'
+import { hasRecap, loadEvents, phaseOf, type ClubEvent } from './events'
 import { formatSpan } from './format'
 import { Pending } from './Pending'
 import { useLoad } from './useLoad'
@@ -20,6 +20,7 @@ export function EventsPage({ memberId }: { memberId: string }) {
               <span className="hint">
                 {[formatSpan(event.starts_at, event.ends_at), event.details.location].filter(Boolean).join(' · ')}
               </span>
+              {phase === 'past' && hasRecap(event) && <span className="hint">Mit Recap</span>}
               {phase !== 'past' && (
                 <span className="hint">
                   {phase === 'running' && <strong>Läuft gerade · </strong>}

@@ -55,10 +55,27 @@ export function SelectField({ label, name, options, placeholder = 'Bitte wählen
   )
 }
 
+type FoldProps = { title: string; startOpen?: boolean; children: ReactNode }
+
+/** A part that opens on a tap. Only the first "startOpen" counts, saving does not close it. */
+export function Fold({ title, startOpen = false, children }: FoldProps) {
+  const [open] = useState(startOpen)
+  return (
+    <details open={open}>
+      <summary>{title}</summary>
+      {children}
+    </details>
+  )
+}
+
 type ActionFormProps = {
   submitLabel: string
-  /** Receives a reader for the trimmed values and one for exactly what was typed. */
-  onSubmit: (value: (name: string) => string, raw: (name: string) => string) => Promise<void>
+  /** Receives readers: for trimmed values, for exactly what was typed, for files. */
+  onSubmit: (
+    value: (name: string) => string,
+    raw: (name: string) => string,
+    file: (name: string) => File,
+  ) => Promise<void>
   success: string
   /** Empty the form after success, for forms that create something. */
   resetAfter?: boolean
@@ -77,7 +94,11 @@ export function ActionForm({ submitLabel, onSubmit, success, resetAfter, childre
     setMessage(undefined)
     try {
       const raw = (name: string) => String(data.get(name) ?? '')
-      await onSubmit((name) => raw(name).trim(), raw)
+      await onSubmit(
+        (name) => raw(name).trim(),
+        raw,
+        (name) => data.get(name) as File,
+      )
       if (resetAfter) form.reset()
       if (success) setMessage({ text: success, failed: false })
     } catch (error) {

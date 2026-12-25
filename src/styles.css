@@ -381,3 +381,28 @@ summary {
   min-height: 1.5rem;
   margin: 0;
 }
+
+.gallery {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.gallery figure {
+  margin: 0;
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* The beginning of a longer text */
+.preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NextEvent } from './EventParts'
-import { loadEvents, phaseOf } from './events'
-import { formatPoints } from './format'
+import { hasRecap, loadEvents, phaseOf } from './events'
+import { formatDay, formatPoints } from './format'
 import { Notifications } from './Notifications'
 import { Pending } from './Pending'
 import { supabase } from './supabase'
@@ -27,9 +27,10 @@ type StartPageProps = { memberId: string; name: string; scanButton: ReactNode }
 export function StartPage({ memberId, name, scanButton }: StartPageProps) {
   const { state, reload } = useLoad(loadStart, memberId)
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
-  const { coming, attending, balance } = state.data
+  const { coming, past, attending, balance } = state.data
   const running = coming.filter((event) => phaseOf(event) === 'running')
   const next = coming.find((event) => phaseOf(event) === 'upcoming')
+  const latest = past.find(hasRecap)
 
   return (
     <>
@@ -54,6 +55,16 @@ export function StartPage({ memberId, name, scanButton }: StartPageProps) {
           <a href="#punkte">Meine Punkte</a>
         </p>
       </section>
+      {latest && (
+        <section className="card">
+          <h2>Letzter Recap</h2>
+          <h3>
+            <a href={`#events/${latest.id}`}>{latest.title}</a>
+          </h3>
+          <p className="hint">{formatDay(latest.starts_at)}</p>
+          {latest.details.recap && <p className="preview">{latest.details.recap}</p>}
+        </section>
+      )}
     </>
   )
 }

@@ -6,6 +6,7 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - Punkte, QR-Check-in, Zertifikate, Export
 - **Stufe 1, Anmeldung:** eigenes Passwort, Einladung und „Passwort vergessen“ mit Link und Code, Scan-Knopf in der App, Hilfe für den Startbildschirm. Offene Registrierung ist gesperrt.
 - **Stufe 2, Struktur und Events:** Leiste unten, Rolle Redaktion, Event-Seiten mit Entwurf und Veröffentlichen, Zusage, Kalender-Datei, Startseite, Check-in führt auf die Event-Seite.
+- **Stufe 3, Recap:** Text, bis zu 3 Bilder (im Browser verkleinert, ohne Aufnahmeort), Dokumente als PDF, Links, nächstes Event darunter, letzter Recap auf der Startseite.
 
 ## Offen
 - Einladungsfunktion bei Supabase hochladen: `npx supabase functions deploy invite-member --use-api`. Bis dahin meldet „Einladen“ einen Fehler.
