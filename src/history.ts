@@ -28,13 +28,21 @@ export type HistoryEntry = {
 
 const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ')
 
-/** All bookings of a member, newest first. */
-export function buildHistory(contributions: Contribution[], attendances: Attendance[]): HistoryEntry[] {
-  const best = new Map<string, Contribution>()
+type CountingEntry = { id: string; points: number; semester: { id: string } }
+
+/** Ids of one member's contributions that count: the best role of each semester (rule 2). */
+export function countingIds(contributions: CountingEntry[]): Set<string> {
+  const best = new Map<string, CountingEntry>()
   for (const entry of contributions) {
     const previous = best.get(entry.semester.id)
     if (!previous || entry.points > previous.points) best.set(entry.semester.id, entry)
   }
+  return new Set([...best.values()].map((entry) => entry.id))
+}
+
+/** All bookings of a member, newest first. */
+export function buildHistory(contributions: Contribution[], attendances: Attendance[]): HistoryEntry[] {
+  const counting = countingIds(contributions)
 
   return [
     ...contributions.map((entry) => ({
@@ -43,7 +51,7 @@ export function buildHistory(contributions: Contribution[], attendances: Attenda
       title: join(entry.type.label, entry.team?.name),
       detail: `Mitarbeit · ${entry.semester.label}`,
       points: entry.points,
-      counts: best.get(entry.semester.id) === entry,
+      counts: counting.has(entry.id),
     })),
     ...attendances.map((entry) => ({
       id: entry.id,

@@ -28,7 +28,7 @@ beforeAll(async () => {
     await t.addContribution(person.id, semester, 'board')
     await t.addContribution(person.id, second, 'board')
     await t.addAttendances(person.id, 'talk')
-    await t.runAs(admin.auth, 'select issue_certificate($1)', [person.id])
+    await t.runAs(admin.auth, 'select create_certificate($1)', [person.id])
   }
 })
 afterAll(() => t.db.close())
@@ -70,7 +70,7 @@ describe('Lesen', () => {
     for (const table of ['members', ...PERSONAL, ...SHARED]) {
       await expect(t.runAs(null, `select * from ${table}`), table).rejects.toThrow('permission denied')
     }
-    await expect(t.runAs(null, 'select issue_certificate($1)', [anna.id])).rejects.toThrow('permission denied')
+    await expect(t.runAs(null, 'select create_certificate($1)', [anna.id])).rejects.toThrow('permission denied')
   })
 })
 
@@ -89,7 +89,7 @@ describe('Schreiben', () => {
     for (const [sql, params] of attempts) {
       await expect(t.runAs(anna.auth, sql, params), sql).rejects.toThrow('row-level security')
     }
-    await expect(t.runAs(anna.auth, 'select issue_certificate($1)', [anna.id])).rejects.toThrow('Nur der Vorstand')
+    await expect(t.runAs(anna.auth, 'select create_certificate($1)', [anna.id])).rejects.toThrow('Nur der Vorstand')
   })
 
   it('Ändern und Löschen durch Mitglieder bleibt ohne Wirkung', async () => {

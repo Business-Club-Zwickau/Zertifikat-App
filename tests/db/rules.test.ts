@@ -4,7 +4,7 @@ import { createTestDb, type TestDb } from './helpers'
 let t: TestDb
 let admin: { id: string; auth: string }
 const issue = async (memberId: string) =>
-  (await t.runAs(admin.auth, 'select * from issue_certificate($1)', [memberId]))[0]
+  (await t.runAs(admin.auth, 'select * from create_certificate($1)', [memberId]))[0]
 
 beforeAll(async () => {
   t = await createTestDb()

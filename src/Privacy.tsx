@@ -9,7 +9,10 @@ export function Privacy() {
       <h3>Verantwortlich</h3>
       <p>Business Club Zwickau, [Anschrift], [E-Mail-Adresse]</p>
       <h3>Welche Daten wir speichern</h3>
-      <p>Deinen Namen, deine E-Mail-Adresse, deine Punkte und Buchungen sowie deine Zertifikate.</p>
+      <p>
+        Deinen Namen, deine E-Mail-Adresse, deine Punkte und Buchungen sowie deine Zertifikate mit dem unterschriebenen
+        Scan und den Benachrichtigungen dazu.
+      </p>
       <h3>Wofür</h3>
       <p>[Zweck und Rechtsgrundlage ergänzen]</p>
       <h3>Wo die Daten liegen</h3>

@@ -1,5 +1,9 @@
+import { downloadScan } from './certificateScans'
+import { CERTIFICATE_COLUMNS, STATUS_LABELS, statusOf, type Certificate } from './certificates'
+import { ActionButton } from './forms'
 import { formatDate, formatPoints } from './format'
 import { buildHistory, type Attendance, type Contribution } from './history'
+import { Notifications } from './Notifications'
 import { Pending } from './Pending'
 import { supabase } from './supabase'
 import { useLoad } from './useLoad'
@@ -10,14 +14,6 @@ type Balance = {
   attendance_countable: number
   points_missing: number
   certificate_possible: boolean
-}
-
-type Certificate = {
-  id: string
-  number: number
-  issued_on: string
-  attendance_used: number
-  contribution_used: number
 }
 
 // Admins may read all rows, so every query asks for this member explicitly.
@@ -38,7 +34,7 @@ async function loadMemberData(memberId: string) {
       .throwOnError(),
     supabase
       .from('certificates')
-      .select('id, number, issued_on, attendance_used, contribution_used')
+      .select(CERTIFICATE_COLUMNS)
       .eq('member_id', memberId)
       .order('number', { ascending: false })
       .overrideTypes<Certificate[], { merge: false }>()
@@ -62,12 +58,13 @@ export function MemberView({ memberId, own }: { memberId: string; own: boolean }
 
   return (
     <>
+      {own && <Notifications memberId={memberId} />}
       <section>
         <h2>{own ? 'Dein Punktestand' : 'Punktestand'}</h2>
         {balance.certificate_possible ? (
           <p className="headline">
             {own
-              ? 'Du hast genug Punkte für ein Zertifikat. Der Vorstand stellt es dir aus.'
+              ? 'Zertifikat erreicht, wird vom Vorstand ausgestellt.'
               : 'Die Punkte reichen für ein Zertifikat.'}
           </p>
         ) : (
@@ -87,7 +84,8 @@ export function MemberView({ memberId, own }: { memberId: string; own: boolean }
         </dl>
         <p className="hint">
           Ein Zertifikat braucht 100 Punkte, höchstens 50 davon aus Teilnahme.
-          {certificates.length > 0 && ' Punkte für ausgestellte Zertifikate sind schon abgezogen.'}
+          {certificates.some((certificate) => statusOf(certificate) !== 'cancelled') &&
+            ' Punkte für erstellte Zertifikate sind schon abgezogen.'}
         </p>
       </section>
 
@@ -100,9 +98,14 @@ export function MemberView({ memberId, own }: { memberId: string; own: boolean }
               <div>
                 <strong>Zertifikat Nr. {certificate.number}</strong>
                 <span className="hint">
-                  {formatDate(certificate.issued_on)} · {certificate.contribution_used} Mitarbeit,{' '}
-                  {certificate.attendance_used} Teilnahme
+                  {STATUS_LABELS[statusOf(certificate)]} · erstellt am {formatDate(certificate.created_on)} ·{' '}
+                  {certificate.contribution_used} Mitarbeit, {certificate.attendance_used} Teilnahme
                 </span>
+                {statusOf(certificate) === 'issued' && (
+                  <ActionButton small onClick={() => downloadScan(certificate)}>
+                    Herunterladen
+                  </ActionButton>
+                )}
               </div>
             </li>
           ))}

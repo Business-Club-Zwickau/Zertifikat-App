@@ -28,7 +28,7 @@ it('Admin löscht ein Mitglied mit Zertifikat und Anmeldung, Mitglieder können 
   const anna = await t.addMember()
   await t.addContribution(anna.id, await t.addSemester(), 'board')
   await t.addContribution(anna.id, await t.addSemester(), 'board')
-  await t.runAs(admin.auth, 'select issue_certificate($1)', [anna.id])
+  await t.runAs(admin.auth, 'select create_certificate($1)', [anna.id])
 
   expect(await t.runAs(anna.auth, 'delete from members returning id')).toEqual([])
   expect(await t.runAs(admin.auth, 'delete from members where id = $1 returning id', [anna.id])).toHaveLength(1)

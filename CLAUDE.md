@@ -20,8 +20,8 @@ Eine Web-App, in der Mitglieder Punkte für das Zertifikat „Mitglied mit beson
 - Kein Tracking, keine Analyse-Dienste, keine extern geladenen Schriften.
 
 ## Rollen
-- **Mitglied:** sieht nur die eigenen Daten, checkt bei Veranstaltungen ein.
-- **Admin (Vorstand):** legt Mitglieder und Veranstaltungen an, zeigt den QR-Code, trägt Mitarbeit und Sonderfälle ein, stellt Zertifikate aus, exportiert Daten.
+- **Mitglied:** sieht nur die eigenen Daten, checkt bei Veranstaltungen ein, lädt eigene ausgestellte Zertifikate herunter. Kann kein Zertifikat selbst ausstellen.
+- **Admin (Vorstand):** legt Mitglieder und Veranstaltungen an, zeigt den QR-Code, trägt Mitarbeit und Sonderfälle ein, erstellt und storniert Zertifikate, lädt die unterschriebenen Scans hoch, exportiert Daten.
 - Mitglieder registrieren sich nicht selbst. Ein Admin legt sie mit Name und E-Mail an, sie bekommen einen Anmeldelink.
 
 ## Punkteregeln (verbindlich)
@@ -44,7 +44,7 @@ Eine Web-App, in der Mitglieder Punkte für das Zertifikat „Mitglied mit beson
 2. Je Semester zählt nur eine Mitarbeitsrolle, die mit den meisten Punkten.
 3. Welche Projektteams es gibt und wer dazugehört, legt der Admin je Semester an.
 4. Ein Zertifikat braucht 100 Punkte. Davon zählen höchstens 50 aus Teilnahme.
-5. Bei Ausstellung werden verbraucht: Teilnahme t = min(verfügbare Teilnahme, 50), Mitarbeit m = 100 − t. Möglich nur, wenn m ≤ verfügbare Mitarbeit. Der Rest bleibt stehen, weitere Zertifikate sind möglich.
+5. Beim Erstellen eines Zertifikats werden verbraucht: Teilnahme t = min(verfügbare Teilnahme, 50), Mitarbeit m = 100 − t. Möglich nur, wenn m ≤ verfügbare Mitarbeit. Der Rest bleibt stehen, weitere Zertifikate sind möglich. Bei einer Stornierung werden die Punkte zurückgebucht.
 6. Je Mitglied und Veranstaltung höchstens ein Check-in.
 7. Die Punktwerte liegen in einer Tabelle, nicht fest im Code.
 
@@ -52,6 +52,18 @@ Prüffälle für die Tests:
 - Vorstand, ein Jahr: je Semester 50 Mitarbeit und 50 Teilnahme ergeben 2 Zertifikate, Rest 0.
 - Teammitglied, ein Jahr: 25 + 25 Mitarbeit, 55 Teilnahme ergeben 1 Zertifikat, Rest 5 Teilnahme.
 - Nur Teilnahme: nie ein Zertifikat.
+
+## Zertifikatsablauf
+1. **Auszustellen:** Das Mitglied hat 100 anrechenbare Punkte. Es sieht den Hinweis „Zertifikat erreicht, wird vom Vorstand ausgestellt“.
+2. **Wartet auf Unterschrift:** Ein Admin klickt „Zertifikat erstellen“. Das vergibt die laufende Nummer, verbucht die Punkte nach Regel 5 und erzeugt eine druckbare PDF.
+3. **Ausgestellt:** Ein Admin lädt den unterschriebenen Scan hoch. Erst jetzt kann das Mitglied ihn herunterladen.
+
+- Admins sehen alle Zertifikate als Liste mit diesen drei Status.
+- Kein Admin darf sein eigenes Zertifikat erstellen. Das prüft die Datenbank.
+- Admins können ein Zertifikat stornieren. Die Punkte werden zurückgebucht, der Scan wird gelöscht, die Nummer wird nicht neu vergeben.
+- Scans liegen in einem privaten Speicher (Supabase Storage), lesbar nur für das Mitglied und Admins.
+- Text und Layout des Zertifikats stehen nur in `src/certificateTemplate.ts`, sie ändern sich noch.
+- Benachrichtigungen erscheinen vorerst nur in der App. E-Mails sind vorbereitet und werden später mit Brevo eingeschaltet (`supabase/functions/send-emails`). Alle Texte dazu stehen in `supabase/functions/_shared/notifications.ts`.
 
 ## QR-Check-in
 - Der Admin legt eine Veranstaltung an: Titel, Art (aus der Punktetabelle), Datum, Check-in-Fenster von–bis.
@@ -62,14 +74,14 @@ Prüffälle für die Tests:
 - Der Admin kann Check-ins nachtragen und löschen, z. B. nach einer Papierliste.
 
 ## Ansichten
-- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, ausgestellte Zertifikate.
-- **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikat ausstellen (laufende Nummer, Verbrauch nach Regel 5) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
+- **Mitglied:** Punktestand (Mitarbeit, Teilnahme, davon anrechenbar, noch fehlend bis zum Zertifikat), Verlauf aller Buchungen, Benachrichtigungen, Zertifikate mit Status und Download des unterschriebenen Scans.
+- **Admin:** Mitglieder (anlegen, einladen, deaktivieren, löschen) · Veranstaltungen mit QR-Ansicht · Mitarbeit je Semester · Sonderbuchungen (z. B. Börsenführerschein) · Übersicht aller Mitglieder mit „Zertifikat möglich“ · Zertifikate nach Status (siehe Zertifikatsablauf) · Export als CSV (Mitglieder mit Punkten, alle Buchungen).
 - Später, nicht in Version 1: Fortschrittsbalken, Rangliste (nur mit Einwilligung), App-Store-Apps, Abgleich mit VereinOnline.
 
 ## Datenschutz
-- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate.
+- Gespeichert werden nur Name, E-Mail, Punkte, Buchungen, Zertifikate mit unterschriebenem Scan und Benachrichtigungen dazu.
 - Jedes Mitglied sieht ausschließlich die eigenen Daten. Teste die Zugriffsregeln ausdrücklich.
-- Löschen eines Mitglieds entfernt alle seine Daten.
+- Löschen eines Mitglieds entfernt alle seine Daten, auch die Scans.
 - Eine Seite „Datenschutz“ mit Platzhaltertext, den der Vorstand ersetzt.
 
 ## Gestaltung

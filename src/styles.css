@@ -193,12 +193,46 @@ footer {
   margin: 0 auto;
 }
 
-button.small {
+button.small,
+.upload-label {
   width: auto;
   min-height: 2.5rem;
   margin: 0.5rem 0 0;
   padding: 0.25rem 0.75rem;
   font-size: 0.875rem;
+}
+
+/* The file field itself is invisible, its label looks like a small button. */
+.upload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+}
+
+.upload-label {
+  display: inline-block;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  line-height: 2rem;
+  cursor: pointer;
+}
+
+.upload:disabled + .upload-label {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.upload:focus-visible + .upload-label {
+  outline: 3px solid var(--line);
+  outline-offset: 2px;
+}
+
+.entries button.small,
+.entries .upload-label {
+  margin-right: 0.5rem;
 }
 
 [role='status'] {

@@ -1,3 +1,4 @@
+import { deleteScansOfMember } from '../certificateScans'
 import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { MemberView } from '../MemberView'
@@ -22,6 +23,20 @@ async function loadMember(id: string) {
     .maybeSingle<Member>()
     .throwOnError()
   return data
+}
+
+async function deleteMember(id: string) {
+  // The scans have to go first. So check beforehand what the database would refuse.
+  const { count } = await supabase
+    .from('members')
+    .select('id', { count: 'exact', head: true })
+    .eq('role', 'admin')
+    .eq('active', true)
+    .neq('id', id)
+    .throwOnError()
+  if (!count) throw new InputError('Das ist der letzte aktive Admin. Ernenne zuerst jemand anderen zum Admin.')
+  await deleteScansOfMember(id)
+  await supabase.from('members').delete().eq('id', id).throwOnError()
 }
 
 const signOut = () => supabase.auth.signOut({ scope: 'local' })
@@ -125,11 +140,11 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
         </ActionButton>
         <ActionButton
           confirm={
-            `${member.name} endgültig löschen? Alle Punkte, Buchungen und Zertifikate gehen verloren.` +
+            `${member.name} endgültig löschen? Alle Punkte, Buchungen, Zertifikate und Scans gehen verloren.` +
             (isSelf ? ' Das bist du selbst: Du verlierst sofort den Zugang.' : '')
           }
           onClick={async () => {
-            await supabase.from('members').delete().eq('id', member.id).throwOnError()
+            await deleteMember(member.id)
             if (isSelf) await signOut()
             window.location.hash = 'mitglieder'
           }}
