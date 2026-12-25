@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
@@ -18,6 +19,8 @@ const MANIFEST = JSON.stringify({
     { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 })
+// Changes with the content, so that phones never install the app with an outdated name or icon.
+const MANIFEST_VERSION = createHash('sha256').update(MANIFEST).digest('hex').slice(0, 8)
 
 /** Title and app manifest, with the names from club.ts. */
 const appInfo = (): Plugin => ({
@@ -27,7 +30,7 @@ const appInfo = (): Plugin => ({
     handler: (html) => ({
       html: html.replace('%TITLE%', APP_NAME),
       tags: [
-        { tag: 'link', attrs: { rel: 'manifest', href: './manifest.webmanifest' } },
+        { tag: 'link', attrs: { rel: 'manifest', href: `./manifest.webmanifest?v=${MANIFEST_VERSION}` } },
         // iPhone: name below the icon
         { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: APP_NAME } },
       ],

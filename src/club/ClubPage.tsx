@@ -21,22 +21,25 @@ export const Portrait = ({ contact }: { contact: Pick<Contact, 'name' | 'photo'>
     </span>
   )
 
-/** The font shrinks with the number of characters, so that the address stays on one line. */
-const MailLink = ({ address }: { address: string }) => (
-  <a className="mail" href={`mailto:${address}`} style={{ '--chars': address.length } as CSSProperties}>
-    <span>{address}</span>
-  </a>
-)
-
-const PhoneLinks = ({ phone }: { phone: string }) => {
-  const chat = whatsAppLink(phone)
+/** Everything in one font size. It depends on the length of the address, so that it stays on one line. */
+function Reach({ phone, email }: { phone?: string; email: string }) {
+  const chat = phone && whatsAppLink(phone)
   return (
-    <div className="phone">
-      <a href={`tel:${phone}`}>{formatPhone(phone)}</a>
-      {chat && (
-        <a href={chat} target="_blank" rel="noreferrer">
-          WhatsApp
-        </a>
+    <div className="reach" style={{ '--chars': Math.max(email.length, 1) } as CSSProperties}>
+      {phone && (
+        <p>
+          <a href={`tel:${phone}`}>{formatPhone(phone)}</a>
+          {chat && (
+            <a href={chat} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+          )}
+        </p>
+      )}
+      {email && (
+        <p>
+          <a href={`mailto:${email}`}>{email}</a>
+        </p>
       )}
     </div>
   )
@@ -65,12 +68,7 @@ export function ClubPage({ canEdit }: { canEdit: boolean }) {
                     <span className="row-detail">{contact.task}</span>
                   </div>
                 </div>
-                {(contact.phone || contact.email) && (
-                  <div className="reach">
-                    {contact.phone && <PhoneLinks phone={contact.phone} />}
-                    {contact.email && <MailLink address={contact.email} />}
-                  </div>
-                )}
+                {(contact.phone || contact.email) && <Reach phone={contact.phone} email={contact.email} />}
               </li>
             ))}
           </ul>
@@ -83,7 +81,7 @@ export function ClubPage({ canEdit }: { canEdit: boolean }) {
             {settings.contact_email && (
               <>
                 <span className="row-detail">Allgemeine Fragen an</span>
-                <MailLink address={settings.contact_email} />
+                <Reach email={settings.contact_email} />
               </>
             )}
             {settings.whatsapp_url && (
