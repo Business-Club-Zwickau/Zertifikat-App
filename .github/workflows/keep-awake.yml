@@ -1,0 +1,37 @@
+# Fragt alle 3 Tage kurz die Datenbank an, damit das Supabase-Gratisprojekt nicht pausiert.
+# Schlägt das fehl, zeigt GitHub den Lauf rot an: Dann in Supabase nachsehen, ob das Projekt pausiert.
+name: Datenbank wach halten
+
+on:
+  schedule:
+    - cron: '17 5 */3 * *'
+  workflow_dispatch:
+  push: # zur Kontrolle, wenn diese Datei geändert wird
+    branches: [main]
+    paths: [.github/workflows/keep-awake.yml]
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    if: vars.VITE_SUPABASE_URL != '' && vars.VITE_SUPABASE_PUBLISHABLE_KEY != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Ein ungültiger QR-Code. Die Ablehnung (P0001) kommt aus der Datenbank selbst, sie ist also wach.
+      - name: Datenbank anfragen
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          answer=$(curl -sS --retry 5 --retry-all-errors --max-time 30 -X POST "$URL/rest/v1/rpc/scan_checkin_code" \
+            -H "apikey: $KEY" -H 'content-type: application/json' -d '{"p_code":"wach-bleiben"}')
+          echo "$answer"
+          grep -q '"P0001"' <<< "$answer"
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Repository ab. Das verlängert die Frist.
+      - name: Zeitplan aktiv halten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable keep-awake.yml --repo "$GITHUB_REPOSITORY"
