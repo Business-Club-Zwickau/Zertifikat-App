@@ -1,4 +1,5 @@
 import { MemberView } from '../MemberView'
+import { CheckInDisplay } from './CheckInDisplay'
 import { ContributionsPage } from './ContributionsPage'
 import { EventPage, EventsPage } from './EventsPage'
 import { MemberPage } from './MemberPage'
@@ -14,14 +15,15 @@ const PAGES = [
 ]
 
 export function AdminArea({ ownId, hash }: { ownId: string; hash: string }) {
-  // Addresses look like "#mitglieder" or "#mitglieder/<id>".
-  const [page, id] = hash.split('/')
+  // Addresses look like "#mitglieder", "#mitglieder/<id>" or "#veranstaltungen/<id>/qr".
+  const [page, id, view] = hash.split('/')
 
   function content() {
     switch (page) {
       case 'mitglieder':
         return id ? <MemberPage key={id} memberId={id} ownId={ownId} /> : <MembersPage />
       case 'veranstaltungen':
+        if (id && view === 'qr') return <CheckInDisplay key={id} eventId={id} />
         return id ? <EventPage key={id} eventId={id} /> : <EventsPage />
       case 'mitarbeit':
         return <ContributionsPage semesterId={id} />

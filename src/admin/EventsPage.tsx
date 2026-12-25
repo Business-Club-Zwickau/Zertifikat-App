@@ -4,7 +4,7 @@ import { formatDate, formatTime } from '../format'
 import { Pending } from '../Pending'
 import { supabase } from '../supabase'
 import { useLoad } from '../useLoad'
-import { loadPointValues, pointOptions, type PointValue } from './data'
+import { byName, loadActiveMembers, loadPointValues, memberOptions, pointOptions, type Named, type PointValue } from './data'
 
 type ClubEvent = {
   id: string
@@ -33,12 +33,22 @@ async function loadEvents() {
   return { events: events.data, types }
 }
 
+type CheckIn = { id: string; member: Named }
+
 async function loadEvent(id: string) {
-  const [event, types] = await Promise.all([
+  const [event, types, members, checkIns] = await Promise.all([
     supabase.from('events').select(COLUMNS).eq('id', id).maybeSingle<ClubEvent>().throwOnError(),
     loadPointValues('attendance'),
+    loadActiveMembers(),
+    supabase
+      .from('attendances')
+      .select('id, member:members(id, name)')
+      .eq('event_id', id)
+      .overrideTypes<CheckIn[], { merge: false }>()
+      .throwOnError(),
   ])
-  return { event: event.data, types }
+  checkIns.data.sort((a, b) => byName(a.member, b.member))
+  return { event: event.data, types, members, checkIns: checkIns.data }
 }
 
 function EventFields({ event, types }: { event?: ClubEvent; types: PointValue[] }) {
@@ -72,7 +82,7 @@ function readEvent(value: (name: string) => string) {
   }
 }
 
-const checkIns = (event: ClubEvent) => {
+const countCheckIns = (event: ClubEvent) => {
   const [{ count }] = event.attendances
   return `${count} ${count === 1 ? 'Check-in' : 'Check-ins'}`
 }
@@ -110,7 +120,7 @@ export function EventsPage() {
                 {formatDate(event.event_date)} · {event.type.label}
               </span>
             </div>
-            <span className="points">{checkIns(event)}</span>
+            <span className="points">{countCheckIns(event)}</span>
           </li>
         ))}
       </ul>
@@ -123,8 +133,9 @@ export function EventPage({ eventId }: { eventId: string }) {
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
 
   const back = <a href="#veranstaltungen">Zurück zu allen Veranstaltungen</a>
-  const { event, types } = state.data
+  const { event, types, members, checkIns } = state.data
   if (!event) return <p>Diese Veranstaltung gibt es nicht mehr. {back}</p>
+  const present = new Set(checkIns.map(({ member }) => member.id))
 
   return (
     <>
@@ -133,8 +144,53 @@ export function EventPage({ eventId }: { eventId: string }) {
       <p>
         {formatDate(event.event_date)} · {event.type.label}
         <br />
-        Check-in von {formatTime(event.checkin_from)} bis {formatTime(event.checkin_until)} Uhr · {checkIns(event)}
+        Check-in von {formatTime(event.checkin_from)} bis {formatTime(event.checkin_until)} Uhr
       </p>
+      <a className="button" href={`#veranstaltungen/${event.id}/qr`}>
+        QR-Code anzeigen
+      </a>
+
+      <h2>{countCheckIns(event)}</h2>
+      <details>
+        <summary>Check-in nachtragen</summary>
+        <ActionForm
+          submitLabel="Nachtragen"
+          success="Nachgetragen."
+          resetAfter
+          onSubmit={async (value) => {
+            await supabase
+              .from('attendances')
+              .insert({ member_id: value('member'), event_id: event.id })
+              .throwOnError()
+            reload()
+          }}
+        >
+          <SelectField
+            label="Mitglied"
+            name="member"
+            options={memberOptions(members.filter(({ id }) => !present.has(id)))}
+          />
+        </ActionForm>
+      </details>
+      <ul className="entries">
+        {checkIns.map(({ id, member }) => (
+          <li key={id}>
+            <div>
+              <a href={`#mitglieder/${member.id}`}>{member.name}</a>
+            </div>
+            <ActionButton
+              small
+              confirm={`Check-in von ${member.name} löschen?`}
+              onClick={async () => {
+                await supabase.from('attendances').delete().eq('id', id).throwOnError()
+                reload()
+              }}
+            >
+              Löschen
+            </ActionButton>
+          </li>
+        ))}
+      </ul>
 
       <details>
         <summary>Angaben ändern</summary>
