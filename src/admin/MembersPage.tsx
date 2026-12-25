@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { ActionForm, Field } from '../forms'
 import { formatPoints } from '../format'
 import { Pending } from '../Pending'
+import { ROLE_LABELS, type Role } from '../roles'
 import { supabase } from '../supabase'
 import { useLoad } from '../useLoad'
 import { byName } from './data'
 
-type Row = { id: string; name: string; email: string; role: 'member' | 'admin'; active: boolean }
+type Row = { id: string; name: string; email: string; role: Role; active: boolean }
 type Balance = { member_id: string; points_missing: number; certificate_possible: boolean }
 
 async function loadMembers() {
@@ -81,7 +82,7 @@ export function MembersPage() {
             <div>
               <a href={`#mitglieder/${member.id}`}>{member.name}</a>
               <span className="hint">
-                {[member.email, member.role === 'admin' && 'Admin', !member.active && 'deaktiviert']
+                {[member.email, member.role !== 'member' && ROLE_LABELS[member.role], !member.active && 'deaktiviert']
                   .filter(Boolean)
                   .join(' · ')}
               </span>

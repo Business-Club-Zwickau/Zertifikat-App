@@ -14,6 +14,20 @@ export function Field({ label, hint, ...input }: FieldProps) {
   )
 }
 
+type TextProps = { label: string; name: string; hint?: string; defaultValue?: string; rows?: number }
+
+/** Several lines, never required. */
+export function TextField({ label, hint, rows = 6, ...field }: TextProps) {
+  const id = useId()
+  return (
+    <>
+      <label htmlFor={id}>{label}</label>
+      <textarea id={id} rows={rows} {...field} />
+      {hint && <p className="hint">{hint}</p>}
+    </>
+  )
+}
+
 type SelectProps = {
   label: string
   name: string
@@ -87,10 +101,12 @@ type ActionButtonProps = {
   confirm?: string
   success?: string
   small?: boolean
+  /** The one thing to do here. */
+  primary?: boolean
   children: ReactNode
 }
 
-export function ActionButton({ onClick, confirm, success, small, children }: ActionButtonProps) {
+export function ActionButton({ onClick, confirm, success, small, primary, children }: ActionButtonProps) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; failed: boolean }>()
 
@@ -109,7 +125,7 @@ export function ActionButton({ onClick, confirm, success, small, children }: Act
 
   return (
     <>
-      <button type="button" className={small ? 'secondary small' : 'secondary'} disabled={busy} onClick={click}>
+      <button type="button" className={small ? 'secondary small' : primary ? undefined : 'secondary'} disabled={busy} onClick={click}>
         {children}
       </button>
       {message && <p role={message.failed ? 'alert' : 'status'}>{message.text}</p>}

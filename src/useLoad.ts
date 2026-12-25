@@ -4,7 +4,8 @@ type State<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'
 
 /**
  * Loads data for an id. "reload" keeps the old data on screen meanwhile.
- * When the id changes, give the component a matching "key".
+ * When the id changes, give the component a matching "key". "load" has to stay
+ * the same function between renderings, otherwise it would load endlessly.
  */
 export function useLoad<T>(load: (id: string) => Promise<T>, id: string) {
   const [state, setState] = useState<State<T>>({ status: 'loading' })

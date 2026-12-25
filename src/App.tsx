@@ -21,7 +21,10 @@ export function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
     return () => data.subscription.unsubscribe()
   }, [])
-  const countCheckIn = useCallback(() => setCheckIns((count) => count + 1), [])
+  const openEvent = useCallback((eventId: string) => {
+    setCheckIns((count) => count + 1)
+    window.location.hash = `events/${eventId}`
+  }, [])
 
   // A mail link is redeemed first, even if someone is still signed in here.
   const signedOut = session === null || (session !== undefined && link !== undefined)
@@ -55,7 +58,7 @@ export function App() {
           )}
           {session && !signedOut && (
             <>
-              {scan && <CheckIn key={`${session.user.id} ${scan.ticket ?? scan.error}`} scan={scan} onCheckedIn={countCheckIn} />}
+              {scan && <CheckIn key={`${session.user.id} ${scan.ticket ?? scan.error}`} scan={scan} onCheckedIn={openEvent} />}
               <Home
                 key={session.user.id}
                 user={session.user}
@@ -69,6 +72,11 @@ export function App() {
           )}
           <footer>
             <a href="#datenschutz">Datenschutz</a>
+            {session && (
+              <button className="secondary small" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+                Abmelden
+              </button>
+            )}
           </footer>
         </>
       )}

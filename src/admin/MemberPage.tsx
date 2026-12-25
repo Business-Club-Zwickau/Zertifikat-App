@@ -4,6 +4,7 @@ import { InputError } from '../errors'
 import { ActionButton, ActionForm, Field, SelectField } from '../forms'
 import { MemberView } from '../MemberView'
 import { Pending } from '../Pending'
+import type { Role } from '../roles'
 import { appAddress, supabase } from '../supabase'
 import { useLoad } from '../useLoad'
 
@@ -11,7 +12,7 @@ type Member = {
   id: string
   name: string
   email: string
-  role: 'member' | 'admin'
+  role: Role
   active: boolean
   auth_user_id: string | null
 }
@@ -134,6 +135,7 @@ export function MemberPage({ memberId, ownId }: { memberId: string; ownId: strin
             defaultValue={member.role}
             options={[
               { value: 'member', label: 'Mitglied' },
+              { value: 'editor', label: 'Redaktion (pflegt Event-Texte, Bilder und Dokumente)' },
               { value: 'admin', label: 'Admin (Vorstand)' },
             ]}
           />

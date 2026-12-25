@@ -25,7 +25,7 @@ export async function createTestDb() {
     })
 
   let counter = 0
-  async function addMember(role: 'member' | 'admin' = 'member') {
+  async function addMember(role: 'member' | 'editor' | 'admin' = 'member') {
     counter += 1
     const email = `person${counter}@example.org`
     const [member] = await run(
@@ -46,12 +46,17 @@ export async function createTestDb() {
     return row.id as string
   }
 
+  const publish = (eventId: string) =>
+    run('update event_details set published = true where event_id = $1', [eventId])
+
+  /** A published event in the past. */
   async function addEvent(pointKey = 'talk') {
     const [row] = await run(
       `insert into events (title, point_key, event_date, checkin_from, checkin_until)
        values ('Termin', $1, '2026-11-05', '2026-11-05 18:00+01', '2026-11-05 20:00+01') returning id`,
       [pointKey],
     )
+    await publish(row.id)
     return row.id as string
   }
 
@@ -76,7 +81,7 @@ export async function createTestDb() {
     return row
   }
 
-  return { db, run, runAs, addMember, addSemester, addEvent, addContribution, addAttendances, balance }
+  return { db, run, runAs, addMember, addSemester, addEvent, publish, addContribution, addAttendances, balance }
 }
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>

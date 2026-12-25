@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
-import { formatDate, formatTime } from '../format'
+import { formatDay, formatTime } from '../format'
 import { Pending } from '../Pending'
 import { QrCode } from '../QrCode'
 import { supabase } from '../supabase'
 import { useLoad } from '../useLoad'
 
-type ClubEvent = { title: string; event_date: string; checkin_from: string; checkin_until: string }
-type Display = { code: string | null; checkins: number }
+type ClubEvent = { title: string; checkin_from: string; checkin_until: string; details: { published: boolean } }
+type Display = { code: string | null; checkins: number; rsvps: number }
 
 const REFRESH_MS = 3000
 
 async function loadEvent(id: string) {
   const { data } = await supabase
     .from('events')
-    .select('title, event_date, checkin_from, checkin_until')
+    .select('title, checkin_from, checkin_until, details:event_details(published)')
     .eq('id', id)
     .single<ClubEvent>()
     .throwOnError()
@@ -92,14 +92,15 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
       ) : (
         display && (
           <p role="status">
-            Der Check-in ist gerade geschlossen. Geöffnet am {formatDate(event.event_date)} von{' '}
-            {formatTime(event.checkin_from)} bis {formatTime(event.checkin_until)} Uhr.
+            {event.details.published
+              ? `Der Check-in ist gerade geschlossen. Geöffnet am ${formatDay(event.checkin_from)} von ${formatTime(event.checkin_from)} bis ${formatTime(event.checkin_until)} Uhr.`
+              : 'Das Event ist noch ein Entwurf. Veröffentliche es, dann erscheint hier der QR-Code.'}
           </p>
         )
       )}
       {display && (
         <p className="headline">
-          <strong>{display.checkins}</strong> eingecheckt
+          <strong>{display.checkins}</strong> eingecheckt · {display.rsvps} zugesagt
         </p>
       )}
       {display?.code && (
@@ -111,7 +112,7 @@ export function CheckInDisplay({ eventId }: { eventId: string }) {
         </p>
       )}
       <p>
-        <a href={`#veranstaltungen/${eventId}`}>Zurück zur Veranstaltung</a>
+        <a href={`#veranstaltungen/${eventId}`}>Zurück zum Event</a>
       </p>
     </div>
   )

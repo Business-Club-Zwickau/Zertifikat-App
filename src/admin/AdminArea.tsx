@@ -1,54 +1,66 @@
-import { MemberView } from '../MemberView'
 import { useLoad } from '../useLoad'
+import type { Role } from '../roles'
 import { CertificatesPage, countOpen, loadCertificates } from './CertificatesPage'
 import { CheckInDisplay } from './CheckInDisplay'
 import { ContributionsPage } from './ContributionsPage'
-import { EventPage, EventsPage } from './EventsPage'
+import { EventAdminPage, EventsAdminPage } from './EventsAdminPage'
 import { ExportPage } from './ExportPage'
 import { MemberPage } from './MemberPage'
 import { MembersPage } from './MembersPage'
 import { SpecialBookingsPage } from './SpecialBookingsPage'
 
-const PAGES = [
-  ['', 'Mein Stand'],
+const PAGES: [target: string, label: string][] = [
+  ['veranstaltungen', 'Events'],
   ['mitglieder', 'Mitglieder'],
-  ['veranstaltungen', 'Veranstaltungen'],
   ['mitarbeit', 'Mitarbeit'],
   ['sonderbuchungen', 'Sonderbuchungen'],
   ['zertifikate', 'Zertifikate'],
   ['export', 'Export'],
 ]
 
-export function AdminArea({ ownId, hash }: { ownId: string; hash: string }) {
+/** Editors only see the first page; the database enforces the same. */
+export const managedPages = (role: Role) =>
+  role === 'admin' ? PAGES : role === 'editor' ? PAGES.slice(0, 1) : []
+
+type AdminAreaProps = { ownId: string; role: Role; hash: string }
+
+export function AdminArea({ ownId, role, hash }: AdminAreaProps) {
   // Addresses look like "#mitglieder", "#mitglieder/<id>" or "#veranstaltungen/<id>/qr".
   const [page, id, view] = hash.split('/')
-  // Loaded again on every page change, so the number in the menu stays right.
-  const { state, reload } = useLoad(loadCertificates, page)
-  const open = state.status === 'ready' ? countOpen(state.data) : 0
+  if (role !== 'admin') {
+    return id ? <EventAdminPage key={id} eventId={id} isAdmin={false} /> : <EventsAdminPage isAdmin={false} />
+  }
 
-  function content() {
+  function content(certificatesChanged: () => void) {
     switch (page) {
       case 'mitglieder':
         return id ? <MemberPage key={id} memberId={id} ownId={ownId} /> : <MembersPage />
-      case 'veranstaltungen':
-        if (id && view === 'qr') return <CheckInDisplay key={id} eventId={id} />
-        return id ? <EventPage key={id} eventId={id} /> : <EventsPage />
       case 'mitarbeit':
         return <ContributionsPage semesterId={id} />
       case 'sonderbuchungen':
         return <SpecialBookingsPage />
       case 'zertifikate':
-        return <CertificatesPage ownId={ownId} onChange={reload} />
+        return <CertificatesPage ownId={ownId} onChange={certificatesChanged} />
       case 'export':
         return <ExportPage />
       default:
-        return <MemberView memberId={ownId} own />
+        if (id && view === 'qr') return <CheckInDisplay key={id} eventId={id} />
+        return id ? <EventAdminPage key={id} eventId={id} isAdmin /> : <EventsAdminPage isAdmin />
     }
   }
+  return <AdminPages page={page}>{content}</AdminPages>
+}
+
+type AdminPagesProps = { page: string; children: (certificatesChanged: () => void) => React.ReactNode }
+
+function AdminPages({ page, children }: AdminPagesProps) {
+  // Loaded again on every page change, so the number in the menu stays right.
+  const { state, reload } = useLoad(loadCertificates, page)
+  const open = state.status === 'ready' ? countOpen(state.data) : 0
 
   return (
     <>
-      <nav aria-label="Verwaltung">
+      <nav className="pages" aria-label="Verwaltung">
         {PAGES.map(([target, label]) => (
           <a key={target} href={`#${target}`} aria-current={page === target ? 'page' : undefined}>
             {label}
@@ -56,7 +68,7 @@ export function AdminArea({ ownId, hash }: { ownId: string; hash: string }) {
           </a>
         ))}
       </nav>
-      {content()}
+      {children(reload)}
     </>
   )
 }

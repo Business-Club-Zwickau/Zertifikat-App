@@ -19,6 +19,7 @@ async function addOpenEvent(from = -10, until = 60) {
      returning id`,
     [from, until],
   )
+  await t.publish(row.id)
   return row.id as string
 }
 /** Scans the code as it was some periods ago, in one statement with fixed time. */
@@ -40,7 +41,7 @@ beforeEach(async () => {
 it('Scan vor der Anmeldung, danach Check-in mit Punkten', async () => {
   const [{ code }] = await t.runAs(admin.auth, 'select code from checkin_display($1)', [event])
   const [{ ticket }] = await t.runAs(null, 'select scan_checkin_code($1) as ticket', [code])
-  expect(await checkIn(anna, ticket)).toEqual({ title: 'Vortrag', points: 3, already_checked_in: false })
+  expect(await checkIn(anna, ticket)).toEqual({ event_id: event, title: 'Vortrag', points: 3, already_checked_in: false })
   expect((await t.balance(anna.id)).attendance_available).toBe(3)
   expect(await t.runAs(admin.auth, 'select checkins from checkin_display($1)', [event])).toEqual([{ checkins: 1 }])
 })

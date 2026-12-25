@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { describeError } from './errors'
-import { formatPoints } from './format'
 import { supabase } from './supabase'
 
 /*
@@ -50,7 +49,7 @@ export function useScan() {
   return { scan, startScan }
 }
 
-type Result = { title: string; points: number; already_checked_in: boolean }
+type Result = { event_id: string; title: string; points: number; already_checked_in: boolean }
 
 let running: { ticket: string; result: Promise<Result> } | undefined
 
@@ -66,12 +65,18 @@ function redeem(ticket: string) {
   return running.result
 }
 
-type Outcome = { text: string; failed: boolean; canRetry?: boolean }
+type Outcome = { problem?: string; canRetry?: boolean }
 
-/** Checks the signed-in member in and says how it went. Use the ticket as "key". */
-export function CheckIn({ scan, onCheckedIn }: { scan: Scan; onCheckedIn: () => void }) {
+type CheckInProps = {
+  scan: Scan
+  /** Opens the event page, which says that the member is checked in. */
+  onCheckedIn: (eventId: string) => void
+}
+
+/** Checks the signed-in member in. Use the ticket as "key". */
+export function CheckIn({ scan, onCheckedIn }: CheckInProps) {
   const { ticket, error } = scan
-  const [outcome, setOutcome] = useState<Outcome | undefined>(error ? { text: error, failed: true } : undefined)
+  const [outcome, setOutcome] = useState<Outcome | undefined>(error ? { problem: error } : undefined)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -81,21 +86,17 @@ export function CheckIn({ scan, onCheckedIn }: { scan: Scan; onCheckedIn: () => 
       if (!current) return
       setOutcome(next)
       if (!next.canRetry) keepInAddress()
-      if (!next.failed) onCheckedIn()
     }
     redeem(ticket).then(
-      ({ title, points, already_checked_in }) =>
-        finish({
-          text: already_checked_in
-            ? `Du bist bei „${title}“ schon eingecheckt.`
-            : `Du bist bei „${title}“ eingecheckt, +${formatPoints(points)}.`,
-          failed: false,
-        }),
+      ({ event_id }) => {
+        finish({})
+        if (current) onCheckedIn(event_id)
+      },
       (reason) => {
         running = undefined
         // Refused by the database: trying again would not help.
         const refused = (reason as { code?: string }).code === 'P0001'
-        finish({ text: describeError(reason), failed: true, canRetry: !refused })
+        finish({ problem: describeError(reason), canRetry: !refused })
       },
     )
     return () => {
@@ -104,10 +105,10 @@ export function CheckIn({ scan, onCheckedIn }: { scan: Scan; onCheckedIn: () => 
   }, [ticket, attempt, onCheckedIn])
 
   if (ticket && !outcome) return <p>Dein Check-in wird eingetragen …</p>
-  if (!outcome) return null
+  if (!outcome?.problem) return null
   return (
     <>
-      <p role={outcome.failed ? 'alert' : 'status'}>{outcome.text}</p>
+      <p role="alert">{outcome.problem}</p>
       {outcome.canRetry && (
         <button
           onClick={() => {

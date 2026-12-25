@@ -2,8 +2,9 @@ import { STATUS_LABELS, statusOf, type Certificate } from '../certificates'
 import type { Cell } from '../csv'
 import { formatDate } from '../format'
 import { countingIds } from '../history'
+import { ROLE_LABELS, type Role } from '../roles'
 
-export type ExportMember = { id: string; name: string; email: string; role: 'member' | 'admin'; active: boolean }
+export type ExportMember = { id: string; name: string; email: string; role: Role; active: boolean }
 export type ExportBalance = {
   member_id: string
   contribution_available: number
@@ -53,7 +54,7 @@ export function memberRows({ members, balances, certificates }: ExportData): Cel
       return [
         member.name,
         member.email,
-        member.role === 'admin' ? 'Admin' : 'Mitglied',
+        ROLE_LABELS[member.role],
         yesNo(member.active),
         balance?.contribution_available,
         balance?.attendance_available,

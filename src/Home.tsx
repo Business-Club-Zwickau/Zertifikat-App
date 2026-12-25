@@ -1,15 +1,20 @@
 import type { User } from '@supabase/supabase-js'
 import { useState } from 'react'
-import { AdminArea } from './admin/AdminArea'
+import { AdminArea, managedPages } from './admin/AdminArea'
+import { EventPage } from './EventPage'
+import { EventsPage } from './EventsPage'
 import { InstallHint } from './InstallHint'
 import { MemberView } from './MemberView'
 import { Pending } from './Pending'
 import { QrScanner } from './QrScanner'
+import type { Role } from './roles'
 import { SetPassword } from './SetPassword'
+import { StartPage } from './StartPage'
 import { supabase } from './supabase'
+import { TabBar } from './TabBar'
 import { useLoad } from './useLoad'
 
-type Member = { id: string; name: string; role: 'member' | 'admin' }
+type Member = { id: string; name: string; role: Role }
 
 async function loadAccount(userId: string) {
   const [member, needsPassword] = await Promise.all([
@@ -34,52 +39,62 @@ export function Home({ user, hash, passwordDue, onPasswordSet, checkIns, onScan 
   const { state, reload } = useLoad(loadAccount, user.id)
   const [scanning, setScanning] = useState(false)
 
-  function content() {
-    if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
-    const { member, needsPassword } = state.data
-    if (!member) return <p role="alert">Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</p>
-    if (needsPassword || passwordDue) {
-      return (
-        <SetPassword
-          email={user.email ?? ''}
-          onDone={() => {
-            onPasswordSet()
-            reload()
-          }}
-        />
-      )
-    }
-    if (scanning) {
-      return (
-        <QrScanner
-          onClose={() => setScanning(false)}
-          onCode={(code) => {
-            setScanning(false)
-            onScan(code)
-          }}
-        />
-      )
-    }
+  if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
+  const { member, needsPassword } = state.data
+  if (!member) return <p role="alert">Dein Zugang ist nicht aktiv. Wende dich bitte an den Vorstand.</p>
+  if (needsPassword || passwordDue) {
     return (
-      <>
-        <p>Hallo {member.name}!</p>
-        <InstallHint />
-        <button onClick={() => setScanning(true)}>QR-Code scannen</button>
-        {member.role === 'admin' ? (
-          <AdminArea key={checkIns} ownId={member.id} hash={hash} />
-        ) : (
-          <MemberView key={checkIns} memberId={member.id} own />
-        )}
-      </>
+      <SetPassword
+        email={user.email ?? ''}
+        onDone={() => {
+          onPasswordSet()
+          reload()
+        }}
+      />
     )
+  }
+  if (scanning) {
+    return (
+      <QrScanner
+        onClose={() => setScanning(false)}
+        onCode={(code) => {
+          setScanning(false)
+          onScan(code)
+        }}
+      />
+    )
+  }
+
+  const { id, name, role } = member
+  const [page, detail] = hash.split('/')
+  const pages = managedPages(role)
+  const managing = pages.some(([target]) => target === page)
+  const scanButton = <button onClick={() => setScanning(true)}>QR-Code scannen</button>
+
+  function content() {
+    if (managing) return <AdminArea ownId={id} role={role} hash={hash} />
+    switch (page) {
+      case 'events':
+        if (!detail) return <EventsPage memberId={id} />
+        return <EventPage key={`${detail} ${checkIns}`} eventId={detail} memberId={id} canEdit={pages.length > 0} />
+      case 'punkte':
+        return <MemberView memberId={id} own />
+      case 'verein':
+        return <p>Hier findest du bald Ansprechpartner und Dokumente.</p>
+      default:
+        return (
+          <>
+            <InstallHint />
+            <StartPage memberId={id} name={name} scanButton={scanButton} />
+          </>
+        )
+    }
   }
 
   return (
     <>
       {content()}
-      <button className="secondary" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
-        Abmelden
-      </button>
+      <TabBar page={page} canManage={pages.length > 0} managing={managing} />
     </>
   )
 }
