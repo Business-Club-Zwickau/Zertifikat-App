@@ -13,7 +13,8 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 
 ## Offen
 - Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
-- Logo als SVG, endgültiger Zertifikatstext, Datenschutztext, zweiter Admin
+- Datenschutztext: Entwurf steht in der App, Angaben in eckigen Klammern und Prüfung durch den Vorstand fehlen
+- Logo als SVG, endgültiger Zertifikatstext, zweiter Admin
 
 ## Später
 - Fortschrittsbalken, Rangliste (nur mit Einwilligung), Abgleich mit VereinOnline
