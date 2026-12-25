@@ -17,6 +17,7 @@ import { ActionButton, ActionForm, Field } from '../forms'
 import { formatDay } from '../format'
 import { ImageButton } from '../ImageButton'
 import { Pending } from '../Pending'
+import { formatPhone, normalizePhone } from '../phone'
 import { supabase } from '../supabase'
 import { Fold, Page, Panel } from '../ui'
 import { useLoad } from '../useLoad'
@@ -157,7 +158,11 @@ function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => v
       success={contact ? 'Gespeichert.' : 'Hinzugefügt.'}
       resetAfter={!contact}
       onSubmit={async (value) => {
-        const entry = { name: value('name'), task: value('task'), email: value('email') }
+        const phone = value('phone') && normalizePhone(value('phone'))
+        if (phone === undefined) {
+          throw new InputError('Das ist keine vollständige Telefonnummer. Schreib sie zum Beispiel so: 0151 23456789.')
+        }
+        const entry = { name: value('name'), task: value('task'), email: value('email'), phone }
         if (contact) await supabase.from('club_contacts').update(entry).eq('id', contact.id).throwOnError()
         else await addContact(entry, photo?.image)
         setPhoto(undefined)
@@ -174,6 +179,15 @@ function ContactForm({ contact, onSaved }: { contact?: Contact; onSaved: () => v
         defaultValue={contact?.email}
         autoComplete="off"
         hint="Nur Vereinsadressen, keine privaten."
+      />
+      <Field
+        label="Telefonnummer"
+        name="phone"
+        type="tel"
+        required={false}
+        defaultValue={contact && formatPhone(contact.phone)}
+        autoComplete="off"
+        hint="Freiwillig und nur mit Einverständnis der Person. Alle Mitglieder sehen die Nummer und können darüber auf WhatsApp schreiben."
       />
       {!contact && (
         <>

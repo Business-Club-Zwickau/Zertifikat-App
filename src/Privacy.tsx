@@ -46,8 +46,8 @@ export function Privacy() {
         <h3>Ansprechpartner und Dokumente</h3>
         <p>
           Name, Aufgabe und Vereinsadresse der Ansprechpartner sehen alle Mitglieder (Art. 6 Abs. 1 Buchst. f DSGVO).
-          Ein Porträtbild zeigen wir nur mit Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Sie lässt sich jederzeit für
-          die Zukunft widerrufen. Auch Dokumente sehen nur angemeldete Mitglieder.
+          Telefonnummer und Porträtbild zeigen wir nur mit Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO). Sie lässt sich
+          jederzeit für die Zukunft widerrufen. Auch Dokumente sehen nur angemeldete Mitglieder.
         </p>
 
         <h3>Technische Daten</h3>

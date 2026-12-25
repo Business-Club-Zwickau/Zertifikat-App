@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { loadClub, type Contact } from './club'
 import { Pending } from './Pending'
+import { formatPhone, whatsAppLink } from './phone'
 import { DocumentList } from './Recap'
 import { Page, Panel } from './ui'
 import { useLoad } from './useLoad'
@@ -27,6 +28,20 @@ const MailLink = ({ address }: { address: string }) => (
   </a>
 )
 
+const PhoneLinks = ({ phone }: { phone: string }) => {
+  const chat = whatsAppLink(phone)
+  return (
+    <div className="phone">
+      <a href={`tel:${phone}`}>{formatPhone(phone)}</a>
+      {chat && (
+        <a href={chat} target="_blank" rel="noreferrer">
+          WhatsApp
+        </a>
+      )}
+    </div>
+  )
+}
+
 export function ClubPage({ canEdit }: { canEdit: boolean }) {
   const { state, reload } = useLoad(loadClub, '')
   if (state.status !== 'ready') return <Pending failed={state.status === 'failed'} retry={reload} />
@@ -50,7 +65,12 @@ export function ClubPage({ canEdit }: { canEdit: boolean }) {
                     <span className="row-detail">{contact.task}</span>
                   </div>
                 </div>
-                {contact.email && <MailLink address={contact.email} />}
+                {(contact.phone || contact.email) && (
+                  <div className="reach">
+                    {contact.phone && <PhoneLinks phone={contact.phone} />}
+                    {contact.email && <MailLink address={contact.email} />}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -61,9 +81,10 @@ export function ClubPage({ canEdit }: { canEdit: boolean }) {
           <h2>Kontakt zum Verein</h2>
           <Panel>
             {settings.contact_email && (
-              <p>
-                Allgemeine Fragen an <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a>
-              </p>
+              <>
+                <span className="row-detail">Allgemeine Fragen an</span>
+                <MailLink address={settings.contact_email} />
+              </>
             )}
             {settings.whatsapp_url && (
               <a className="button" href={settings.whatsapp_url} target="_blank" rel="noreferrer">

@@ -6,6 +6,8 @@ export type Contact = {
   name: string
   task: string
   email: string
+  /** Like "+4915123456789", or empty. */
+  phone: string
   photo_path: string | null
   photo?: string
 }
@@ -17,7 +19,7 @@ export async function loadClub() {
     supabase.from('club_settings').select('contact_email, whatsapp_url').single<ClubSettings>().throwOnError(),
     supabase
       .from('club_contacts')
-      .select('id, name, task, email, photo_path')
+      .select('id, name, task, email, phone, photo_path')
       .order('created_at')
       .overrideTypes<Contact[], { merge: false }>()
       .throwOnError(),
@@ -41,7 +43,7 @@ export async function loadClub() {
   }
 }
 
-type ContactEntry = Pick<Contact, 'name' | 'task' | 'email'>
+type ContactEntry = Pick<Contact, 'name' | 'task' | 'email' | 'phone'>
 
 export async function addContact(entry: ContactEntry, photo?: Blob) {
   const save = async (changes: ContactEntry & { photo_path?: string }) => {

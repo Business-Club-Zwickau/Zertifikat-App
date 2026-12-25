@@ -671,13 +671,26 @@ button.thumbnail {
   font-weight: bold;
 }
 
+.reach {
+  margin-top: 0.875rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--line);
+}
+
+.phone {
+  display: flex;
+  justify-content: space-between;
+}
+
+.phone a,
+.mail {
+  padding: 0.5rem 0;
+}
+
 /* One line on every phone: the text shrinks with the length of the address. */
 .mail {
   display: block;
-  margin-top: 0.875rem;
-  padding-top: 0.75rem;
   overflow: hidden;
-  border-top: 1px solid var(--line);
   container-type: inline-size;
 }
 

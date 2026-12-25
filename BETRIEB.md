@@ -74,6 +74,7 @@ Fehler gemacht? „Stornieren“ bucht die Punkte zurück und löscht den Scan. 
 ## Bereich „Verein“
 Verwalten → Bereich „Verein“: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
 - Trage nur Vereinsadressen ein, keine privaten.
+- **Telefonnummer:** freiwillig und nur mit Einverständnis der Person, alle Mitglieder sehen sie. Bei Handynummern erscheint daneben „WhatsApp“ und öffnet direkt einen Chat.
 - **Porträtbild:** Ansprechpartner öffnen → „Bild hinzufügen“. Nur mit Einverständnis der Person. Nach dem Auswählen verschiebst und vergrößerst du das Bild, bis der Ausschnitt passt. Die App entfernt den Aufnahmeort. Ohne Bild stehen dort die Initialen.
 - Neue Fassung eines Dokuments: Dokument öffnen → „Durch neue Fassung ersetzen“. Die alte wird gelöscht.
 
@@ -136,5 +137,5 @@ Warte damit nicht zu lange: Wieder starten lässt sich das Projekt nur eine begr
 1. Neue Admins anlegen oder ihre Rolle auf „Admin“ stellen, **bevor** alte gehen.
 2. Zugänge weitergeben: Supabase, GitHub, Domain-Anbieter und Brevo. Am besten laufen sie über eine Vereinsadresse und nicht über eine Person.
 3. Ausgeschiedene Admins auf „Mitglied“ zurückstellen oder deaktivieren.
-4. Ansprechpartner und ihre Bilder unter „Verein“ anpassen. „Ansprechpartner löschen“ entfernt auch das Bild.
+4. Ansprechpartner, ihre Telefonnummern und Bilder unter „Verein“ anpassen. „Ansprechpartner löschen“ entfernt alles davon.
 5. Diese Anleitung einmal gemeinsam durchgehen, am besten mit einem Test-Event.
