@@ -11,8 +11,7 @@ Was fertig ist, was offen ist und was später kommen kann. Die Regeln stehen in 
 - **Stufe 5, Abschluss:** Rechte-Tests für alle Rollen und Tabellen, Platzhalter im Datenschutz, `BETRIEB.md`, `README.md`, `UMZUG_DOMAIN.md`, Skript zum Löschen der Testdaten.
 
 ## Offen
-- Einladungsfunktion bei Supabase hochladen: `npx supabase functions deploy invite-member --use-api`. Bis dahin meldet „Einladen“ einen Fehler.
-- Domain und Mailversand: `UMZUG_DOMAIN.md`
+- Domain und Mailversand: `UMZUG_DOMAIN.md`. Bis dahin kommen Einladungen nur bei Adressen aus dem Supabase-Team an.
 - Logo als SVG, endgültiger Zertifikatstext, Datenschutztext, zweiter Admin
 - Nach den Änderungswünschen aus dem Test: Anleitungen noch einmal abgleichen
 
