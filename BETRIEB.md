@@ -1,0 +1,139 @@
+# Betrieb der Mitglieder-App
+
+Für den Vorstand und die Redaktion. Du brauchst keine Programmierkenntnisse.
+
+Was du suchst:
+- [Mitglieder](#mitglieder) · [Events und QR-Code](#events-und-qr-code) · [Punkte eintragen](#punkte-eintragen) · [Zertifikat ausstellen](#zertifikat-ausstellen) · [Bereich „Verein“](#bereich-verein) · [Daten exportieren](#daten-exportieren)
+- [Für die Redaktion](#für-die-redaktion)
+- [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt) · [App startet nicht: Datenbank pausiert](#app-startet-nicht-datenbank-pausiert)
+- [Übergabe an den nächsten Vorstand](#übergabe-an-den-nächsten-vorstand)
+
+Alles, was der Vorstand pflegt, steht in der App unten rechts unter **Verwalten**.
+
+## Wer darf was
+| Rolle | Darf |
+|---|---|
+| Mitglied | Events lesen, zusagen, einchecken, eigene Punkte und Zertifikate sehen |
+| Redaktion | zusätzlich Event-Texte, Recaps, Bilder und Dokumente pflegen, Events veröffentlichen |
+| Admin (Vorstand) | alles |
+
+Es sollte immer **mindestens zwei Admins** geben. Niemand kann das eigene Zertifikat erstellen, und wenn der einzige Admin ausfällt, kommt niemand mehr in die Verwaltung.
+
+## Mitglieder
+**Anlegen und einladen**
+1. Verwalten → Mitglieder → „Mitglied anlegen“: Name und E-Mail-Adresse eintragen.
+2. Das Mitglied in der Liste öffnen und auf „Einladen“ tippen.
+3. Es bekommt eine Mail, tippt auf den Link und wählt selbst ein Passwort.
+
+Solange der eigene Mailserver fehlt (siehe `UMZUG_DOMAIN.md`), kommen Einladungen nur bei Adressen an, die zum Supabase-Team gehören. Bis dahin helfen [Testkonten](#testkonten-bis-der-mailversand-läuft).
+
+**Passwort vergessen:** Auf der Anmeldeseite gibt es dafür einen Link. Du kannst auch beim Mitglied auf „Neuen Link schicken“ tippen. Passwörter sehen oder festlegen kann in der App niemand.
+
+**Rolle ändern:** Mitglied öffnen → „Angaben ändern“ → „Rolle in der App“.
+
+**Austritt:** Mitglied öffnen → „Deaktivieren oder löschen“.
+- *Deaktivieren* sperrt den Zugang, die Daten bleiben.
+- *Endgültig löschen* entfernt alles: Punkte, Zusagen, Zertifikate und Scans. Das lässt sich nicht zurückholen.
+
+## Events und QR-Code
+**Anlegen (nur Admins)**
+1. Verwalten → Events → „Event anlegen“.
+2. Titel, Art und Beginn eintragen. Ende und Check-in-Zeit schlägt die App vor, du kannst sie ändern. Die Art bestimmt die Punkte.
+3. Das Event ist jetzt ein **Entwurf**, Mitglieder sehen es noch nicht. Texte ergänzt du oder die Redaktion.
+4. „Veröffentlichen“ antippen.
+
+**Am Abend**
+1. Verwalten → Events → Event öffnen → „QR-Code anzeigen“, am besten auf Beamer oder Laptop.
+2. Mitglieder scannen mit der Handykamera oder in der App über „QR-Code scannen“.
+3. Vergleiche die Zahl der Check-ins mit den Leuten im Raum. Der Code wechselt alle 30 Sekunden, ein weitergeschicktes Foto hilft deshalb kaum.
+
+**Danach:** Auf der Seite des Events siehst du Zusagen und Check-ins nebeneinander. Dort kannst du Check-ins nachtragen oder löschen.
+
+**Ändern:** „Titel, Art und Termin ändern“. Art und Datum sind fest, sobald jemand eingecheckt ist.
+
+**Löschen** geht nur ohne Check-ins. Bilder und Dokumente verschwinden mit.
+
+## Punkte eintragen
+**Mitarbeit je Semester:** Verwalten → Mitarbeit
+1. Semester anlegen, z. B. „WS 2026/27“, dann die Projektteams und ihre Mitglieder.
+2. „Mitarbeit eintragen“: Mitglied, Rolle, bei Bedarf Team und „Bestätigt durch“, z. B. „Protokoll vom 12.02.2027“.
+
+Punkte gibt es nur, wenn der übrige Vorstand oder das übrige Team zugestimmt hat. Je Semester zählt nur die Rolle mit den meisten Punkten.
+
+**Börsenführerschein und Sonderfälle:** Verwalten → Sonderbuchungen → „Sonderbuchung eintragen“. Den Grund sieht auch das Mitglied.
+
+## Zertifikat ausstellen
+Verwalten → Zertifikate. Die Zahl im Menü zeigt, wie viele auf dich warten.
+1. **Auszustellen:** „Zertifikat erstellen“ antippen. Die App vergibt die Nummer, bucht 100 Punkte ab und lädt eine PDF herunter.
+2. PDF ausdrucken und unterschreiben lassen, dann einscannen.
+3. **Wartet auf Unterschrift:** „Unterschriebenen Scan hochladen“ (PDF, JPG oder PNG bis 10 MB). Erst jetzt kann das Mitglied das Zertifikat herunterladen.
+
+Fehler gemacht? „Stornieren“ bucht die Punkte zurück und löscht den Scan. Die Nummer wird nicht noch einmal vergeben.
+
+## Bereich „Verein“
+Verwalten → Verein: Vereinsadresse, WhatsApp-Link, Ansprechpartner und Dokumente wie die Satzung.
+- Trage nur Vereinsadressen ein, keine privaten.
+- Neue Fassung eines Dokuments: Dokument öffnen → „Durch neue Fassung ersetzen“. Die alte wird gelöscht.
+- Die Vereinsadresse steht auch unter jeder Bildergalerie, damit jemand einem Bild widersprechen kann.
+
+## Daten exportieren
+Verwalten → Export: „Mitglieder mit Punkten“ oder „Alle Buchungen“ als Datei für Excel.
+
+**Mach das einmal im Monat** und bewahre die Dateien sicher auf. Der Gratis-Tarif von Supabase legt keine Sicherungskopien an, auf die du zurückgreifen kannst. Bilder, Dokumente und Scans sind im Export nicht enthalten: Hebe die unterschriebenen Zertifikate zusätzlich selbst auf.
+
+## Für die Redaktion
+Du ergänzt Events, die der Vorstand angelegt hat. Titel, Termin und Art ändert nur der Vorstand.
+
+**Vor dem Event**
+1. Verwalten → Event öffnen → „Infos zum Event“.
+2. Kurzinfo (ein Satz, steht auf der Startseite), Beschreibung, Ort und Ansprechpartner eintragen, speichern.
+3. Mit „Event-Seite ansehen“ prüfen, dann „Veröffentlichen“.
+
+Sobald jemand zugesagt hat, lässt sich das Event nicht mehr in den Entwurf zurückziehen.
+
+**Nach dem Event**
+1. Event öffnen → „Recap, Bilder und Dokumente“.
+2. Kurzen Text schreiben. Im „Zusatztext mit Links“ werden Adressen wie https://… antippbar.
+3. Bis zu 3 Bilder hinzufügen. Die App verkleinert sie und entfernt den Aufnahmeort.
+4. Dokumente nur als PDF bis 10 MB, und nur, wenn wir sie weitergeben dürfen. Bei Folien vorher die Referenten fragen.
+
+Mitglieder sehen den Recap, sobald das Event vorbei ist. Leeres wird nicht angezeigt.
+
+**Jemand möchte nicht auf einem Bild sein:** Event öffnen → „Bild löschen“. Das Bild ist sofort weg, auch aus dem Speicher.
+
+## Testkonten, bis der Mailversand läuft
+Nur zum Ausprobieren, mit erfundenen Namen:
+1. In der App das Mitglied anlegen (Name und Adresse, z. B. test1@example.org) und die Rolle wählen. **Das muss zuerst passieren**, sonst lehnt Supabase die Adresse ab.
+2. Auf [supabase.com](https://supabase.com/dashboard) das Projekt öffnen → **Authentication** → **Users** → **Add user** → **Create new user**.
+3. Dieselbe Adresse und ein Passwort mit mindestens 10 Zeichen eintragen, „Auto Confirm User“ angehakt lassen, anlegen.
+4. In der App mit Adresse und Passwort anmelden, am besten in einem privaten Browserfenster. So bleibst du nebenbei als Admin angemeldet.
+
+Für echte Mitglieder nimm diesen Weg nicht: Sie sollen ihr Passwort selbst wählen.
+
+## Wenn etwas nicht klappt
+| Problem | Lösung |
+|---|---|
+| Einladung kommt nicht an | Spam-Ordner prüfen, Adresse prüfen, „Neuen Link schicken“. Ohne eigenen Mailserver kommen nur Mails an das Supabase-Team an. |
+| Plötzlich kommen gar keine Mails mehr an | Der SMTP-Schlüssel von Brevo verfällt nach 90 Tagen ohne eine einzige Mail. Neuen Schlüssel erstellen und in Supabase eintragen (`UMZUG_DOMAIN.md`, Schritt 4). |
+| „Link abgelaufen“ | Links und Codes gelten nur einmal und nur kurz. Neuen Link schicken. |
+| Kein QR-Code zu sehen | Ist das Event veröffentlicht? Liegt die Uhrzeit in der Check-in-Zeit? Beides steht auf der Seite des Events. |
+| „Dein Scan ist abgelaufen“ | Noch einmal scannen. |
+| Kamera geht in der App nicht | In den Einstellungen des Handys der App oder dem Browser die Kamera erlauben. Oder mit der normalen Handykamera scannen. |
+| iPhone fragt beim Scannen nach der Anmeldung | Browser und App auf dem Startbildschirm sind dort getrennt angemeldet. In der App auf „QR-Code scannen“ tippen, dann entfällt das. |
+| Beim Event ist kein Internet da | Namen auf Papier sammeln und als Check-in nachtragen. |
+| „Fehler in der App … Gib bitte diese Meldung weiter“ | Meldung abfotografieren und an die Person schicken, die sich um die Technik kümmert (siehe `README.md`). |
+
+## App startet nicht: Datenbank pausiert
+Die Datenbank liegt im Gratis-Tarif von Supabase und kann nach einer Woche ohne Nutzung pausieren. Ein Automatismus bei GitHub verhindert das normalerweise. Passiert es doch:
+1. Auf [supabase.com](https://supabase.com/dashboard) mit dem Konto des Vereins anmelden und das Projekt öffnen.
+2. „Resume project“ anklicken, bestätigen und einige Minuten warten. Die Daten sind noch da.
+3. Auf GitHub im Repository unter **Actions** → **Datenbank wach halten** nachsehen, ob der letzte Lauf rot ist. Mit **Run workflow** startest du ihn neu.
+
+Warte damit nicht zu lange: Wieder starten lässt sich das Projekt nur eine begrenzte Zeit. Die Frist zeigt Supabase beim pausierten Projekt an.
+
+## Übergabe an den nächsten Vorstand
+1. Neue Admins anlegen oder ihre Rolle auf „Admin“ stellen, **bevor** alte gehen.
+2. Zugänge weitergeben: Supabase, GitHub, Domain-Anbieter und Brevo. Am besten laufen sie über eine Vereinsadresse und nicht über eine Person.
+3. Ausgeschiedene Admins auf „Mitglied“ zurückstellen oder deaktivieren.
+4. Ansprechpartner unter „Verein“ anpassen.
+5. Diese Anleitung einmal gemeinsam durchgehen, am besten mit einem Test-Event.
