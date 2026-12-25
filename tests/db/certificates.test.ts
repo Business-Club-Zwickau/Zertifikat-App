@@ -141,3 +141,17 @@ describe('Benachrichtigungen und Löschen', () => {
     expect(await t.run('select * from notifications where member_id = $1', [anna.id])).toEqual([])
   })
 })
+
+// Supabase refuses such statements when they come from the app; the test database does not.
+it('keine Datenbankfunktion ändert oder löscht etwas ohne WHERE', async () => {
+  const functions = await t.run(`
+    select proname, prosrc from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace)`)
+  const statements = functions.flatMap(({ proname, prosrc }) =>
+    (prosrc as string)
+      .split(';')
+      .filter((sql) => /(^|\n)\s*(update|delete from)\s/i.test(sql))
+      .map((sql) => ({ proname, sql })),
+  )
+  expect(statements.length).toBeGreaterThan(5)
+  expect(statements.filter(({ sql }) => !/\swhere\s/i.test(sql))).toEqual([])
+})

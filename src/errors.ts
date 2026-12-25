@@ -5,6 +5,14 @@ export class InputError extends Error {}
 
 const OFFLINE = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'
 
+/** Without a connection browsers only report a text, each a different one. */
+const isOffline = (message = '') => /failed to fetch|networkerror|load failed/i.test(message)
+
+const unexpected = (code?: string, message?: string) =>
+  isOffline(message)
+    ? OFFLINE
+    : `Das hat nicht geklappt. Das ist ein Fehler in der App, nicht bei dir. Gib bitte diese Meldung weiter: ${[code, message].filter(Boolean).join(' · ') || 'unbekannter Fehler'}`
+
 /** Turns any error into a sentence the user can act on. */
 export function describeError(error: unknown): string {
   if (error instanceof InputError) return error.message
@@ -22,7 +30,7 @@ export function describeError(error: unknown): string {
       case 'otp_expired':
         return 'Der Code ist falsch oder abgelaufen.'
       default:
-        return OFFLINE
+        return unexpected(code, message)
     }
   }
 
@@ -38,6 +46,6 @@ export function describeError(error: unknown): string {
     case '42501':
       return 'Dafür brauchst du Admin-Rechte.'
     default:
-      return OFFLINE
+      return unexpected(code, message)
   }
 }
